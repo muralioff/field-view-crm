@@ -3384,11 +3384,6 @@
     "where": "Toast · a Home action the prototype does not build",
     "notes": "Keep {action}"
   },
-  "home.html": {
-    "text": "Html",
-    "where": "New — used in src/sidebar.js",
-    "notes": "Draft text, needs the PM's wording."
-  },
   "beatExpenses.topbar.title": {
     "text": "Beat Expenses",
     "where": "Top bar · page title",

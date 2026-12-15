@@ -11,7 +11,7 @@ topbar.apps.ariaLabel,Apps,Top bar · apps grid button (screen reader name),
 sidebar.logo.name,Beat Planner,Left navigation · product name beside the logo (every page),
 sidebar.collapse.ariaLabel,Collapse sidebar,Left navigation · collapse button (screen reader name),
 sidebar.item.home,Home,Left navigation · Home item,
-sidebar.item.config,Planner Configuration,Left navigation · Planner Configuration item (not shown on Beat Detail),
+sidebar.item.configuration,Planner Settings,Left navigation · Planner Settings item (opens Planner Settings: the saved planner and User Permission),
 sidebar.section.modules,Modules,Left navigation · section heading above the modules,
 sidebar.item.beats,Beats,Left navigation · Beats item,
 sidebar.item.liveTracking,Live Tracking,Left navigation · Live Tracking item,
@@ -41,8 +41,6 @@ beatDetail.beatMenu.clone,Clone,Beat Detail · record header ⋯ menu,
 beatDetail.beatMenu.share,Share,Beat Detail · record header ⋯ menu,
 beatDetail.beatMenu.delete,Delete,Beat Detail · record header ⋯ menu,
 beatDetail.beatMenu.cancelBeat,Cancel Beat,Beat Detail · record header ⋯ menu · opens the Cancel Beat dialog,
-beatDetail.beatMenu.printPreview,Print Preview,Beat Detail · record header ⋯ menu,
-beatDetail.beatMenu.export,Export,Beat Detail · record header ⋯ menu,
 beatDetail.status.upcoming,Upcoming,"Beat Detail · record header · status badge, before the first day starts",
 beatDetail.status.inProgress,In Progress,Beat Detail · status badge while any day is running or part-done; also Show Details › Beat Status,
 beatDetail.status.completed,Completed,Beat Detail · status badge once every day is closed; also Show Details › Beat Status,
@@ -69,11 +67,6 @@ beatDetail.cancelNote.pop.ariaLabel,Cancellation reason,Beat Detail · View Reas
 beatDetail.cancelNote.pop.title,Cancellation Reason,Beat Detail · View Reason popover · heading,
 beatDetail.cancelNote.pop.meta,Cancelled by {name} · {time},Beat Detail · View Reason popover · line under the reason,"Keep {name}, {time} (filled in by the page). {name} = the visit or record name; {time} = a time, e.g. ""10:00 AM""."
 beatDetail.details.title,Beat Details,Beat Detail · Beat Details card · heading,
-beatDetail.details.owner,Beat Owner,Beat Detail · Beat Details card · field label,
-beatDetail.details.createdBy,Created By,Beat Detail · Beat Details card · field label,
-beatDetail.details.duration,Beat Duration,Beat Detail · Beat Details card · field label,
-beatDetail.details.plannedVisits,Total Planned Visits,Beat Detail · Beat Details card · field label,
-beatDetail.details.plannedDistance,Total Planned Distance,Beat Detail · Beat Details card · field label,
 beatDetail.detailView.ariaLabel,Beat Detail View,Beat Detail · the Visits + Route Map card pair (screen reader name),
 beatDetail.visits.title,Visits,Beat Detail · Visits card · heading,
 beatDetail.visits.addressToggle.ariaLabel,Show addresses,Beat Detail · Visits card · address icon button (screen reader name),
@@ -89,6 +82,8 @@ beatDetail.day.tag.missed,Missed,Beat Detail · day row · red tag on a day neve
 beatDetail.day.tag.cancelled,Cancelled,Beat Detail · day row · red tag after Cancel Beat,
 beatDetail.day.action.start,Start,Beat Detail · day row · Start button (Type 3 layout),
 beatDetail.day.action.end,End,Beat Detail · day row · End button while the day runs (Type 3 layout),
+beatDetail.day.expandAriaLabel,Show {day} visits,"Beat Detail · day row · chevron, while the day is folded (screen reader name)","Keep {day} (filled in by the page), e.g. ""Day 1""."
+beatDetail.day.collapseAriaLabel,Hide {day} visits,"Beat Detail · day row · chevron, while the day is open (screen reader name)","Keep {day} (filled in by the page), e.g. ""Day 1""."
 beatDetail.day.action.ariaLabel,{action} {day},Beat Detail · day row · Start / End button (screen reader name),"Keep {action}, {day} (filled in by the page). {action} = the button or menu item, e.g. ""Start"" or ""Clone""; {day} = the day, e.g. ""Day 1""."
 beatDetail.day.action.blockedAriaLabel,{action} {day} — {reason},Beat Detail · day row · greyed Start button (screen reader name),"Keep {action}, {day}, {reason} (filled in by the page). {action} = the button or menu item, e.g. ""Start"" or ""Clone""; {day} = the day, e.g. ""Day 1""; {reason} = why Start is greyed (one of the startBlock messages)."
 beatDetail.day.startBlock.notYet,You can start this day on {date},"Beat Detail · tooltip on a greyed Start, before the day's date","Keep {date} (filled in by the page). {date} = a date, e.g. ""4 May""."
@@ -104,6 +99,7 @@ beatDetail.timeline.office,Office,Beat Detail · day timeline · last stop; also
 beatDetail.timeline.at,at,"Beat Detail · day timeline · between """"Home"""" and its time",
 beatDetail.timeline.addVisit,Add Visit,"Beat Detail · day timeline · blue row above Office, on the selected day",
 beatDetail.timeline.legEstimate,~ {drive},"Beat Detail · day timeline · planned drive between stops, before it is driven","Keep {drive} (filled in by the page). {drive} = the drive, e.g. ""8 min (1.5 km)""."
+beatDetail.timeline.legSameBuilding,Same building · 0 min,Visits list · the line between two visits at the same location (same latitude and longitude),
 beatDetail.visit.completeHint,Mark this visit completed,Beat Detail · day timeline · hover hint on the visit in progress,
 beatDetail.visit.tag.inProgress,In Progress,Beat Detail · visit row tag; also the visit's card on the map,
 beatDetail.visit.tag.completed,Completed,Beat Detail · visit row tag; also the visit's card on the map,
@@ -115,7 +111,6 @@ beatDetail.visit.action.reschedule,Reschedule Visit,Beat Detail · visit row ⋯
 beatDetail.visit.action.reassign,Transfer Visit,Beat Detail · visit row ⋯ menu,
 beatDetail.visit.action.location,Adjust Location,Beat Detail · visit row ⋯ menu,
 beatDetail.visit.action.cancel,Cancel Visit,"Beat Detail · visit row ⋯ menu (red, last)",
-beatDetail.visit.action.revise,Revise Visit,"Beat Detail · visit row ⋯ menu, on a missed visit",
 beatDetail.map.title,Route Map,Beat Detail · Route Map card · heading,
 beatDetail.map.viewFull,View Full Map,Beat Detail · Route Map card · link in the heading,
 beatDetail.map.canvas.ariaLabel,Route map,Beat Detail · the map itself (screen reader name),
@@ -128,6 +123,8 @@ beatDetail.map.terrain.ariaLabel,Terrain,Beat Detail · map · Layers menu (scre
 beatDetail.map.terrain.map,Map,Beat Detail · map · Layers menu option,
 beatDetail.map.terrain.satellite,Satellite,Beat Detail · map · Layers menu option,
 beatDetail.map.terrain.terrain,Terrain,Beat Detail · map · Layers menu option,
+beatDetail.map.stack.title,{count} visits here,Route map · card on hovering a stacked pin (visits at one location),Keep {count}
+beatDetail.map.stack.hint,Visits {numbers} · click to see each,Route map · second line of the stacked-pin card,"Keep {numbers} (e.g. ""5, 6, 7"")"
 visitCard.ariaLabel,Visit details,Beat Detail · map · card over a pin (screen reader name),
 visitCard.open,Open,Beat Detail · map · card over a pin · link to the record,
 visitCard.open.ariaLabel,Open {name} in CRM,Beat Detail · map · card over a pin · Open link (screen reader name),Keep {name} (filled in by the page). {name} = the visit or record name.
@@ -163,7 +160,6 @@ beatDetail.info.expenses,Total Expenses,Beat Detail · Show Details · field lab
 beatDetail.info.status,Beat Status,Beat Detail · Show Details · field label,
 beatDetail.info.createdBy,Created By,Beat Detail · Show Details · field label,
 beatDetail.info.modifiedBy,Modified By,Beat Detail · Show Details · field label,
-beatDetail.info.layout,Layout,Beat Detail · Show Details · field label,
 beatDetail.info.tag,Tag,Beat Detail · Show Details · field label,
 beatDetail.info.description,Description,Beat Detail · Show Details · field label,
 beatDetail.notes.title,Notes,Beat Detail · Notes card · heading,
@@ -194,7 +190,6 @@ beatDetail.toast.visitRescheduled,Visit rescheduled to {day} • {date}.,"Beat D
 beatDetail.toast.visitRescheduledOtherBeat,{name} rescheduled to {beat} • {day} • {date}.,"Beat Detail · message box after Reschedule Visit, to another beat","Keep {name}, {beat}, {day}, {date} (filled in by the page). {name} = the visit or record name; {beat} = the beat ID, e.g. ""BP-003""; {day} = the day, e.g. ""Day 1""; {date} = a date, e.g. ""4 May""."
 beatDetail.toast.visitTransferred,{name} transferred to {rep} — {beat} • {day} • {date}.,Beat Detail · message box after Transfer Visit,"Keep {name}, {rep}, {beat}, {day}, {date} (filled in by the page). {name} = the visit or record name; {rep} = the sales rep's name; {beat} = the beat ID, e.g. ""BP-003""; {day} = the day, e.g. ""Day 1""; {date} = a date, e.g. ""4 May""."
 beatDetail.toast.visitCancelled,{name} cancelled.,Beat Detail · message box after Cancel Visit,Keep {name} (filled in by the page). {name} = the visit or record name.
-beatDetail.toast.visitRevised,{name} revised as completed.,Beat Detail · message box after Revise Visit,Keep {name} (filled in by the page). {name} = the visit or record name.
 beatDetail.toast.visitUpdated,{name} updated.,Beat Detail · message box after Edit Visit,Keep {name} (filled in by the page). {name} = the visit or record name.
 beatDetail.toast.visitUpdatedReplanned,{name} updated. {day} - {date} re-planned.,Beat Detail · message box after Edit Visit changed the duration,"Keep {name}, {day}, {date} (filled in by the page). {name} = the visit or record name; {day} = the day, e.g. ""Day 1""; {date} = a date, e.g. ""4 May""."
 beatDetail.toast.routeOptimized,Route optimized for {day} - {date}.,Beat Detail · message box after Optimize Route,"Keep {day}, {date} (filled in by the page). {day} = the day, e.g. ""Day 1""; {date} = a date, e.g. ""4 May""."
@@ -242,7 +237,6 @@ transferVisit.title,Transfer Visit,Transfer Visit dialog · title,
 transferVisit.sub,Choose a rep with an active beat and a date. The visit is placed on the route by location.,Transfer Visit dialog · line under the title,
 transferVisit.rep.label,Sales Rep,Transfer Visit dialog · field label,
 transferVisit.beat.label,Active Beat,Transfer Visit dialog · field label,
-transferVisit.time.label,Visit Time,Transfer Visit dialog · field label,
 transferVisit.reason.label,Transfer Reason,Transfer Visit dialog · field label,
 transferVisit.submit,Transfer Visit,Transfer Visit dialog · primary button,
 cancelVisit.title,Cancel “{name}”,Cancel Visit dialog · title,Keep {name} (filled in by the page). {name} = the visit or record name.
@@ -250,13 +244,6 @@ cancelVisit.sub,This Visit will be marked as canceled,Cancel Visit dialog · lin
 cancelVisit.reason.label,Cancellation Reason,Cancel Visit dialog · field label,
 cancelVisit.keep,Keep Visit,Cancel Visit dialog · button that closes without cancelling,
 cancelVisit.submit,Cancel Visit,Cancel Visit dialog · red button,
-reviseVisit.title,Revise Visit,Revise Visit dialog · title,
-reviseVisit.checkIn.label,Check-in time,Revise Visit dialog · field label,
-reviseVisit.checkOut.label,Check-out time,Revise Visit dialog · field label,
-reviseVisit.error.checkInMissing,Select the check-in time.,Revise Visit dialog · error under Check-in time,
-reviseVisit.error.checkOutMissing,Select the check-out time.,Revise Visit dialog · error under Check-out time,
-reviseVisit.error.checkOutOrder,Check-out must be after check-in.,Revise Visit dialog · error under Check-out time,
-reviseVisit.submit,Add,Revise Visit dialog · primary button,
 editVisit.title,Edit “{name}”,Edit Visit dialog · title,Keep {name} (filled in by the page). {name} = the visit or record name.
 editVisit.duration.replanInfo,Beat plan for the day {day} - {date} will be reoptimized based on updated duration.,Edit Visit dialog · note under Visit Duration once it is changed,"Keep {day}, {date} (filled in by the page). {day} = the day, e.g. ""Day 1""; {date} = a date, e.g. ""4 May""."
 editVisit.submit,Save,Edit Visit dialog · primary button,
@@ -313,10 +300,6 @@ beatDetail.sim.time,Time,Simulate today panel · field label (prototype only),
 beatDetail.sim.viewAs,View as,Simulate today panel · field label (prototype only),
 beatDetail.sim.viewer.owner,Rep,Simulate today panel · View as option (prototype only),
 beatDetail.sim.viewer.manager,Manager,Simulate today panel · View as option (prototype only),
-beatDetail.sim.addressIcon,Address icon,Simulate today panel · field label (prototype only),
-beatDetail.sim.iconSet1,Set 1 — Building,Simulate today panel · Address icon option (prototype only),
-beatDetail.sim.iconSet2,Set 2 — Building with pin,Simulate today panel · Address icon option (prototype only),
-beatDetail.sim.iconSet3,Set 3 — Lines,Simulate today panel · Address icon option (prototype only),
 beatDetail.sim.showKeys,Show content keys,Simulate today panel · checkbox; hover any text to see its key (prototype only),
 beatDetail.sim.hours,Business hours 09:00 AM – 07:00 PM,Simulate today panel · footer note (prototype only),
 beatDetail.sim.reset,Reset beat,Simulate today panel · footer link (prototype only),
@@ -382,9 +365,8 @@ bottomUp.waiting.manager,Waiting for your response:,"Beat Detail · bottom-up ·
 bottomUp.waiting.count,{done}/{total},"Beat Detail · bottom-up · after ""Waiting for your response:"" — visits reviewed out of all",
 bottomUp.waiting.rep,Waiting for approval,"Beat Detail · bottom-up · right of the tabs, rep view, before approval completes",
 bottomUp.waiting.lastUpdate,Last Update: {time},"Beat Detail · bottom-up · right of the tabs, after the divider",
-bottomUp.complete.desc,"You have some unapproved visits, need your decision to proceed on activating the beat",Complete Beat Approval dialog · line under the title,
 bottomUp.complete.approveRemaining,Approve remaining visits,Complete Beat Approval dialog · first option,
-bottomUp.complete.approveRemainingHint,All {total} visits will be included in the optimized route.,Complete Beat Approval dialog · grey line under the first option,
+bottomUp.complete.approveRemainingHint,All {total} visits will be included in the optimized route.,Complete Beat Approval dialog · grey line under the first option,Keep {total}: the visits the route keeps
 bottomUp.complete.selectedOnly,Proceed with approved visits only,Complete Beat Approval dialog · second option,
 bottomUp.complete.selectedOnlyHint,The route will be optimized for the {count} approved visits.,Complete Beat Approval dialog · grey line under the second option,
 bottomUp.complete.beatDetailsLabel,Beat Details:,"Complete Beat Approval dialog · info box, bold label",
@@ -399,3 +381,353 @@ bottomUp.discard.title,Discard approval progress?,Discard approval alert · titl
 bottomUp.discard.text,Your approved and rejected visits for this beat will be lost.,Discard approval alert · line under the title,
 bottomUp.discard.proceed,Proceed,Discard approval alert · blue confirm button,
 bottomUp.visit.reasonLabel,Reason:,Beat Detail · bottom-up · bold label in the reason box under a rejected visit,
+beatList.views.ariaLabel,Views,Beat List · views row (screen reader),
+beatList.view.all,All Beats,Beat List · views row,
+beatList.view.upcoming,Upcoming,Beat List · views row,
+beatList.view.inProgress,In Progress,Beat List · views row,
+beatList.view.more.ariaLabel,More views,"Beat List · views row · ⋯ (screen reader, also names it in the prototype toast)",
+beatList.toolbar.filter,Filter,Beat List · toolbar,
+beatList.toolbar.sort,Sort,Beat List · toolbar,
+beatList.toolbar.listView.ariaLabel,List view,Beat List · toolbar · list icon (screen reader),
+beatList.toolbar.calendarView.ariaLabel,Calendar view,Beat List · toolbar · calendar icon (screen reader),
+beatList.toolbar.createBeatPlan,Create Beat Plan,Beat List · toolbar · primary button,
+beatList.toolbar.distributeBeatPlan,Distribute Beat Plan,Beat List · toolbar · button,
+beatList.col.selectAll.ariaLabel,Select all beats,Beat List · header checkbox (screen reader),
+beatList.col.beatId,Beat ID,Beat List · column header,
+beatList.col.rep,Rep,Beat List · column header,
+beatList.col.status,Status,Beat List · column header,
+beatList.col.dates,Dates,Beat List · column header,
+beatList.col.visits,Visits,Beat List · column header,
+beatList.col.mileage,Mileage,Beat List · column header,
+beatList.col.createdDate,Created date,Beat List · column header,
+beatList.col.settings.ariaLabel,Manage columns,Beat List · column settings icon (screen reader),
+beatList.row.select.ariaLabel,Select {beat},Beat List · row checkbox (screen reader),Keep {beat}: the Beat ID
+beatList.empty,No Beats in this view.,Beat List · a view with no beats,
+beatList.footer.total,Total Records,"Beat List · footer, before the count",
+beatList.footer.range,{from} - {to},Beat List · footer · pager,Keep {from} and {to}
+beatList.footer.prev.ariaLabel,Previous page,Beat List · footer · pager (screen reader),
+beatList.footer.next.ariaLabel,Next page,Beat List · footer · pager (screen reader),
+beatList.bulk.selected.one,{count} Record Selected.,"Beat List · bulk toolbar · count, one beat",Keep {count} (always 1)
+beatList.bulk.selected.other,{count} Records Selected.,Beat List · bulk toolbar · count,Keep {count}
+beatList.bulk.clear,Clear,Beat List · bulk toolbar · clears the selection,
+beatList.bulk.sendEmail,Send Email,Beat List · bulk toolbar,Shows only if the Beats module has an email field
+beatList.bulk.tags,Tags,Beat List · bulk toolbar · menu button,
+beatList.bulk.addTags,Add Tags,Beat List · bulk toolbar · Tags menu,
+beatList.bulk.removeTags,Remove Tags,Beat List · bulk toolbar · Tags menu,
+beatList.bulk.massUpdate,Mass Update,Beat List · bulk toolbar,
+beatList.bulk.more.ariaLabel,More actions,Beat List · bulk toolbar · ⋯ (screen reader),
+beatList.bulk.runMacro,Run Macro,Beat List · bulk ⋯ menu,Works on custom fields only
+beatList.bulk.createTask,Create Task,Beat List · bulk ⋯ menu,
+beatList.bulk.delete,Delete,"Beat List · bulk ⋯ menu (All Beats, Upcoming)",
+beatList.delete.title,Delete Beats?,Beat List · Delete dialog · title,"Placeholder copy, not from the spec"
+beatList.delete.text.one,The selected Beat will be deleted.,"Beat List · Delete dialog · every selected beat is Upcoming, one beat","Placeholder copy, not from the spec"
+beatList.delete.text.other,{count} Beats will be deleted.,Beat List · Delete dialog · every selected beat is Upcoming,"Keep {count}. Placeholder copy, not from the spec"
+beatList.delete.mixed,"Only Upcoming Beats can be deleted. In Progress, Completed and Canceled Beats can not be deleted.","Beat List · Delete dialog · All Beats, selection mixes statuses",
+beatList.delete.confirm,Delete,Beat List · Delete dialog · button,
+beatList.toast.deleted.partial,{done} of {total} Beats deleted.,Toast · after Delete on a mixed selection,Keep {done} and {total}
+beatList.toast.deleted.one,1 Beat deleted.,"Toast · after Delete, one beat","Placeholder copy, not from the spec"
+beatList.toast.deleted.other,{count} Beats deleted.,Toast · after Delete,"Keep {count}. Placeholder copy, not from the spec"
+beatList.toast.notInPrototype,{action} is not part of this prototype yet.,Toast · a Beat List action the prototype does not build,Keep {action}
+bottomUp.complete.desc.one,{n} visit is still pending approval.,"Complete Beat Approval dialog · first line, one visit not reviewed",Keep {n}
+bottomUp.complete.desc.other,{n} visits are still pending approval.,Complete Beat Approval dialog · first line,Keep {n}
+bottomUp.complete.descSelect,Select an option to proceed.,Complete Beat Approval dialog · second line,
+bottomUp.complete.selectedOnlyHint.one,The route will be optimized for the 1 approved visit.,"Complete Beat Approval dialog · second option hint, one approved visit",
+bottomUp.complete.selectedOnlyRejectNote,The remaining visits will be rejected.,"Complete Beat Approval dialog · second option hint, second line",
+bottomUp.complete.reason.label,Rejection Reason,Complete Beat Approval dialog · reason field label (second option),
+bottomUp.complete.reason.placeholder,Enter a reason for rejecting the remaining visits.,Complete Beat Approval dialog · reason field placeholder,
+bottomUp.complete.reason.help,Shared reason for all rejected visits. Shown to the rep.,Complete Beat Approval dialog · under the reason field,
+bottomUp.tag.approved,Approved,Beat Detail · bottom-up · tag on a visit approved during the review (goes once the approval is completed),
+beatDetail.visit.action.forceCheckout,Force Checkout,Beat Detail · visit ⋯ menu on the visit in progress,
+beatDetail.visit.sameLocation,Same location as #{no},Visits list · under the address of a visit sharing a location with an earlier one,Keep {no}
+forceCheckout.title,Force checkout “{name}”,Force Checkout dialog · title,Keep {name}
+forceCheckout.text,"Once checked out, the visit will be marked as completed.","Force Checkout dialog · message, second line",
+forceCheckout.confirm,Yes,Force Checkout dialog · primary button,
+forceCheckout.toast,{name} checked out.,Toast · after Force Checkout,Keep {name}. Placeholder copy — PM to confirm
+forceCheckout.ask,Are you sure you want to force checkout “{name}”?,"Force Checkout dialog · message, first line",Keep {name}
+beatDetail.details.pick.ariaLabel,{field} — change the field shown here,"Beat Details · a field's label, which opens the field list (screen reader)",Keep {field}
+beatDetail.details.pick.listLabel,Fields,Beat Details · the field list (screen reader),
+bottomUp.status.approved,Approved,"Beat Detail · bottom-up · status badge once the manager approves the beat, until the rep starts it",
+bottomUp.action.resubmit,Resubmit,"Beat Detail · bottom-up · record header button, rep, approved beat with rejected visits, before it starts",
+bottomUp.action.sendForApproval,Send for Approval,Beat Detail · bottom-up · record header button while the rep edits a resubmission,
+bottomUp.editing.note,"Edit or add visits, then send them for approval.",Beat Detail · bottom-up · right of the tabs while the rep edits a resubmission,
+bottomUp.toast.editedForResubmit,{name} updated. It goes for approval when you send.,Toast · after the rep edits a visit during a resubmission,Keep {name} (filled in by the page). {name} = the visit or record name.
+bottomUp.toast.editingStarted,"Edit or add visits, then click Send for Approval.",Toast · after the rep clicks Resubmit,
+bottomUp.toast.editingCancelled,Changes discarded.,Toast · after the rep cancels a resubmission,
+bottomUp.toast.nothingToSend,Edit or add a visit before sending for approval.,Toast · Send for Approval with no edited or added visits,
+bottomUp.rejectBeat.noneApproved,"No visits were approved, so this Beat will be marked as rejected.","Reject Beat dialog · line under the title, when Complete Approval has no approved visits",
+bottomUp.note.resubmitted.one,{rep} resubmitted {count} visit for approval.,"Bell notification · manager, after the rep resubmits one visit","Keep {rep}, {count} (filled in by the page). {rep} = the sales rep's name; {count} = a number of visits."
+bottomUp.note.resubmitted.other,{rep} resubmitted {count} visits for approval.,"Bell notification · manager, after the rep resubmits several visits","Keep {rep}, {count} (filled in by the page). {rep} = the sales rep's name; {count} = a number of visits."
+bottomUp.toast.resubmitted.one,{count} visit sent to {manager} for approval.,"Toast · rep, after Send for Approval with one visit","Keep {count}, {manager} (filled in by the page). {count} = a number of visits; {manager} = the manager's name."
+bottomUp.toast.resubmitted.other,{count} visits sent to {manager} for approval.,"Toast · rep, after Send for Approval with several visits","Keep {count}, {manager} (filled in by the page). {count} = a number of visits; {manager} = the manager's name."
+transferVisit.placement,"Placed by location: visit {pos} of {total} on {day} - {date}, around {time}.","Transfer Visit dialog · note under Visit Duration, once a date is picked","Keep {pos}, {total}, {day}, {date}, {time}"
+transferVisit.placement.shift,Later visits move by {mins} min.,"Transfer Visit dialog · after the placement note, when visits follow it",Keep {mins}
+sidebar.item.reports,Reports,Left panel · item,
+sidebar.item.dashboard,Dashboard,Left panel · item,
+sidebar.item.agents,Agents,Left panel · item,
+sidebar.item.mcp,MCP,Left panel · item,
+sidebar.item.addressBook,Address Book,Left panel · item,
+home.title,Home,Home · title,
+home.refresh.ariaLabel,Refresh,Home · refresh.ariaLabel (screen reader),
+home.switch.classic,Classic View,Home · switch.classic,
+home.switch.manager,Beat Planner Manager Home,Home · switch.manager,
+home.switch.rep,Beat Planner Rep Home,Home · switch.rep,
+home.switch.customize,Customize Home page,Home · switch.customize,
+home.more.ariaLabel,More options,Home · more.ariaLabel (screen reader),
+home.mgr.sec.today,Team today,Home · mgr.sec.today,
+home.mgr.beatsToday.title,Today's Beats by Status,Home · mgr.beatsToday.title,
+home.type.kpiScorecardBeats,KPI Scorecard · Beats,Home · type.kpiScorecardBeats,
+home.mgr.visitsToday.title,Today's Team Visits: Completed vs Planned,Home · mgr.visitsToday.title,
+home.type.kpiBasicVisits,KPI Basic · Visits,Home · type.kpiBasicVisits,
+home.mgr.missedToday.title,Today's Missed or Overdue Visits,Home · mgr.missedToday.title,
+home.mgr.sec.performance,Team performance,Home · mgr.sec.performance,
+home.mgr.target.title,This Week's Visit Target by Rep,Home · mgr.target.title,
+home.legend.completed,Completed,Home · legend.completed,
+home.legend.weeklyTarget,Weekly target,Home · legend.weeklyTarget,
+home.type.targetMultiBar,Target Meter · Multiple Bar · Visits,Home · type.targetMultiBar,
+home.mgr.ranking.title,This Week's Rep Ranking by % of Target,Home · mgr.ranking.title,
+home.type.kpiRankings,KPI Rankings · Visits,Home · type.kpiRankings,
+home.mgr.status.title,This Week's Visit Status by Rep,Home · mgr.status.title,
+home.type.stackedBar,Chart · Stacked bar · Visits,Home · type.stackedBar,
+home.mgr.compare.title,This Week vs Last Week: Completed Visits,Home · mgr.compare.title,
+home.mgr.compare.sub,Same days compared,Home · mgr.compare.sub,
+home.type.comparator,Comparator · Classic · Visits,Home · type.comparator,
+home.mgr.duration.title,This Week's Average Visit Duration by Rep,Home · mgr.duration.title,
+home.mgr.duration.sub,Minutes · check-in to check-out,Home · mgr.duration.sub,
+home.type.column,Chart · Column · Visits,Home · type.column,
+home.mgr.mileage.title,This Week's Planned vs Actual Mileage by Rep,Home · mgr.mileage.title,
+home.mgr.mileage.sub,km · Beat Days to date,Home · mgr.mileage.sub,
+home.legend.planned,Planned,Home · legend.planned,
+home.legend.actual,Actual,Home · legend.actual,
+home.type.groupedBar,Chart · Bar (grouped) · Beat Days,Home · type.groupedBar,
+home.mgr.anomaly.title,Unusual Patterns in Completed Visits,Home · mgr.anomaly.title,
+home.mgr.anomaly.sub,Team · completed Visits per day · last 30 days to today,Home · mgr.anomaly.sub,
+home.chip.enterprise,Enterprise and Ultimate only,Home · chip.enterprise,
+home.legend.completedVisits,Completed Visits,Home · legend.completedVisits,
+home.legend.expectedRange,Expected range,Home · legend.expectedRange,
+home.legend.anomaly,Anomaly,Home · legend.anomaly,
+home.legend.todayInProgress,Today (in progress),Home · legend.todayInProgress,
+home.type.anomaly,Anomaly Detector · Visits,Home · type.anomaly,
+home.mgr.sec.approvals,Approvals,Home · mgr.sec.approvals,
+home.mgr.pendingBeats.title,Beats Pending Approval,Home · mgr.pendingBeats.title,
+home.chip.bottomUp,Bottom-up only,Home · chip.bottomUp,
+home.mgr.pendingBeats.sub,"Submitted by reps, awaiting you",Home · mgr.pendingBeats.sub,
+home.type.kpiBasicBeats,KPI Basic · Beats,Home · type.kpiBasicBeats,
+home.mgr.pendingExpenses.title,Expenses Pending Approval,Home · mgr.pendingExpenses.title,
+home.chip.managerApproval,Only when Manager Approval is on,Home · chip.managerApproval,
+home.type.kpiBasicExpenses,KPI Basic · Expenses,Home · type.kpiBasicExpenses,
+home.mgr.beatsWeek.title,This Week's Beats by Status,Home · mgr.beatsWeek.title,
+home.type.donutBeats,Chart · Donut · Beats,Home · type.donutBeats,
+home.rep.sec.today,Today,Home · rep.sec.today,
+home.rep.visitsToday.title,Today's Visits: Completed vs Planned,Home · rep.visitsToday.title,
+home.rep.checkin.title,Today's Visits by Check-in Status,Home · rep.checkin.title,
+home.type.donutVisits,Chart · Donut · Visits,Home · type.donutVisits,
+home.rep.durationToday.title,Today's Visit Duration by Visit,Home · rep.durationToday.title,
+home.rep.durationToday.sub,Minutes · checked-out Visits,Home · rep.durationToday.sub,
+home.type.bar,Chart · Bar · Visits,Home · type.bar,
+home.rep.sec.week,This week,Home · rep.sec.week,
+home.rep.target.title,This Week's Visit Target,Home · rep.target.title,
+home.type.dial,Target Meter · Dial Gauge · Visits,Home · type.dial,
+home.rep.rank.title,My Rank by % of Target,Home · rep.rank.title,
+home.rep.rejected.title,This Week's Rejected Visits,Home · rep.rejected.title,
+home.rep.rejected.sub,Resubmit the beat before it starts,Home · rep.rejected.sub,
+home.rep.upcoming.title,Upcoming Beats by Start Date,Home · rep.upcoming.title,
+home.rep.upcoming.sub,Planned Visits per scheduled Beat,Home · rep.upcoming.sub,
+home.type.barBeats,"Chart · Bar · Beats (scheduled, not logged)",Home · type.barBeats,
+home.rep.sec.month,This month,Home · rep.sec.month,
+home.rep.perDay.title,This Month's Completed Visits per Day,Home · rep.perDay.title,
+home.type.line,Chart · Line · Visits,Home · type.line,
+home.rep.avgDuration.title,This Month's Average Visit Duration,Home · rep.avgDuration.title,
+home.type.kpiStandardVisits,KPI Standard · Visits,Home · type.kpiStandardVisits,
+home.rep.expenses.title,This Month's Expenses by Type,Home · rep.expenses.title,
+home.chip.viewExpenses,Visible only when View expenses is on,Home · chip.viewExpenses,
+home.type.barExpenses,Chart · Bar · Expenses,Home · type.barExpenses,
+home.rep.distance.title,This Month's Distance Travelled,Home · rep.distance.title,
+home.type.kpiStandardBeatDays,KPI Standard · Beat Days,Home · type.kpiStandardBeatDays,
+home.empty.text,No dashboard components in this prototype.,Home · empty.text,
+home.empty.hint,Switch to Beat Planner Manager Home or Beat Planner Rep Home from the menu above.,Home · empty.hint,
+home.foot,Example data only · not live,Home · foot,
+home.date.today,"Mon, 4 May 2026","Home · Manager · Team today, right of the heading",
+home.date.weekSoFar,This week so far · Mon 4 May,Home · section hint (week),
+home.date.todayAs,"Mon, 4 May 2026 · viewing as {rep}","Home · Rep · Today, right of the heading",Keep {rep}
+home.date.monthSoFar,1 – 4 May 2026 so far,"Home · Rep · This month, right of the heading",
+home.kpi.ofPlanned,/ {n} planned,"Home · KPI, after the completed count",Keep {n}
+home.kpi.completedSoFar,{pct}% completed so far today,Home · KPI subtitle,Keep {pct}
+home.kpi.missedOverdue,{missed} missed · {overdue} overdue,Home · missed or overdue KPI subtitle,Keep {missed} and {overdue}
+home.kpi.team,(team),Home · Manager · after the missed / overdue split,
+home.kpi.dayNotStarted,Day 1 of BP-003 not started yet,Home · Rep · today's visits subtitle,
+home.kpi.claimed,{amount} total claimed,Home · Manager · expenses pending approval subtitle,Keep {amount}
+home.kpi.ofVisits,/ {n} Visits,"Home · Rep · weekly target, after the count",Keep {n}
+home.kpi.ofWeeklyTarget,{pct}% of weekly target,Home · Rep · weekly target subtitle,Keep {pct}
+home.cmp.thisWeek,This week (Mon 4 May),"Home · Manager · comparator, first box",
+home.cmp.lastWeek,Last week (Mon 27 Apr),"Home · Manager · comparator, second box",
+home.cmp.change,({n} Visits) vs last week,"Home · Manager · comparator, after the change",Keep {n}
+home.donut.beats,Beats,Home · donut centre label,
+home.donut.visits,Visits,Home · donut centre label,
+home.anomaly.todayTip,Today {date} (in progress): {n},Home · anomaly chart · tooltip on today,Keep {date} and {n}
+home.anomaly.note,{date}: {n} (expected {lo}–{hi}),Home · anomaly chart · label under the unusual day,"Keep {date}, {n}, {lo}, {hi}"
+home.chart.today,Today,Home · charts · today marker,
+home.checkin.out,Checked out,Home · Rep · check-in donut,
+home.checkin.in,Checked in,Home · Rep · check-in donut,
+home.checkin.not,Not checked in,Home · Rep · check-in donut,
+home.empty.noCheckout,No visits checked out yet today.,Home · Rep · visit duration card with no data,
+home.rank.sub,This week · team of {n},Home · Rep · rank card subtitle,Keep {n}
+home.rank.you,You,"Home · Rep · rank list, the viewer",
+home.perDay.sub,"Data through today, Mon 4 May",Home · Rep · per-day chart subtitle,
+home.unit.min,min,Home · unit,
+home.unit.km,km,Home · unit,
+home.avg.vsLast,vs April ({last}),Home · Rep · average duration comparison,Keep {last}
+home.month.thisSoFar,May (1–4),Home · Rep · this month bar,
+home.month.last,April,Home · Rep · last month bar,
+home.month.thisRange,May 1–4,"Home · Rep · distance, this month bar",
+home.month.lastRange,Apr 1–4,"Home · Rep · distance, last month bar",
+home.expenses.total,Total {amount} · 1–4 May,Home · Rep · expenses chart total,Keep {amount}
+home.distance.vsLast,vs same days last month ({last}),Home · Rep · distance comparison,Keep {last}
+home.switch.personal,{name}'s Home,Home · home menu · the viewer's own home,Keep {name}
+home.welcome,Welcome {name},Home · page header,Keep {name}
+home.toast.notInPrototype,{action} is not part of this prototype yet.,Toast · a Home action the prototype does not build,Keep {action}
+beatExpenses.topbar.title,Beat Expenses,Top bar · page title,
+beatExpenses.views.ariaLabel,Views,Beat Expenses list · views row (screen reader),
+beatExpenses.view.all,All Expenses,Beat Expenses list · views row,
+beatExpenses.view.more.ariaLabel,More views,"Beat Expenses list · views row · ⋯ (screen reader, also names it in the prototype toast)",
+beatExpenses.toolbar.filter,Filter,Beat Expenses list · toolbar,
+beatExpenses.toolbar.sort,Sort,Beat Expenses list · toolbar,
+beatExpenses.toolbar.create,Create Expense,Beat Expenses list · toolbar · primary button,"Placeholder copy, not from the spec"
+beatExpenses.col.selectAll.ariaLabel,Select all expenses,Beat Expenses list · header checkbox (screen reader),
+beatExpenses.col.name,Expenses Name,Beat Expenses list · column header,Same as the field label on the expense detail page
+beatExpenses.col.owner,Expense Owner,Beat Expenses list · column header,
+beatExpenses.col.beat,Beat,Beat Expenses list · column header,
+beatExpenses.col.travelledDistance,Travelled Distance (KM),Beat Expenses list · column header,
+beatExpenses.col.fuel,Total Fuel Expense,Beat Expenses list · column header,
+beatExpenses.col.other,Total Other Expenses,Beat Expenses list · column header,
+beatExpenses.col.overall,Overall Expense,Beat Expenses list · column header,
+beatExpenses.col.settings.ariaLabel,Manage columns,Beat Expenses list · column settings icon (screen reader),
+beatExpenses.row.select.ariaLabel,Select {name},Beat Expenses list · row checkbox (screen reader),Keep {name}
+beatExpenses.amount,$ {amount},"Beat Expenses list · Fuel, Other and Overall amounts",Keep {amount}. The currency symbol is a prototype assumption
+beatExpenses.empty,No Beat Expenses in this view.,Beat Expenses list · a view with no expenses,
+beatExpenses.footer.total,Total Records,"Beat Expenses list · footer, before the count",
+beatExpenses.footer.range,{from} - {to},Beat Expenses list · footer · pager,Keep {from} and {to}
+beatExpenses.footer.prev.ariaLabel,Previous page,Beat Expenses list · footer · pager (screen reader),
+beatExpenses.footer.next.ariaLabel,Next page,Beat Expenses list · footer · pager (screen reader),
+beatExpenses.bulk.selected.one,{count} Record Selected.,"Beat Expenses list · bulk toolbar · count, one expense",Keep {count}
+beatExpenses.bulk.selected.other,{count} Records Selected.,Beat Expenses list · bulk toolbar · count,Keep {count}
+beatExpenses.bulk.clear,Clear,Beat Expenses list · bulk toolbar · clears the selection,
+beatExpenses.bulk.sendEmail,Send Email,Beat Expenses list · bulk toolbar,
+beatExpenses.bulk.tags,Tags,Beat Expenses list · bulk toolbar · menu button,
+beatExpenses.bulk.addTags,Add Tags,Beat Expenses list · bulk toolbar · Tags menu,
+beatExpenses.bulk.removeTags,Remove Tags,Beat Expenses list · bulk toolbar · Tags menu,
+beatExpenses.bulk.massUpdate,Mass Update,Beat Expenses list · bulk toolbar,
+beatExpenses.bulk.more.ariaLabel,More actions,Beat Expenses list · bulk toolbar · ⋯ (screen reader),
+beatExpenses.bulk.runMacro,Run Macro,Beat Expenses list · bulk ⋯ menu,
+beatExpenses.bulk.createTask,Create Task,Beat Expenses list · bulk ⋯ menu,
+beatExpenses.bulk.delete,Delete,Beat Expenses list · bulk ⋯ menu,
+beatExpenses.delete.title,Delete Beat Expenses?,Beat Expenses list · Delete dialog · title,"Placeholder copy, not from the spec"
+beatExpenses.delete.text.one,The selected expense will be deleted.,Beat Expenses list · Delete dialog · one expense,"Placeholder copy, not from the spec"
+beatExpenses.delete.text.other,{count} expenses will be deleted.,Beat Expenses list · Delete dialog,"Keep {count}. Placeholder copy, not from the spec"
+beatExpenses.delete.confirm,Delete,Beat Expenses list · Delete dialog · button,
+beatExpenses.toast.deleted.one,1 expense deleted.,"Toast · Beat Expenses list · after Delete, one expense","Placeholder copy, not from the spec"
+beatExpenses.toast.deleted.other,{count} expenses deleted.,Toast · Beat Expenses list · after Delete,"Keep {count}. Placeholder copy, not from the spec"
+beatExpenses.toast.notInPrototype,{action} is not part of this prototype yet.,Toast · a Beat Expenses list action the prototype does not build,Keep {action}
+expenseDetail.header.back.ariaLabel,Back,Expense Detail · header · back arrow (screen reader),
+expenseDetail.header.addTags,Add Tags,"Expense Detail · header, under the name",
+expenseDetail.header.zia.ariaLabel,Zia,Expense Detail · header · Zia button (screen reader),
+expenseDetail.header.sendEmail,Send Email,Expense Detail · header · primary button,
+expenseDetail.header.edit,Edit,Expense Detail · header · button,
+expenseDetail.header.more.ariaLabel,More actions,Expense Detail · header · ⋯ (screen reader),
+expenseDetail.menu.clone,Clone,Expense Detail · header ⋯ menu,
+expenseDetail.menu.print,Print Preview,Expense Detail · header ⋯ menu,
+expenseDetail.menu.delete,Delete,Expense Detail · header ⋯ menu,
+expenseDetail.tabs.overview,Overview,Expense Detail · tabs,
+expenseDetail.tabs.timeline,Timeline,Expense Detail · tabs,
+expenseDetail.lastUpdate,Last Update : {time},Expense Detail · right of the tabs,Keep {time}
+expenseDetail.details.hide,Hide Details,"Expense Detail · details card header, while open",
+expenseDetail.details.show,Show Details,"Expense Detail · details card header, while folded",
+expenseDetail.info.title,Expenses Information,Expense Detail · section title,
+expenseDetail.field.owner,Expense Owner,Expense Detail · Expenses Information · field label,
+expenseDetail.field.name,Expenses Name,Expense Detail · Expenses Information · field label,
+expenseDetail.field.travelTime,Total travel time ( Hrs ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.visitTime,Total visit time ( Hrs ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.beat,Beat,Expense Detail · Expenses Information · field label,
+expenseDetail.field.plannedVisits,Planned visit (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.plannedDistance,Planned distance (KM ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.travelledDistance,Travelled distance ( KM ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.overall,Overall Expense,Expense Detail · Expenses Information · field label,
+expenseDetail.field.lockedTip,Comes from the Beat and cannot be edited here.,Expense Detail · tooltip on a (Beat) field,"Placeholder copy, not from the spec"
+expenseDetail.fuel.title,Fuel Expenses,Expense Detail · subform title,
+expenseDetail.fuel.col.day,Beat Day,Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.distance,Distance travelled (KM),Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.amount,Amount($),Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.comments,Comments,Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.receipt,Receipt,Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.day,Day {n},Expense Detail · Fuel Expenses · Beat Day value,Keep {n}
+expenseDetail.fuel.total,Total Fuel Expense,Expense Detail · under the Fuel Expenses subform,
+expenseDetail.other.title,Other Expenses,Expense Detail · subform title,
+expenseDetail.other.col.type,Other Expense Type,Expense Detail · Other Expenses · column header,
+expenseDetail.other.col.amount,Amount($),Expense Detail · Other Expenses · column header,
+expenseDetail.other.col.comments,Comments,Expense Detail · Other Expenses · column header,
+expenseDetail.other.col.receipts,Receipts,Expense Detail · Other Expenses · column header,
+expenseDetail.other.total,Total Other Expenses,Expense Detail · under the Other Expenses subform,
+expenseDetail.subform.addRow,Add row,Expense Detail · button under each subform,
+expenseDetail.subform.filter.ariaLabel,Filter rows,"Expense Detail · subform filter icon (screen reader, also names it in the prototype toast)",
+expenseDetail.subform.removeRow.ariaLabel,Remove row,"Expense Detail · subform row, on hover (screen reader)",
+expenseDetail.subform.select,Select,"Expense Detail · Other Expense Type, a new row with no type yet",
+expenseDetail.notes.title,Notes,Expense Detail · Notes card title,
+expenseDetail.notes.sort,Recent Last,Expense Detail · Notes card · sort menu,
+expenseDetail.notes.placeholder,Add a note,Expense Detail · Notes card · note box placeholder,
+expenseDetail.connected.title,Connected Records,Expense Detail · card title,
+expenseDetail.connected.addNew,Add New,Expense Detail · Connected Records · menu button,
+expenseDetail.connected.empty,No records found,Expense Detail · Connected Records · empty,
+expenseDetail.delete.title,Delete this expense?,Expense Detail · Delete dialog · title,"Placeholder copy, not from the spec"
+expenseDetail.delete.text,The expense and its Fuel and Other Expenses rows will be deleted.,Expense Detail · Delete dialog · text,"Placeholder copy, not from the spec"
+expenseDetail.delete.confirm,Delete,Expense Detail · Delete dialog · button,
+expenseDetail.toast.notInPrototype,{action} is not part of this prototype yet.,Toast · an Expense Detail action the prototype does not build,Keep {action}
+beatDetail.day.action.revise,Revise,Beat Detail · day row · Revise button (a day that ended today with missed visits),
+beatDetail.day.action.reviseAriaLabel,Revise the missed visits of {day},Beat Detail · day row · Revise button (screen reader),Keep {day}
+reviseDay.title,Revise {day},Revise dialog · title,Keep {day}
+reviseDay.intro,"Select the missed visits you did make and enter when each started and ended, with a reason. A day can be revised only once, on its own date; visits you leave unticked stay missed.",Revise dialog · intro under the date,
+reviseDay.listLabel,Missed visits,Revise dialog · the list (screen reader),
+reviseDay.checkIn.label,Check-in time,Revise dialog · a ticked visit,
+reviseDay.checkOut.label,Check-out time,Revise dialog · a ticked visit,
+reviseDay.reason.placeholder,Why was this visit not checked in on time?,Revise dialog · reason box placeholder,
+reviseDay.count,{n} of {total} missed visits selected,Revise dialog · footer counter,Keep {n} and {total}
+reviseDay.close,Close,Revise dialog · button,
+reviseDay.submit,Revise,Revise dialog · primary button,
+reviseDay.error.incomplete,Enter both times and a reason.,Revise dialog · a ticked visit's error,
+reviseDay.error.order,The check-out time cannot be before the check-in time.,Revise dialog · a ticked visit's error,
+reviseDay.error.future,The time cannot be later than now.,Revise dialog · a ticked visit's error,
+reviseDay.error.notToday,A day can be revised only on its own date.,Revise dialog · banner,
+reviseDay.error.alreadyRevised,This day has already been revised.,Revise dialog · banner,
+reviseDay.confirm.title,Are you sure you want to revise the visits ?,Revise dialog · confirmation title,PM's copy word for word
+reviseDay.confirm.body,"This is an one time action and can not be done again. Once confirmed, the visits will be updated as completed.",Revise dialog · confirmation text,PM's copy word for word
+reviseDay.confirm.cancel,Cancel,"Revise dialog · confirmation, back to the list",
+reviseDay.confirm.go,Confirm,"Revise dialog · confirmation, apply",
+beatDetail.toast.dayRevised,{day}: missed visits revised.,Toast · after revising a day,Keep {day}
+reviseDay.col.visit,Visit,Revise dialog · table column header,
+reviseDay.col.reason,Reason,Revise dialog · table column header,
+reviseDay.selectAll,Select all missed visits,Revise dialog · header checkbox (screen reader),
+reviseDay.titleWithDate,Revise {day} • {date},"Revise dialog · title, with the day's date","Keep {day} and {date}, e.g. Revise Day 1 • 4 May"
+reviseDay.note,"A day can be revised only once, on its own date; visits you leave unticked stay missed.",Revise dialog · yellow note below the table,Replaces the second half of reviseDay.intro
+beatDetail.day.revise.missed.one,1 visit was missed,Beat Detail · opened day · footer strip beside Revise (one missed visit),Replaces beatDetail.day.revise.info.one
+beatDetail.day.revise.missed.other,{count} visits were missed,Beat Detail · opened day · footer strip beside Revise (several missed visits),Keep {count}. Replaces beatDetail.day.revise.info.other
+reviseDay.step,Step {n} of {total},Revise dialog · top right of the title,Keep {n} and {total}
+reviseDay.select.intro,Select the missed visits you did make.,Revise dialog · step 1 · intro above the list,Replaces reviseDay.intro.lead
+reviseDay.next,Next,"Revise dialog · button, to the next step or visit",
+reviseDay.back,Back,"Revise dialog · step 2 · button, back to the visit list",
+reviseDay.previous,Previous,"Revise dialog · step 2 · button, to the previous visit",
+reviseDay.rail.label,Selected visits,Revise dialog · step 2 · the list of ticked visits (screen reader),
+reviseDay.rail.done,Filled,Revise dialog · step 2 · a visit in the list whose fields are filled (screen reader),
+reviseDay.rail.todo,Not filled yet,Revise dialog · step 2 · a visit in the list still to fill (screen reader),
+reviseDay.rail.error,Needs attention,Revise dialog · step 2 · a visit in the list with a problem (screen reader),
+reviseDay.form.position,Visit {n} of {total},"Revise dialog · step 2 · footer, left",Keep {n} and {total}
+reviseDay.form.planned,Planned {time},Revise dialog · step 2 · under the visit name,"Keep {time}, e.g. Planned 10:53 AM to 11:03 AM"
+reviseDay.field.image,Image Upload,Revise dialog · step 2 · field label (shown when the visit type has it Visible or Mandatory),Same name as in Visit Types
+reviseDay.field.file,File Upload,Revise dialog · step 2 · field label (shown when the visit type has it Visible or Mandatory),Same name as in Visit Types
+reviseDay.upload.image,Upload image,Revise dialog · step 2 · upload button,
+reviseDay.upload.file,Upload file,Revise dialog · step 2 · upload button,
+reviseDay.upload.hint,"Up to {max} files, {size} MB each",Revise dialog · step 2 · beside the upload button,Keep {max} and {size}
+reviseDay.upload.remove,Remove {name},Revise dialog · step 2 · × on an uploaded file (screen reader),Keep {name}
+reviseDay.error.reason,Enter a reason.,Revise dialog · step 2 · Reason left empty,
+reviseDay.error.comments,Enter comments.,Revise dialog · step 2 · mandatory Comments left empty,
+reviseDay.error.image,Upload an image.,Revise dialog · step 2 · mandatory Image Upload left empty,
+reviseDay.error.file,Upload a file.,Revise dialog · step 2 · mandatory File Upload left empty,
+reviseDay.error.tooMany,You can add up to {max} files.,Revise dialog · step 2 · too many files picked,Keep {max}
+reviseDay.error.tooBig,{name} is larger than {size} MB.,Revise dialog · step 2 · a file over the size limit,Keep {name} and {size}

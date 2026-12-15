@@ -36,6 +36,7 @@ PAGES = [
 ]
 page_of = lambda key: next(p for p in PAGES if key.startswith(p['prefix']))
 COLUMNS = ['key', 'text', 'where it appears', 'notes']
+FILE_TYPES = {'html', 'js', 'css', 'json', 'csv', 'png', 'jpg', 'svg', 'md'}
 
 placeholders = lambda s: set(re.findall(r'\{(\w+)\}', s))
 
@@ -98,7 +99,7 @@ def scan():
                 names.setdefault(k, [n for n in (part.split(':')[0].strip() for part in m.group(3).split(',')) if n.isidentifier()])
     added = []
     for key, where in found.items():
-        if key in strings:
+        if key in strings or key.rsplit('.', 1)[-1] in FILE_TYPES:   # a file name such as 'home.html', not a key
             continue
         strings[key] = {'text': fallbacks.get(key) or draft_text(key, names.get(key, [])),
                         'where': f'New — used in {where}', 'notes': 'Draft text, needs the PM\'s wording.'}
