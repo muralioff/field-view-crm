@@ -24,9 +24,10 @@
   const topDown = S.model === 'top-down';
   const repTotal = Planner.repCount(E.reps);
   const approvalLive = S.model === 'bottom-up' && S.approval;
-  const emails = NOTIFICATION_EVENTS
-    .filter(ev => S.notifications[ev.name] && (ev.group === 'visit' || approvalLive))
-    .map(ev => ev.name);
+  const live = NOTIFICATION_EVENTS.filter(ev => approvalLive || !ev.approval);
+  const onFor = channel => live.filter(ev => S.notifications[ev.name]?.[channel]).map(ev => ev.name);
+  const pushes = onFor('push');
+  const emails = onFor('email');
 
   const sections = [
     facts([
@@ -38,14 +39,15 @@
       ['Visit Types', escape(S.visitTypes.map(v => `${v.name} (${v.duration} min)`).join(', ') || '—')],
     ]),
     facts([
-      ['Max Visits per day', escape(E.visits)],
-      ['Max days per Beat', escape(E.days)],
+      ['Manually created Beats', 'Up to 50 Visits per day and 31 days per Beat'],
       ...(topDown ? [['Auto-create Beats', yes(E.auto)]] : []),
       ...(topDown && E.auto ? [
-        ['Assign Auto-Created Beats To', plural(repTotal, 'user')],
+        ['Max Visits per day', escape(E.visits)],
+        ['Max days per Beat', escape(E.days)],
+        ['Assign Auto-Created Beats to', plural(repTotal, 'user')],
         ['Run scheduler at', time12(E.time)],
         ['Visit Frequency', plural(E.freqRules.length, 'rule')],
-        ['Assign Visits based on', E.conditional ? `CRM Assignment Rule (${plural(E.assignRules.length, 'rule')})` : 'Optimized Route'],
+        ['Assign Visits based on', E.conditional ? `Assignment Rule (${plural(E.assignRules.length, 'rule')})` : 'Optimized Route'],
       ] : []),
     ]),
     facts([
@@ -60,13 +62,13 @@
       ...(F.expense.on ? [
         ['Fuel Expense', F.expense.fuel === 'automatic'
           ? `Recorded automatically, USD ${escape(F.expense.allowance)} per ${escape(F.unit)}` : 'Recorded manually'],
-        ['Other Expenses', escape(F.expense.types
+        ['Other Expenses', !F.expense.other ? 'Off' : escape(F.expense.types
           .map(t => `${t.name}${t.receipt ? ' (receipt required)' : ''}`).join(', ') || 'None')],
         ['Expense Manager Approval', yes(F.expense.approval)],
       ] : []),
     ]),
     facts([
-      ['Mobile App', 'Every event'],
+      ['Push – Mobile App & In-App', escape(pushes.join(', ') || 'None')],
       ['Email', escape(emails.join(', ') || 'None')],
     ]),
   ];

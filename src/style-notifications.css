@@ -1,11 +1,9 @@
 /* ============================================================
    Notifications — the wizard's step 5
-   No design frame yet: the shared rule-table look (radius 10, 2px
-   header rule, group rows) with Event 40 · Recipient 30 · channels 15
-   each, channels centred.
+   Beat_Planner_UXD build (crm-beat-notifications) and the user's mockup:
+   Event 29 · Recipient 33 · Push 24 · Email 14, channels centred; group
+   rows tinted; the yellow Sales Signal note under the table.
    ============================================================ */
-
-.nt-approval-note[hidden] { display: none; }
 
 .nt-table {
   margin-top: 20px;
@@ -21,7 +19,7 @@
   color: var(--pc-base);
 }
 
-.nt-approval-note + .nt-table { margin-top: 15px; }
+.nt-section .pw-desc { margin-top: 0; }
 
 .nt-table th,
 .nt-table td {
@@ -42,35 +40,46 @@
   color: var(--pc-heading);
 }
 
-.nt-event     { width: 40%; }
-.nt-recipient { width: 30%; color: var(--pc-label); }
-.nt-table .nt-channel { width: 15%; text-align: center; }
+.nt-event     { width: 29%; }
+.nt-recipient { width: 33%; color: var(--pc-label); }
+.nt-table .nt-channel { width: 24%; text-align: center; }
+.nt-table .nt-email   { width: 14%; }
 
-.nt-th-inner { display: inline-flex; align-items: center; gap: 8px; }
+.nt-event-name { display: inline-flex; align-items: center; gap: 8px; }
+.nt-info,
+.nt-info img { width: 16px; height: 16px; }
+.nt-info { cursor: default; }
 
 .nt-group th {
   padding: 10px 20px;
   background: var(--pw-card-bg);
   font-weight: 500;
-  color: var(--pc-label);
+  color: var(--pc-heading);
 }
 
-/* Rows that cannot fire for this planner */
-.nt-table tr.is-off .nt-event,
-.nt-table tr.is-off .nt-recipient { color: var(--pc-placeholder); }
-
-.nt-check { position: relative; display: inline-flex; }
-
-.nt-check input {
+.nt-box {
   width: 16px;
   height: 16px;
   margin: 0;
+  vertical-align: middle;
   accent-color: var(--pw-link);
   cursor: pointer;
 }
 
-.nt-check input[aria-disabled="true"] { cursor: not-allowed; opacity: 0.55; }
-.nt-check input:focus-visible { outline: 2px solid var(--pw-focus); outline-offset: 2px; }
+.nt-box:focus-visible { outline: 2px solid var(--pw-focus); outline-offset: 2px; }
 
-/* The reason shows on keyboard focus as well as hover */
-.nt-check.pw-has-tip:focus-within .pw-tip { opacity: 1; visibility: visible; }
+/* A channel the event does not have */
+.nt-na { color: var(--pc-placeholder); }
+
+/* The Sales Signal note: yellow, a little wider than the table */
+/* Hugs its text */
+.nt-note {
+  display: table;
+  margin-top: 28px;
+  max-width: 100%;
+  padding: 9px 20px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.nt-note b { font-weight: 600; }

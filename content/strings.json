@@ -60,8 +60,8 @@
     "notes": ""
   },
   "sidebar.item.configuration": {
-    "text": "Configuration",
-    "where": "Left navigation · Configuration item (opens the planner configuration)",
+    "text": "Planner Settings",
+    "where": "Left navigation · Planner Settings item (opens Planner Settings: the saved planner and User Permission)",
     "notes": ""
   },
   "sidebar.section.modules": {
@@ -559,11 +559,6 @@
     "where": "Beat Detail · visit row ⋯ menu (red, last)",
     "notes": ""
   },
-  "beatDetail.visit.action.revise": {
-    "text": "Revise Visit",
-    "where": "Beat Detail · visit row ⋯ menu, on a missed visit",
-    "notes": ""
-  },
   "beatDetail.map.title": {
     "text": "Route Map",
     "where": "Beat Detail · Route Map card · heading",
@@ -959,11 +954,6 @@
     "where": "Beat Detail · message box after Cancel Visit",
     "notes": "Keep {name} (filled in by the page). {name} = the visit or record name."
   },
-  "beatDetail.toast.visitRevised": {
-    "text": "{name} revised as completed.",
-    "where": "Beat Detail · message box after Revise Visit",
-    "notes": "Keep {name} (filled in by the page). {name} = the visit or record name."
-  },
   "beatDetail.toast.visitUpdated": {
     "text": "{name} updated.",
     "where": "Beat Detail · message box after Edit Visit",
@@ -1232,41 +1222,6 @@
   "cancelVisit.submit": {
     "text": "Cancel Visit",
     "where": "Cancel Visit dialog · red button",
-    "notes": ""
-  },
-  "reviseVisit.title": {
-    "text": "Revise Visit",
-    "where": "Revise Visit dialog · title",
-    "notes": ""
-  },
-  "reviseVisit.checkIn.label": {
-    "text": "Check-in time",
-    "where": "Revise Visit dialog · field label",
-    "notes": ""
-  },
-  "reviseVisit.checkOut.label": {
-    "text": "Check-out time",
-    "where": "Revise Visit dialog · field label",
-    "notes": ""
-  },
-  "reviseVisit.error.checkInMissing": {
-    "text": "Select the check-in time.",
-    "where": "Revise Visit dialog · error under Check-in time",
-    "notes": ""
-  },
-  "reviseVisit.error.checkOutMissing": {
-    "text": "Select the check-out time.",
-    "where": "Revise Visit dialog · error under Check-out time",
-    "notes": ""
-  },
-  "reviseVisit.error.checkOutOrder": {
-    "text": "Check-out must be after check-in.",
-    "where": "Revise Visit dialog · error under Check-out time",
-    "notes": ""
-  },
-  "reviseVisit.submit": {
-    "text": "Add",
-    "where": "Revise Visit dialog · primary button",
     "notes": ""
   },
   "editVisit.title": {
@@ -3433,5 +3388,735 @@
     "text": "Html",
     "where": "New — used in src/sidebar.js",
     "notes": "Draft text, needs the PM's wording."
+  },
+  "beatExpenses.topbar.title": {
+    "text": "Beat Expenses",
+    "where": "Top bar · page title",
+    "notes": ""
+  },
+  "beatExpenses.views.ariaLabel": {
+    "text": "Views",
+    "where": "Beat Expenses list · views row (screen reader)",
+    "notes": ""
+  },
+  "beatExpenses.view.all": {
+    "text": "All Expenses",
+    "where": "Beat Expenses list · views row",
+    "notes": ""
+  },
+  "beatExpenses.view.more.ariaLabel": {
+    "text": "More views",
+    "where": "Beat Expenses list · views row · ⋯ (screen reader, also names it in the prototype toast)",
+    "notes": ""
+  },
+  "beatExpenses.toolbar.filter": {
+    "text": "Filter",
+    "where": "Beat Expenses list · toolbar",
+    "notes": ""
+  },
+  "beatExpenses.toolbar.sort": {
+    "text": "Sort",
+    "where": "Beat Expenses list · toolbar",
+    "notes": ""
+  },
+  "beatExpenses.toolbar.create": {
+    "text": "Create Expense",
+    "where": "Beat Expenses list · toolbar · primary button",
+    "notes": "Placeholder copy, not from the spec"
+  },
+  "beatExpenses.col.selectAll.ariaLabel": {
+    "text": "Select all expenses",
+    "where": "Beat Expenses list · header checkbox (screen reader)",
+    "notes": ""
+  },
+  "beatExpenses.col.name": {
+    "text": "Expenses Name",
+    "where": "Beat Expenses list · column header",
+    "notes": "Same as the field label on the expense detail page"
+  },
+  "beatExpenses.col.owner": {
+    "text": "Expense Owner",
+    "where": "Beat Expenses list · column header",
+    "notes": ""
+  },
+  "beatExpenses.col.beat": {
+    "text": "Beat",
+    "where": "Beat Expenses list · column header",
+    "notes": ""
+  },
+  "beatExpenses.col.travelledDistance": {
+    "text": "Travelled Distance (KM)",
+    "where": "Beat Expenses list · column header",
+    "notes": ""
+  },
+  "beatExpenses.col.fuel": {
+    "text": "Total Fuel Expense",
+    "where": "Beat Expenses list · column header",
+    "notes": ""
+  },
+  "beatExpenses.col.other": {
+    "text": "Total Other Expenses",
+    "where": "Beat Expenses list · column header",
+    "notes": ""
+  },
+  "beatExpenses.col.overall": {
+    "text": "Overall Expense",
+    "where": "Beat Expenses list · column header",
+    "notes": ""
+  },
+  "beatExpenses.col.settings.ariaLabel": {
+    "text": "Manage columns",
+    "where": "Beat Expenses list · column settings icon (screen reader)",
+    "notes": ""
+  },
+  "beatExpenses.row.select.ariaLabel": {
+    "text": "Select {name}",
+    "where": "Beat Expenses list · row checkbox (screen reader)",
+    "notes": "Keep {name}"
+  },
+  "beatExpenses.amount": {
+    "text": "$ {amount}",
+    "where": "Beat Expenses list · Fuel, Other and Overall amounts",
+    "notes": "Keep {amount}. The currency symbol is a prototype assumption"
+  },
+  "beatExpenses.empty": {
+    "text": "No Beat Expenses in this view.",
+    "where": "Beat Expenses list · a view with no expenses",
+    "notes": ""
+  },
+  "beatExpenses.footer.total": {
+    "text": "Total Records",
+    "where": "Beat Expenses list · footer, before the count",
+    "notes": ""
+  },
+  "beatExpenses.footer.range": {
+    "text": "{from} - {to}",
+    "where": "Beat Expenses list · footer · pager",
+    "notes": "Keep {from} and {to}"
+  },
+  "beatExpenses.footer.prev.ariaLabel": {
+    "text": "Previous page",
+    "where": "Beat Expenses list · footer · pager (screen reader)",
+    "notes": ""
+  },
+  "beatExpenses.footer.next.ariaLabel": {
+    "text": "Next page",
+    "where": "Beat Expenses list · footer · pager (screen reader)",
+    "notes": ""
+  },
+  "beatExpenses.bulk.selected.one": {
+    "text": "{count} Record Selected.",
+    "where": "Beat Expenses list · bulk toolbar · count, one expense",
+    "notes": "Keep {count}"
+  },
+  "beatExpenses.bulk.selected.other": {
+    "text": "{count} Records Selected.",
+    "where": "Beat Expenses list · bulk toolbar · count",
+    "notes": "Keep {count}"
+  },
+  "beatExpenses.bulk.clear": {
+    "text": "Clear",
+    "where": "Beat Expenses list · bulk toolbar · clears the selection",
+    "notes": ""
+  },
+  "beatExpenses.bulk.sendEmail": {
+    "text": "Send Email",
+    "where": "Beat Expenses list · bulk toolbar",
+    "notes": ""
+  },
+  "beatExpenses.bulk.tags": {
+    "text": "Tags",
+    "where": "Beat Expenses list · bulk toolbar · menu button",
+    "notes": ""
+  },
+  "beatExpenses.bulk.addTags": {
+    "text": "Add Tags",
+    "where": "Beat Expenses list · bulk toolbar · Tags menu",
+    "notes": ""
+  },
+  "beatExpenses.bulk.removeTags": {
+    "text": "Remove Tags",
+    "where": "Beat Expenses list · bulk toolbar · Tags menu",
+    "notes": ""
+  },
+  "beatExpenses.bulk.massUpdate": {
+    "text": "Mass Update",
+    "where": "Beat Expenses list · bulk toolbar",
+    "notes": ""
+  },
+  "beatExpenses.bulk.more.ariaLabel": {
+    "text": "More actions",
+    "where": "Beat Expenses list · bulk toolbar · ⋯ (screen reader)",
+    "notes": ""
+  },
+  "beatExpenses.bulk.runMacro": {
+    "text": "Run Macro",
+    "where": "Beat Expenses list · bulk ⋯ menu",
+    "notes": ""
+  },
+  "beatExpenses.bulk.createTask": {
+    "text": "Create Task",
+    "where": "Beat Expenses list · bulk ⋯ menu",
+    "notes": ""
+  },
+  "beatExpenses.bulk.delete": {
+    "text": "Delete",
+    "where": "Beat Expenses list · bulk ⋯ menu",
+    "notes": ""
+  },
+  "beatExpenses.delete.title": {
+    "text": "Delete Beat Expenses?",
+    "where": "Beat Expenses list · Delete dialog · title",
+    "notes": "Placeholder copy, not from the spec"
+  },
+  "beatExpenses.delete.text.one": {
+    "text": "The selected expense will be deleted.",
+    "where": "Beat Expenses list · Delete dialog · one expense",
+    "notes": "Placeholder copy, not from the spec"
+  },
+  "beatExpenses.delete.text.other": {
+    "text": "{count} expenses will be deleted.",
+    "where": "Beat Expenses list · Delete dialog",
+    "notes": "Keep {count}. Placeholder copy, not from the spec"
+  },
+  "beatExpenses.delete.confirm": {
+    "text": "Delete",
+    "where": "Beat Expenses list · Delete dialog · button",
+    "notes": ""
+  },
+  "beatExpenses.toast.deleted.one": {
+    "text": "1 expense deleted.",
+    "where": "Toast · Beat Expenses list · after Delete, one expense",
+    "notes": "Placeholder copy, not from the spec"
+  },
+  "beatExpenses.toast.deleted.other": {
+    "text": "{count} expenses deleted.",
+    "where": "Toast · Beat Expenses list · after Delete",
+    "notes": "Keep {count}. Placeholder copy, not from the spec"
+  },
+  "beatExpenses.toast.notInPrototype": {
+    "text": "{action} is not part of this prototype yet.",
+    "where": "Toast · a Beat Expenses list action the prototype does not build",
+    "notes": "Keep {action}"
+  },
+  "expenseDetail.header.back.ariaLabel": {
+    "text": "Back",
+    "where": "Expense Detail · header · back arrow (screen reader)",
+    "notes": ""
+  },
+  "expenseDetail.header.addTags": {
+    "text": "Add Tags",
+    "where": "Expense Detail · header, under the name",
+    "notes": ""
+  },
+  "expenseDetail.header.zia.ariaLabel": {
+    "text": "Zia",
+    "where": "Expense Detail · header · Zia button (screen reader)",
+    "notes": ""
+  },
+  "expenseDetail.header.sendEmail": {
+    "text": "Send Email",
+    "where": "Expense Detail · header · primary button",
+    "notes": ""
+  },
+  "expenseDetail.header.edit": {
+    "text": "Edit",
+    "where": "Expense Detail · header · button",
+    "notes": ""
+  },
+  "expenseDetail.header.more.ariaLabel": {
+    "text": "More actions",
+    "where": "Expense Detail · header · ⋯ (screen reader)",
+    "notes": ""
+  },
+  "expenseDetail.menu.clone": {
+    "text": "Clone",
+    "where": "Expense Detail · header ⋯ menu",
+    "notes": ""
+  },
+  "expenseDetail.menu.print": {
+    "text": "Print Preview",
+    "where": "Expense Detail · header ⋯ menu",
+    "notes": ""
+  },
+  "expenseDetail.menu.delete": {
+    "text": "Delete",
+    "where": "Expense Detail · header ⋯ menu",
+    "notes": ""
+  },
+  "expenseDetail.tabs.overview": {
+    "text": "Overview",
+    "where": "Expense Detail · tabs",
+    "notes": ""
+  },
+  "expenseDetail.tabs.timeline": {
+    "text": "Timeline",
+    "where": "Expense Detail · tabs",
+    "notes": ""
+  },
+  "expenseDetail.lastUpdate": {
+    "text": "Last Update : {time}",
+    "where": "Expense Detail · right of the tabs",
+    "notes": "Keep {time}"
+  },
+  "expenseDetail.details.hide": {
+    "text": "Hide Details",
+    "where": "Expense Detail · details card header, while open",
+    "notes": ""
+  },
+  "expenseDetail.details.show": {
+    "text": "Show Details",
+    "where": "Expense Detail · details card header, while folded",
+    "notes": ""
+  },
+  "expenseDetail.info.title": {
+    "text": "Expenses Information",
+    "where": "Expense Detail · section title",
+    "notes": ""
+  },
+  "expenseDetail.field.owner": {
+    "text": "Expense Owner",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.name": {
+    "text": "Expenses Name",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.travelTime": {
+    "text": "Total travel time ( Hrs ) (Beat)",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.visitTime": {
+    "text": "Total visit time ( Hrs ) (Beat)",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.beat": {
+    "text": "Beat",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.plannedVisits": {
+    "text": "Planned visit (Beat)",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.plannedDistance": {
+    "text": "Planned distance (KM ) (Beat)",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.travelledDistance": {
+    "text": "Travelled distance ( KM ) (Beat)",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.overall": {
+    "text": "Overall Expense",
+    "where": "Expense Detail · Expenses Information · field label",
+    "notes": ""
+  },
+  "expenseDetail.field.lockedTip": {
+    "text": "Comes from the Beat and cannot be edited here.",
+    "where": "Expense Detail · tooltip on a (Beat) field",
+    "notes": "Placeholder copy, not from the spec"
+  },
+  "expenseDetail.fuel.title": {
+    "text": "Fuel Expenses",
+    "where": "Expense Detail · subform title",
+    "notes": ""
+  },
+  "expenseDetail.fuel.col.day": {
+    "text": "Beat Day",
+    "where": "Expense Detail · Fuel Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.fuel.col.distance": {
+    "text": "Distance travelled (KM)",
+    "where": "Expense Detail · Fuel Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.fuel.col.amount": {
+    "text": "Amount($)",
+    "where": "Expense Detail · Fuel Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.fuel.col.comments": {
+    "text": "Comments",
+    "where": "Expense Detail · Fuel Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.fuel.col.receipt": {
+    "text": "Receipt",
+    "where": "Expense Detail · Fuel Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.fuel.day": {
+    "text": "Day {n}",
+    "where": "Expense Detail · Fuel Expenses · Beat Day value",
+    "notes": "Keep {n}"
+  },
+  "expenseDetail.fuel.total": {
+    "text": "Total Fuel Expense",
+    "where": "Expense Detail · under the Fuel Expenses subform",
+    "notes": ""
+  },
+  "expenseDetail.other.title": {
+    "text": "Other Expenses",
+    "where": "Expense Detail · subform title",
+    "notes": ""
+  },
+  "expenseDetail.other.col.type": {
+    "text": "Other Expense Type",
+    "where": "Expense Detail · Other Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.other.col.amount": {
+    "text": "Amount($)",
+    "where": "Expense Detail · Other Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.other.col.comments": {
+    "text": "Comments",
+    "where": "Expense Detail · Other Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.other.col.receipts": {
+    "text": "Receipts",
+    "where": "Expense Detail · Other Expenses · column header",
+    "notes": ""
+  },
+  "expenseDetail.other.total": {
+    "text": "Total Other Expenses",
+    "where": "Expense Detail · under the Other Expenses subform",
+    "notes": ""
+  },
+  "expenseDetail.subform.addRow": {
+    "text": "Add row",
+    "where": "Expense Detail · button under each subform",
+    "notes": ""
+  },
+  "expenseDetail.subform.filter.ariaLabel": {
+    "text": "Filter rows",
+    "where": "Expense Detail · subform filter icon (screen reader, also names it in the prototype toast)",
+    "notes": ""
+  },
+  "expenseDetail.subform.removeRow.ariaLabel": {
+    "text": "Remove row",
+    "where": "Expense Detail · subform row, on hover (screen reader)",
+    "notes": ""
+  },
+  "expenseDetail.subform.select": {
+    "text": "Select",
+    "where": "Expense Detail · Other Expense Type, a new row with no type yet",
+    "notes": ""
+  },
+  "expenseDetail.notes.title": {
+    "text": "Notes",
+    "where": "Expense Detail · Notes card title",
+    "notes": ""
+  },
+  "expenseDetail.notes.sort": {
+    "text": "Recent Last",
+    "where": "Expense Detail · Notes card · sort menu",
+    "notes": ""
+  },
+  "expenseDetail.notes.placeholder": {
+    "text": "Add a note",
+    "where": "Expense Detail · Notes card · note box placeholder",
+    "notes": ""
+  },
+  "expenseDetail.connected.title": {
+    "text": "Connected Records",
+    "where": "Expense Detail · card title",
+    "notes": ""
+  },
+  "expenseDetail.connected.addNew": {
+    "text": "Add New",
+    "where": "Expense Detail · Connected Records · menu button",
+    "notes": ""
+  },
+  "expenseDetail.connected.empty": {
+    "text": "No records found",
+    "where": "Expense Detail · Connected Records · empty",
+    "notes": ""
+  },
+  "expenseDetail.delete.title": {
+    "text": "Delete this expense?",
+    "where": "Expense Detail · Delete dialog · title",
+    "notes": "Placeholder copy, not from the spec"
+  },
+  "expenseDetail.delete.text": {
+    "text": "The expense and its Fuel and Other Expenses rows will be deleted.",
+    "where": "Expense Detail · Delete dialog · text",
+    "notes": "Placeholder copy, not from the spec"
+  },
+  "expenseDetail.delete.confirm": {
+    "text": "Delete",
+    "where": "Expense Detail · Delete dialog · button",
+    "notes": ""
+  },
+  "expenseDetail.toast.notInPrototype": {
+    "text": "{action} is not part of this prototype yet.",
+    "where": "Toast · an Expense Detail action the prototype does not build",
+    "notes": "Keep {action}"
+  },
+  "beatDetail.day.action.revise": {
+    "text": "Revise",
+    "where": "Beat Detail · day row · Revise button (a day that ended today with missed visits)",
+    "notes": ""
+  },
+  "beatDetail.day.action.reviseAriaLabel": {
+    "text": "Revise the missed visits of {day}",
+    "where": "Beat Detail · day row · Revise button (screen reader)",
+    "notes": "Keep {day}"
+  },
+  "reviseDay.title": {
+    "text": "Revise {day}",
+    "where": "Revise dialog · title",
+    "notes": "Keep {day}"
+  },
+  "reviseDay.intro": {
+    "text": "Select the missed visits you did make and enter when each started and ended, with a reason. A day can be revised only once, on its own date; visits you leave unticked stay missed.",
+    "where": "Revise dialog · intro under the date",
+    "notes": ""
+  },
+  "reviseDay.listLabel": {
+    "text": "Missed visits",
+    "where": "Revise dialog · the list (screen reader)",
+    "notes": ""
+  },
+  "reviseDay.checkIn.label": {
+    "text": "Check-in time",
+    "where": "Revise dialog · a ticked visit",
+    "notes": ""
+  },
+  "reviseDay.checkOut.label": {
+    "text": "Check-out time",
+    "where": "Revise dialog · a ticked visit",
+    "notes": ""
+  },
+  "reviseDay.reason.placeholder": {
+    "text": "Why was this visit not checked in on time?",
+    "where": "Revise dialog · reason box placeholder",
+    "notes": ""
+  },
+  "reviseDay.count": {
+    "text": "{n} of {total} missed visits selected",
+    "where": "Revise dialog · footer counter",
+    "notes": "Keep {n} and {total}"
+  },
+  "reviseDay.close": {
+    "text": "Close",
+    "where": "Revise dialog · button",
+    "notes": ""
+  },
+  "reviseDay.submit": {
+    "text": "Revise",
+    "where": "Revise dialog · primary button",
+    "notes": ""
+  },
+  "reviseDay.error.incomplete": {
+    "text": "Enter both times and a reason.",
+    "where": "Revise dialog · a ticked visit's error",
+    "notes": ""
+  },
+  "reviseDay.error.order": {
+    "text": "The check-out time cannot be before the check-in time.",
+    "where": "Revise dialog · a ticked visit's error",
+    "notes": ""
+  },
+  "reviseDay.error.future": {
+    "text": "The time cannot be later than now.",
+    "where": "Revise dialog · a ticked visit's error",
+    "notes": ""
+  },
+  "reviseDay.error.notToday": {
+    "text": "A day can be revised only on its own date.",
+    "where": "Revise dialog · banner",
+    "notes": ""
+  },
+  "reviseDay.error.alreadyRevised": {
+    "text": "This day has already been revised.",
+    "where": "Revise dialog · banner",
+    "notes": ""
+  },
+  "reviseDay.confirm.title": {
+    "text": "Are you sure you want to revise the visits ?",
+    "where": "Revise dialog · confirmation title",
+    "notes": "PM's copy word for word"
+  },
+  "reviseDay.confirm.body": {
+    "text": "This is an one time action and can not be done again. Once confirmed, the visits will be updated as completed.",
+    "where": "Revise dialog · confirmation text",
+    "notes": "PM's copy word for word"
+  },
+  "reviseDay.confirm.cancel": {
+    "text": "Cancel",
+    "where": "Revise dialog · confirmation, back to the list",
+    "notes": ""
+  },
+  "reviseDay.confirm.go": {
+    "text": "Confirm",
+    "where": "Revise dialog · confirmation, apply",
+    "notes": ""
+  },
+  "beatDetail.toast.dayRevised": {
+    "text": "{day}: missed visits revised.",
+    "where": "Toast · after revising a day",
+    "notes": "Keep {day}"
+  },
+  "reviseDay.col.visit": {
+    "text": "Visit",
+    "where": "Revise dialog · table column header",
+    "notes": ""
+  },
+  "reviseDay.col.reason": {
+    "text": "Reason",
+    "where": "Revise dialog · table column header",
+    "notes": ""
+  },
+  "reviseDay.selectAll": {
+    "text": "Select all missed visits",
+    "where": "Revise dialog · header checkbox (screen reader)",
+    "notes": ""
+  },
+  "reviseDay.titleWithDate": {
+    "text": "Revise {day} • {date}",
+    "where": "Revise dialog · title, with the day's date",
+    "notes": "Keep {day} and {date}, e.g. Revise Day 1 • 4 May"
+  },
+  "reviseDay.note": {
+    "text": "A day can be revised only once, on its own date; visits you leave unticked stay missed.",
+    "where": "Revise dialog · yellow note below the table",
+    "notes": "Replaces the second half of reviseDay.intro"
+  },
+  "beatDetail.day.revise.missed.one": {
+    "text": "1 visit was missed",
+    "where": "Beat Detail · opened day · footer strip beside Revise (one missed visit)",
+    "notes": "Replaces beatDetail.day.revise.info.one"
+  },
+  "beatDetail.day.revise.missed.other": {
+    "text": "{count} visits were missed",
+    "where": "Beat Detail · opened day · footer strip beside Revise (several missed visits)",
+    "notes": "Keep {count}. Replaces beatDetail.day.revise.info.other"
+  },
+  "reviseDay.step": {
+    "text": "Step {n} of {total}",
+    "where": "Revise dialog · top right of the title",
+    "notes": "Keep {n} and {total}"
+  },
+  "reviseDay.select.intro": {
+    "text": "Select the missed visits you did make.",
+    "where": "Revise dialog · step 1 · intro above the list",
+    "notes": "Replaces reviseDay.intro.lead"
+  },
+  "reviseDay.next": {
+    "text": "Next",
+    "where": "Revise dialog · button, to the next step or visit",
+    "notes": ""
+  },
+  "reviseDay.back": {
+    "text": "Back",
+    "where": "Revise dialog · step 2 · button, back to the visit list",
+    "notes": ""
+  },
+  "reviseDay.previous": {
+    "text": "Previous",
+    "where": "Revise dialog · step 2 · button, to the previous visit",
+    "notes": ""
+  },
+  "reviseDay.rail.label": {
+    "text": "Selected visits",
+    "where": "Revise dialog · step 2 · the list of ticked visits (screen reader)",
+    "notes": ""
+  },
+  "reviseDay.rail.done": {
+    "text": "Filled",
+    "where": "Revise dialog · step 2 · a visit in the list whose fields are filled (screen reader)",
+    "notes": ""
+  },
+  "reviseDay.rail.todo": {
+    "text": "Not filled yet",
+    "where": "Revise dialog · step 2 · a visit in the list still to fill (screen reader)",
+    "notes": ""
+  },
+  "reviseDay.rail.error": {
+    "text": "Needs attention",
+    "where": "Revise dialog · step 2 · a visit in the list with a problem (screen reader)",
+    "notes": ""
+  },
+  "reviseDay.form.position": {
+    "text": "Visit {n} of {total}",
+    "where": "Revise dialog · step 2 · footer, left",
+    "notes": "Keep {n} and {total}"
+  },
+  "reviseDay.form.planned": {
+    "text": "Planned {time}",
+    "where": "Revise dialog · step 2 · under the visit name",
+    "notes": "Keep {time}, e.g. Planned 10:53 AM to 11:03 AM"
+  },
+  "reviseDay.field.image": {
+    "text": "Image Upload",
+    "where": "Revise dialog · step 2 · field label (shown when the visit type has it Visible or Mandatory)",
+    "notes": "Same name as in Visit Types"
+  },
+  "reviseDay.field.file": {
+    "text": "File Upload",
+    "where": "Revise dialog · step 2 · field label (shown when the visit type has it Visible or Mandatory)",
+    "notes": "Same name as in Visit Types"
+  },
+  "reviseDay.upload.image": {
+    "text": "Upload image",
+    "where": "Revise dialog · step 2 · upload button",
+    "notes": ""
+  },
+  "reviseDay.upload.file": {
+    "text": "Upload file",
+    "where": "Revise dialog · step 2 · upload button",
+    "notes": ""
+  },
+  "reviseDay.upload.hint": {
+    "text": "Up to {max} files, {size} MB each",
+    "where": "Revise dialog · step 2 · beside the upload button",
+    "notes": "Keep {max} and {size}"
+  },
+  "reviseDay.upload.remove": {
+    "text": "Remove {name}",
+    "where": "Revise dialog · step 2 · × on an uploaded file (screen reader)",
+    "notes": "Keep {name}"
+  },
+  "reviseDay.error.reason": {
+    "text": "Enter a reason.",
+    "where": "Revise dialog · step 2 · Reason left empty",
+    "notes": ""
+  },
+  "reviseDay.error.comments": {
+    "text": "Enter comments.",
+    "where": "Revise dialog · step 2 · mandatory Comments left empty",
+    "notes": ""
+  },
+  "reviseDay.error.image": {
+    "text": "Upload an image.",
+    "where": "Revise dialog · step 2 · mandatory Image Upload left empty",
+    "notes": ""
+  },
+  "reviseDay.error.file": {
+    "text": "Upload a file.",
+    "where": "Revise dialog · step 2 · mandatory File Upload left empty",
+    "notes": ""
+  },
+  "reviseDay.error.tooMany": {
+    "text": "You can add up to {max} files.",
+    "where": "Revise dialog · step 2 · too many files picked",
+    "notes": "Keep {max}"
+  },
+  "reviseDay.error.tooBig": {
+    "text": "{name} is larger than {size} MB.",
+    "where": "Revise dialog · step 2 · a file over the size limit",
+    "notes": "Keep {name} and {size}"
   }
 }

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beat Expenses — List</title>
+  <link rel="stylesheet" href="src/fonts.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="src/sidebar.css" />
+  <link rel="stylesheet" href="src/topbar.css" />
+  <!-- The shell, pills, menus, dialogs and toast (detail page), and the
+       list itself (Beat list), which this page shares -->
+  <link rel="stylesheet" href="src/style-bottom-up.css" />
+  <link rel="stylesheet" href="src/style-beat-detail.css" />
+  <link rel="stylesheet" href="src/style-beat-list.css" />
+  <link rel="stylesheet" href="src/style-beat-expenses.css" />
+  <!-- First, so the copy is in before anything renders -->
+  <script src="src/strings.js"></script>
+</head>
+<body>
+  <div class="bp-app">
+    <aside id="app-sidebar" class="app-sidebar" data-active="expenses"></aside>
+    <main class="bp-main">
+
+      <header class="bp-topbar">
+        <h1 class="bp-topbar-title" data-t="beatExpenses.topbar.title">Beat Expenses</h1>
+        <div class="bp-search"><i class="ti ti-search" aria-hidden="true"></i><span data-t="topbar.search.placeholder">Search records</span></div>
+        <div class="bp-topbar-icons">
+          <button class="bp-tb-btn plus" aria-label="Add" data-t="topbar.add.ariaLabel" data-t-attr="aria-label"><i class="ti ti-plus"></i></button>
+          <button class="bp-tb-btn" aria-label="Zia" data-t="topbar.zia.ariaLabel" data-t-attr="aria-label"><i class="ti ti-sparkles"></i></button>
+          <button class="bp-tb-btn" aria-label="Notifications" data-t="topbar.notifications.ariaLabel" data-t-attr="aria-label"><i class="ti ti-bell"></i><span class="bp-tb-badge">5</span></button>
+          <button class="bp-tb-btn" aria-label="Calendar" data-t="topbar.calendar.ariaLabel" data-t-attr="aria-label"><i class="ti ti-calendar"></i></button>
+          <button class="bp-tb-btn" aria-label="Help" data-t="topbar.help.ariaLabel" data-t-attr="aria-label"><i class="ti ti-help-circle"></i></button>
+          <button class="bp-tb-btn" aria-label="Settings" data-t="topbar.settings.ariaLabel" data-t-attr="aria-label"><i class="ti ti-settings"></i></button>
+          <div class="bp-avatar-photo">M</div>
+          <button class="bp-tb-btn" aria-label="Apps" data-t="topbar.apps.ariaLabel" data-t-attr="aria-label"><i class="ti ti-grid-dots"></i></button>
+        </div>
+      </header>
+
+      <!-- Laid out like the Beat list: views, toolbar, list. The columns are
+           the expense record's fields (its detail page's Expenses
+           Information and the two subform totals). -->
+      <nav class="bl-views" id="be-views" aria-label="Views" data-t="beatExpenses.views.ariaLabel" data-t-attr="aria-label">
+        <button class="bl-view active" type="button" aria-pressed="true" data-t="beatExpenses.view.all">All Expenses</button>
+        <button class="bl-view-more" type="button" aria-label="More views" data-t="beatExpenses.view.more.ariaLabel" data-t-attr="aria-label"
+                data-proto="beatExpenses.view.more.ariaLabel"><i class="ti ti-dots" aria-hidden="true"></i></button>
+      </nav>
+
+      <div class="bl-toolbar">
+        <div class="bl-tools" id="be-tools">
+          <button class="bl-tool" type="button" data-proto="beatExpenses.toolbar.filter"><i class="ti ti-filter" aria-hidden="true"></i><span data-t="beatExpenses.toolbar.filter">Filter</span></button>
+          <button class="bl-tool" type="button" data-proto="beatExpenses.toolbar.sort"><i class="ti ti-arrows-sort" aria-hidden="true"></i><span data-t="beatExpenses.toolbar.sort">Sort</span></button>
+          <div class="bl-tools-right">
+            <button class="bp-btn bd-btn-primary" type="button" data-proto="beatExpenses.toolbar.create" data-t="beatExpenses.toolbar.create">Create Expense</button>
+          </div>
+        </div>
+
+        <!-- Expenses selected: the bulk actions take the toolbar's place -->
+        <div class="bl-bulk" id="be-bulk" hidden>
+          <span class="bl-bulk-count" id="be-bulk-count"></span>
+          <button class="bl-clear" type="button" id="be-clear" data-t="beatExpenses.bulk.clear">Clear</button>
+          <button class="bp-btn default" type="button" data-bulk="sendEmail" data-t="beatExpenses.bulk.sendEmail">Send Email</button>
+          <div class="bl-menu-wrap">
+            <button class="bp-btn default" type="button" id="be-tags-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="be-tags-menu">
+              <span data-t="beatExpenses.bulk.tags">Tags</span><i class="ti ti-chevron-down bl-caret" aria-hidden="true"></i></button>
+            <div class="bd-vmenu bl-menu" id="be-tags-menu" role="menu" hidden>
+              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-bulk="addTags" data-t="beatExpenses.bulk.addTags">Add Tags</button>
+              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-bulk="removeTags" data-t="beatExpenses.bulk.removeTags">Remove Tags</button>
+            </div>
+          </div>
+          <button class="bp-btn default" type="button" data-bulk="massUpdate" data-t="beatExpenses.bulk.massUpdate">Mass Update</button>
+          <div class="bl-menu-wrap">
+            <button class="bp-btn default bl-more" type="button" id="be-more-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="be-more-menu"
+                    aria-label="More actions" data-t="beatExpenses.bulk.more.ariaLabel" data-t-attr="aria-label"><i class="ti ti-dots" aria-hidden="true"></i></button>
+            <div class="bd-vmenu bl-menu" id="be-more-menu" role="menu" hidden>
+              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-bulk="runMacro" data-t="beatExpenses.bulk.runMacro">Run Macro</button>
+              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-bulk="createTask" data-t="beatExpenses.bulk.createTask">Create Task</button>
+              <button class="bd-vmenu-item danger" type="button" role="menuitem" tabindex="-1" data-bulk="delete" data-t="beatExpenses.bulk.delete">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="bl-card">
+        <div class="bl-scroll">
+          <table class="bl-table be-table">
+            <thead>
+              <tr>
+                <th class="bl-check-col" scope="col">
+                  <input type="checkbox" class="bl-check" id="be-check-all" aria-label="Select all expenses" data-t="beatExpenses.col.selectAll.ariaLabel" data-t-attr="aria-label" />
+                </th>
+                <th scope="col" class="be-col-name" data-t="beatExpenses.col.name">Expenses Name</th>
+                <th scope="col" class="be-col-owner" data-t="beatExpenses.col.owner">Expense Owner</th>
+                <th scope="col" class="be-col-beat" data-t="beatExpenses.col.beat">Beat</th>
+                <th scope="col" class="be-col-num be-col-dist" data-t="beatExpenses.col.travelledDistance">Travelled Distance (KM)</th>
+                <th scope="col" class="be-col-num be-col-money" data-t="beatExpenses.col.fuel">Total Fuel Expense</th>
+                <th scope="col" class="be-col-num be-col-money" data-t="beatExpenses.col.other">Total Other Expenses</th>
+                <th scope="col" class="be-col-num be-col-money be-col-last" data-t="beatExpenses.col.overall">Overall Expense</th>
+                <th class="bl-col-settings">
+                  <button class="bl-settings" type="button" aria-label="Manage columns" data-t="beatExpenses.col.settings.ariaLabel" data-t-attr="aria-label" data-proto="beatExpenses.col.settings.ariaLabel"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="be-rows"></tbody>
+          </table>
+          <p class="bl-empty" id="be-empty" hidden data-t="beatExpenses.empty">No Beat Expenses in this view.</p>
+          <p class="bd-watermark bl-watermark" aria-hidden="true" data-t="beatDetail.map.watermark">UX yet to be verified</p>
+        </div>
+        <footer class="bl-foot">
+          <p class="bl-total"><span data-t="beatExpenses.footer.total">Total Records</span> <b id="be-total"></b></p>
+          <div class="bl-pager">
+            <button class="bl-page-btn" type="button" disabled aria-label="Previous page" data-t="beatExpenses.footer.prev.ariaLabel" data-t-attr="aria-label"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+            <b id="be-range"></b>
+            <button class="bl-page-btn" type="button" disabled aria-label="Next page" data-t="beatExpenses.footer.next.ariaLabel" data-t-attr="aria-label"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <div class="bd-overlay bd-overlay-top" id="be-delete-overlay" hidden>
+    <div class="bd-modal bd-modal-add bd-modal-alert" role="alertdialog" aria-modal="true"
+         aria-labelledby="be-delete-title" aria-describedby="be-delete-text">
+      <div class="bd-alert-head">
+        <img class="bd-alert-icon" src="src/alert-warn-orange.svg" alt="" width="25" height="25" />
+        <h2 class="bd-modal-title" id="be-delete-title" data-t="beatExpenses.delete.title">Delete Beat Expenses?</h2>
+      </div>
+      <p class="bd-alert-text bl-alert-text" id="be-delete-text"></p>
+      <footer class="bd-alert-foot">
+        <button class="bp-btn default" type="button" data-be-close data-t="common.button.cancel">Cancel</button>
+        <button class="bp-btn primary bd-btn-primary bl-danger" type="button" id="be-delete-go" data-t="beatExpenses.delete.confirm">Delete</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="bd-toast" id="bd-toast" role="status" aria-live="polite"></div>
+
+  <script src="src/sidebar.js"></script>
+  <script src="src/beat-expenses-data.js"></script>
+  <script src="src/beat-expenses.js"></script>
+</body>
+</html>

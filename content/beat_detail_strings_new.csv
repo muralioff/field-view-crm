@@ -1,5 +1,9 @@
+sidebar.item.configuration,Planner Settings,Left navigation · Planner Settings item (opens Planner Settings: the saved planner and User Permission),
 beatDetail.day.expandAriaLabel,Show {day} visits,"Beat Detail · day row · chevron, while the day is folded (screen reader name)","Keep {day} (filled in by the page), e.g. ""Day 1""."
 beatDetail.day.collapseAriaLabel,Hide {day} visits,"Beat Detail · day row · chevron, while the day is open (screen reader name)","Keep {day} (filled in by the page), e.g. ""Day 1""."
+beatDetail.timeline.legSameBuilding,Same building · 0 min,Visits list · the line between two visits at the same location (same latitude and longitude),
+beatDetail.map.stack.title,{count} visits here,Route map · card on hovering a stacked pin (visits at one location),Keep {count}
+beatDetail.map.stack.hint,Visits {numbers} · click to see each,Route map · second line of the stacked-pin card,"Keep {numbers} (e.g. ""5, 6, 7"")"
 beatList.views.ariaLabel,Views,Beat List · views row (screen reader),
 beatList.view.all,All Beats,Beat List · views row,
 beatList.view.upcoming,Upcoming,Beat List · views row,
@@ -57,6 +61,7 @@ bottomUp.complete.reason.placeholder,Enter a reason for rejecting the remaining 
 bottomUp.complete.reason.help,Shared reason for all rejected visits. Shown to the rep.,Complete Beat Approval dialog · under the reason field,
 bottomUp.tag.approved,Approved,Beat Detail · bottom-up · tag on a visit approved during the review (goes once the approval is completed),
 beatDetail.visit.action.forceCheckout,Force Checkout,Beat Detail · visit ⋯ menu on the visit in progress,
+beatDetail.visit.sameLocation,Same location as #{no},Visits list · under the address of a visit sharing a location with an earlier one,Keep {no}
 forceCheckout.title,Force checkout “{name}”,Force Checkout dialog · title,Keep {name}
 forceCheckout.text,"Once checked out, the visit will be marked as completed.","Force Checkout dialog · message, second line",
 forceCheckout.confirm,Yes,Force Checkout dialog · primary button,
@@ -204,7 +209,149 @@ home.switch.personal,{name}'s Home,Home · home menu · the viewer's own home,Ke
 home.welcome,Welcome {name},Home · page header,Keep {name}
 home.toast.notInPrototype,{action} is not part of this prototype yet.,Toast · a Home action the prototype does not build,Keep {action}
 home.html,Html,New — used in src/sidebar.js,"Draft text, needs the PM's wording."
-beatDetail.timeline.legSameBuilding,Same building · 0 min,Visits list · the line between two visits at the same location (same latitude and longitude),
-beatDetail.visit.sameLocation,Same location as #{no},Visits list · under the address of a visit sharing a location with an earlier one,Keep {no}
-beatDetail.map.stack.title,{count} visits here,Route map · card on hovering a stacked pin (visits at one location),Keep {count}
-beatDetail.map.stack.hint,Visits {numbers} · click to see each,Route map · second line of the stacked-pin card,"Keep {numbers} (e.g. ""5, 6, 7"")"
+beatExpenses.topbar.title,Beat Expenses,Top bar · page title,
+beatExpenses.views.ariaLabel,Views,Beat Expenses list · views row (screen reader),
+beatExpenses.view.all,All Expenses,Beat Expenses list · views row,
+beatExpenses.view.more.ariaLabel,More views,"Beat Expenses list · views row · ⋯ (screen reader, also names it in the prototype toast)",
+beatExpenses.toolbar.filter,Filter,Beat Expenses list · toolbar,
+beatExpenses.toolbar.sort,Sort,Beat Expenses list · toolbar,
+beatExpenses.toolbar.create,Create Expense,Beat Expenses list · toolbar · primary button,"Placeholder copy, not from the spec"
+beatExpenses.col.selectAll.ariaLabel,Select all expenses,Beat Expenses list · header checkbox (screen reader),
+beatExpenses.col.name,Expenses Name,Beat Expenses list · column header,Same as the field label on the expense detail page
+beatExpenses.col.owner,Expense Owner,Beat Expenses list · column header,
+beatExpenses.col.beat,Beat,Beat Expenses list · column header,
+beatExpenses.col.travelledDistance,Travelled Distance (KM),Beat Expenses list · column header,
+beatExpenses.col.fuel,Total Fuel Expense,Beat Expenses list · column header,
+beatExpenses.col.other,Total Other Expenses,Beat Expenses list · column header,
+beatExpenses.col.overall,Overall Expense,Beat Expenses list · column header,
+beatExpenses.col.settings.ariaLabel,Manage columns,Beat Expenses list · column settings icon (screen reader),
+beatExpenses.row.select.ariaLabel,Select {name},Beat Expenses list · row checkbox (screen reader),Keep {name}
+beatExpenses.amount,$ {amount},"Beat Expenses list · Fuel, Other and Overall amounts",Keep {amount}. The currency symbol is a prototype assumption
+beatExpenses.empty,No Beat Expenses in this view.,Beat Expenses list · a view with no expenses,
+beatExpenses.footer.total,Total Records,"Beat Expenses list · footer, before the count",
+beatExpenses.footer.range,{from} - {to},Beat Expenses list · footer · pager,Keep {from} and {to}
+beatExpenses.footer.prev.ariaLabel,Previous page,Beat Expenses list · footer · pager (screen reader),
+beatExpenses.footer.next.ariaLabel,Next page,Beat Expenses list · footer · pager (screen reader),
+beatExpenses.bulk.selected.one,{count} Record Selected.,"Beat Expenses list · bulk toolbar · count, one expense",Keep {count}
+beatExpenses.bulk.selected.other,{count} Records Selected.,Beat Expenses list · bulk toolbar · count,Keep {count}
+beatExpenses.bulk.clear,Clear,Beat Expenses list · bulk toolbar · clears the selection,
+beatExpenses.bulk.sendEmail,Send Email,Beat Expenses list · bulk toolbar,
+beatExpenses.bulk.tags,Tags,Beat Expenses list · bulk toolbar · menu button,
+beatExpenses.bulk.addTags,Add Tags,Beat Expenses list · bulk toolbar · Tags menu,
+beatExpenses.bulk.removeTags,Remove Tags,Beat Expenses list · bulk toolbar · Tags menu,
+beatExpenses.bulk.massUpdate,Mass Update,Beat Expenses list · bulk toolbar,
+beatExpenses.bulk.more.ariaLabel,More actions,Beat Expenses list · bulk toolbar · ⋯ (screen reader),
+beatExpenses.bulk.runMacro,Run Macro,Beat Expenses list · bulk ⋯ menu,
+beatExpenses.bulk.createTask,Create Task,Beat Expenses list · bulk ⋯ menu,
+beatExpenses.bulk.delete,Delete,Beat Expenses list · bulk ⋯ menu,
+beatExpenses.delete.title,Delete Beat Expenses?,Beat Expenses list · Delete dialog · title,"Placeholder copy, not from the spec"
+beatExpenses.delete.text.one,The selected expense will be deleted.,Beat Expenses list · Delete dialog · one expense,"Placeholder copy, not from the spec"
+beatExpenses.delete.text.other,{count} expenses will be deleted.,Beat Expenses list · Delete dialog,"Keep {count}. Placeholder copy, not from the spec"
+beatExpenses.delete.confirm,Delete,Beat Expenses list · Delete dialog · button,
+beatExpenses.toast.deleted.one,1 expense deleted.,"Toast · Beat Expenses list · after Delete, one expense","Placeholder copy, not from the spec"
+beatExpenses.toast.deleted.other,{count} expenses deleted.,Toast · Beat Expenses list · after Delete,"Keep {count}. Placeholder copy, not from the spec"
+beatExpenses.toast.notInPrototype,{action} is not part of this prototype yet.,Toast · a Beat Expenses list action the prototype does not build,Keep {action}
+expenseDetail.header.back.ariaLabel,Back,Expense Detail · header · back arrow (screen reader),
+expenseDetail.header.addTags,Add Tags,"Expense Detail · header, under the name",
+expenseDetail.header.zia.ariaLabel,Zia,Expense Detail · header · Zia button (screen reader),
+expenseDetail.header.sendEmail,Send Email,Expense Detail · header · primary button,
+expenseDetail.header.edit,Edit,Expense Detail · header · button,
+expenseDetail.header.more.ariaLabel,More actions,Expense Detail · header · ⋯ (screen reader),
+expenseDetail.menu.clone,Clone,Expense Detail · header ⋯ menu,
+expenseDetail.menu.print,Print Preview,Expense Detail · header ⋯ menu,
+expenseDetail.menu.delete,Delete,Expense Detail · header ⋯ menu,
+expenseDetail.tabs.overview,Overview,Expense Detail · tabs,
+expenseDetail.tabs.timeline,Timeline,Expense Detail · tabs,
+expenseDetail.lastUpdate,Last Update : {time},Expense Detail · right of the tabs,Keep {time}
+expenseDetail.details.hide,Hide Details,"Expense Detail · details card header, while open",
+expenseDetail.details.show,Show Details,"Expense Detail · details card header, while folded",
+expenseDetail.info.title,Expenses Information,Expense Detail · section title,
+expenseDetail.field.owner,Expense Owner,Expense Detail · Expenses Information · field label,
+expenseDetail.field.name,Expenses Name,Expense Detail · Expenses Information · field label,
+expenseDetail.field.travelTime,Total travel time ( Hrs ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.visitTime,Total visit time ( Hrs ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.beat,Beat,Expense Detail · Expenses Information · field label,
+expenseDetail.field.plannedVisits,Planned visit (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.plannedDistance,Planned distance (KM ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.travelledDistance,Travelled distance ( KM ) (Beat),Expense Detail · Expenses Information · field label,
+expenseDetail.field.overall,Overall Expense,Expense Detail · Expenses Information · field label,
+expenseDetail.field.lockedTip,Comes from the Beat and cannot be edited here.,Expense Detail · tooltip on a (Beat) field,"Placeholder copy, not from the spec"
+expenseDetail.fuel.title,Fuel Expenses,Expense Detail · subform title,
+expenseDetail.fuel.col.day,Beat Day,Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.distance,Distance travelled (KM),Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.amount,Amount($),Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.comments,Comments,Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.col.receipt,Receipt,Expense Detail · Fuel Expenses · column header,
+expenseDetail.fuel.day,Day {n},Expense Detail · Fuel Expenses · Beat Day value,Keep {n}
+expenseDetail.fuel.total,Total Fuel Expense,Expense Detail · under the Fuel Expenses subform,
+expenseDetail.other.title,Other Expenses,Expense Detail · subform title,
+expenseDetail.other.col.type,Other Expense Type,Expense Detail · Other Expenses · column header,
+expenseDetail.other.col.amount,Amount($),Expense Detail · Other Expenses · column header,
+expenseDetail.other.col.comments,Comments,Expense Detail · Other Expenses · column header,
+expenseDetail.other.col.receipts,Receipts,Expense Detail · Other Expenses · column header,
+expenseDetail.other.total,Total Other Expenses,Expense Detail · under the Other Expenses subform,
+expenseDetail.subform.addRow,Add row,Expense Detail · button under each subform,
+expenseDetail.subform.filter.ariaLabel,Filter rows,"Expense Detail · subform filter icon (screen reader, also names it in the prototype toast)",
+expenseDetail.subform.removeRow.ariaLabel,Remove row,"Expense Detail · subform row, on hover (screen reader)",
+expenseDetail.subform.select,Select,"Expense Detail · Other Expense Type, a new row with no type yet",
+expenseDetail.notes.title,Notes,Expense Detail · Notes card title,
+expenseDetail.notes.sort,Recent Last,Expense Detail · Notes card · sort menu,
+expenseDetail.notes.placeholder,Add a note,Expense Detail · Notes card · note box placeholder,
+expenseDetail.connected.title,Connected Records,Expense Detail · card title,
+expenseDetail.connected.addNew,Add New,Expense Detail · Connected Records · menu button,
+expenseDetail.connected.empty,No records found,Expense Detail · Connected Records · empty,
+expenseDetail.delete.title,Delete this expense?,Expense Detail · Delete dialog · title,"Placeholder copy, not from the spec"
+expenseDetail.delete.text,The expense and its Fuel and Other Expenses rows will be deleted.,Expense Detail · Delete dialog · text,"Placeholder copy, not from the spec"
+expenseDetail.delete.confirm,Delete,Expense Detail · Delete dialog · button,
+expenseDetail.toast.notInPrototype,{action} is not part of this prototype yet.,Toast · an Expense Detail action the prototype does not build,Keep {action}
+beatDetail.day.action.revise,Revise,Beat Detail · day row · Revise button (a day that ended today with missed visits),
+beatDetail.day.action.reviseAriaLabel,Revise the missed visits of {day},Beat Detail · day row · Revise button (screen reader),Keep {day}
+reviseDay.title,Revise {day},Revise dialog · title,Keep {day}
+reviseDay.intro,"Select the missed visits you did make and enter when each started and ended, with a reason. A day can be revised only once, on its own date; visits you leave unticked stay missed.",Revise dialog · intro under the date,
+reviseDay.listLabel,Missed visits,Revise dialog · the list (screen reader),
+reviseDay.checkIn.label,Check-in time,Revise dialog · a ticked visit,
+reviseDay.checkOut.label,Check-out time,Revise dialog · a ticked visit,
+reviseDay.reason.placeholder,Why was this visit not checked in on time?,Revise dialog · reason box placeholder,
+reviseDay.count,{n} of {total} missed visits selected,Revise dialog · footer counter,Keep {n} and {total}
+reviseDay.close,Close,Revise dialog · button,
+reviseDay.submit,Revise,Revise dialog · primary button,
+reviseDay.error.incomplete,Enter both times and a reason.,Revise dialog · a ticked visit's error,
+reviseDay.error.order,The check-out time cannot be before the check-in time.,Revise dialog · a ticked visit's error,
+reviseDay.error.future,The time cannot be later than now.,Revise dialog · a ticked visit's error,
+reviseDay.error.notToday,A day can be revised only on its own date.,Revise dialog · banner,
+reviseDay.error.alreadyRevised,This day has already been revised.,Revise dialog · banner,
+reviseDay.confirm.title,Are you sure you want to revise the visits ?,Revise dialog · confirmation title,PM's copy word for word
+reviseDay.confirm.body,"This is an one time action and can not be done again. Once confirmed, the visits will be updated as completed.",Revise dialog · confirmation text,PM's copy word for word
+reviseDay.confirm.cancel,Cancel,"Revise dialog · confirmation, back to the list",
+reviseDay.confirm.go,Confirm,"Revise dialog · confirmation, apply",
+beatDetail.toast.dayRevised,{day}: missed visits revised.,Toast · after revising a day,Keep {day}
+reviseDay.col.visit,Visit,Revise dialog · table column header,
+reviseDay.col.reason,Reason,Revise dialog · table column header,
+reviseDay.selectAll,Select all missed visits,Revise dialog · header checkbox (screen reader),
+reviseDay.titleWithDate,Revise {day} • {date},"Revise dialog · title, with the day's date","Keep {day} and {date}, e.g. Revise Day 1 • 4 May"
+reviseDay.note,"A day can be revised only once, on its own date; visits you leave unticked stay missed.",Revise dialog · yellow note below the table,Replaces the second half of reviseDay.intro
+beatDetail.day.revise.missed.one,1 visit was missed,Beat Detail · opened day · footer strip beside Revise (one missed visit),Replaces beatDetail.day.revise.info.one
+beatDetail.day.revise.missed.other,{count} visits were missed,Beat Detail · opened day · footer strip beside Revise (several missed visits),Keep {count}. Replaces beatDetail.day.revise.info.other
+reviseDay.step,Step {n} of {total},Revise dialog · top right of the title,Keep {n} and {total}
+reviseDay.select.intro,Select the missed visits you did make.,Revise dialog · step 1 · intro above the list,Replaces reviseDay.intro.lead
+reviseDay.next,Next,"Revise dialog · button, to the next step or visit",
+reviseDay.back,Back,"Revise dialog · step 2 · button, back to the visit list",
+reviseDay.previous,Previous,"Revise dialog · step 2 · button, to the previous visit",
+reviseDay.rail.label,Selected visits,Revise dialog · step 2 · the list of ticked visits (screen reader),
+reviseDay.rail.done,Filled,Revise dialog · step 2 · a visit in the list whose fields are filled (screen reader),
+reviseDay.rail.todo,Not filled yet,Revise dialog · step 2 · a visit in the list still to fill (screen reader),
+reviseDay.rail.error,Needs attention,Revise dialog · step 2 · a visit in the list with a problem (screen reader),
+reviseDay.form.position,Visit {n} of {total},"Revise dialog · step 2 · footer, left",Keep {n} and {total}
+reviseDay.form.planned,Planned {time},Revise dialog · step 2 · under the visit name,"Keep {time}, e.g. Planned 10:53 AM to 11:03 AM"
+reviseDay.field.image,Image Upload,Revise dialog · step 2 · field label (shown when the visit type has it Visible or Mandatory),Same name as in Visit Types
+reviseDay.field.file,File Upload,Revise dialog · step 2 · field label (shown when the visit type has it Visible or Mandatory),Same name as in Visit Types
+reviseDay.upload.image,Upload image,Revise dialog · step 2 · upload button,
+reviseDay.upload.file,Upload file,Revise dialog · step 2 · upload button,
+reviseDay.upload.hint,"Up to {max} files, {size} MB each",Revise dialog · step 2 · beside the upload button,Keep {max} and {size}
+reviseDay.upload.remove,Remove {name},Revise dialog · step 2 · × on an uploaded file (screen reader),Keep {name}
+reviseDay.error.reason,Enter a reason.,Revise dialog · step 2 · Reason left empty,
+reviseDay.error.comments,Enter comments.,Revise dialog · step 2 · mandatory Comments left empty,
+reviseDay.error.image,Upload an image.,Revise dialog · step 2 · mandatory Image Upload left empty,
+reviseDay.error.file,Upload a file.,Revise dialog · step 2 · mandatory File Upload left empty,
+reviseDay.error.tooMany,You can add up to {max} files.,Revise dialog · step 2 · too many files picked,Keep {max}
+reviseDay.error.tooBig,{name} is larger than {size} MB.,Revise dialog · step 2 · a file over the size limit,Keep {name} and {size}

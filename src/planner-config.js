@@ -70,13 +70,6 @@
 
   const S = Planner.state;
 
-  /* Opening step 1 with no planner in progress starts a new one */
-  if (!Planner.wasStored) {
-    S.modules = [];
-    S.visitTypes = [];
-    S.furthest = 0;
-  }
-
   /* The mapped modules.
      Each row: { module, addressType, fields{part:crmField}, scope, criteria[] } */
   let rows = S.modules;
@@ -230,7 +223,7 @@
   });
 
   /* ── Footer ────────────────────────────────────────── */
-  /* Previous, Cancel, Save as Draft and Next are wired by the wizard */
+  /* Previous, Cancel and Next are wired by the wizard */
   function validate() {
     if (!nameEl.value.trim()) { nameEl.focus(); toast('Planner name cannot be empty.'); return false; }
     if (!rows.length) { toast('Add at least one module.'); document.getElementById('pc-add-module-btn').focus(); return false; }

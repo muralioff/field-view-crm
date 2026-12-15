@@ -98,8 +98,10 @@
 .fr-allowance-group { width: 200px; }
 .fr-allowance-unit { font-size: 14px; line-height: 20px; color: var(--pc-base); white-space: nowrap; }
 
-/* Other Expenses: the types the rep's expense subform offers */
-.fr-other { width: 615px; max-width: 100%; }
+/* Other Expenses: the switch, its meaning, then the types table while on */
+.fr-other-cell { flex: 1; min-width: 0; }
+.fr-other { width: 615px; max-width: 100%; margin-top: 4px; }
+.fr-other[hidden] { display: none; }
 
 .fr-exp-table {
   border: 1px solid var(--pc-table-border);

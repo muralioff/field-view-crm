@@ -1,16 +1,13 @@
 /* ============================================================
    Notifications — the wizard's step 5
-   Behaviour contract: beat-planner-specs/04-notifications.md
+   Beat_Planner_UXD build (crm-beat-notifications) and the user's mockup.
 
-   An event × channel table. Mobile App is always on: ticked, and
-   aria-disabled rather than disabled so keyboard users can still reach
-   it and read why. Email toggles one row and is written to the wizard
-   state, so the choice survives leaving the step.
-
-   The Beat approval events can only fire for a Bottom Up planner that
-   requires approval. Otherwise those rows stay in the table, disabled,
-   under a note saying why (D2: the table does not jump when the model
-   changes).
+   Two groups, Beat Management and Visit Management. Each event has a
+   recipient and two channels, Push (Mobile App & In-App) and Email,
+   each a checkbox the admin turns on or off; a channel the event does
+   not have shows a dash. The approval events show only for a Bottom-Up
+   planner that requires approval. Every change is written to the wizard
+   state, so it survives leaving the step.
 
    Nothing here can be invalid. Finish validates every step in order and
    opens the first that fails (src/planner-wizard.js).
@@ -23,51 +20,47 @@
   const approvalLive = S.model === 'bottom-up' && S.approval;
 
   const GROUPS = [
-    { key: 'visit', label: 'Visit events' },
-    { key: 'approval', label: 'Beat approval events' },
+    { key: 'beat', label: 'Beat Management' },
+    { key: 'visit', label: 'Visit Management' },
   ];
 
-  if (!approvalLive) {
-    const note = $('nt-approval-note');
-    note.innerHTML = '<b>Note:</b> Beat approval events apply only to Bottom Up planners that require approval.';
-    note.hidden = false;
+  const LABEL = { push: 'Push notification', email: 'Email notification' };
+
+  function cell(event, channel) {
+    if (event[channel] === 'na') return '<span class="nt-na" aria-label="Not available">–</span>';
+    const on = Boolean(S.notifications[event.name]?.[channel]);
+    return `<input type="checkbox" class="nt-box" data-event="${escape(event.name)}" data-channel="${channel}"
+                   ${on ? 'checked' : ''} aria-label="${LABEL[channel]} for ${escape(event.name)}" />`;
   }
 
-  function row(event) {
-    const off = event.group === 'approval' && !approvalLive;
-    const email = Boolean(S.notifications[event.name]);
+  function row(event, i) {
+    const tipId = `nt-tip-${i}`;
+    const info = event.info ? `
+      <button class="pw-info nt-info" type="button" aria-label="About ${escape(event.name)}" aria-describedby="${tipId}">
+        <img src="src/info-circle-outline.svg" alt="" />
+        <span class="pw-tip" role="tooltip" id="${tipId}">${escape(event.info)}</span>
+      </button>` : '';
     return `
-      <tr class="${off ? 'is-off' : ''}">
-        <th scope="row" class="nt-event">${escape(event.name)}</th>
+      <tr>
+        <th scope="row" class="nt-event"><span class="nt-event-name">${escape(event.name)}${info}</span></th>
         <td class="nt-recipient">${escape(event.recipient)}</td>
-        <td class="nt-channel">
-          <span class="nt-check pw-has-tip">
-            <input type="checkbox" checked aria-disabled="true" data-locked
-                   aria-label="Mobile App for ${escape(event.name)}" aria-describedby="nt-inapp-why" />
-            <span class="pw-tip" aria-hidden="true">You can't disable the In-app notifications.</span>
-          </span>
-        </td>
-        <td class="nt-channel">
-          <span class="nt-check">
-            <input type="checkbox" data-event="${escape(event.name)}" ${email ? 'checked' : ''}
-                   ${off ? 'aria-disabled="true" data-locked' : ''}
-                   aria-label="Email for ${escape(event.name)}" />
-          </span>
-        </td>
+        <td class="nt-channel">${cell(event, 'push')}</td>
+        <td class="nt-channel nt-email">${cell(event, 'email')}</td>
       </tr>`;
   }
 
+  let n = 0;
   $('nt-rows').innerHTML = GROUPS.map(g => `
     <tr class="nt-group"><th colspan="4" scope="colgroup">${g.label}</th></tr>
-    ${NOTIFICATION_EVENTS.filter(e => e.group === g.key).map(row).join('')}`).join('')
-    + '<tr hidden><td><span id="nt-inapp-why">You can\'t disable the In-app notifications.</span></td></tr>';
+    ${NOTIFICATION_EVENTS
+      .filter(e => e.group === g.key && (approvalLive || !e.approval))
+      .map(e => row(e, n++)).join('')}`).join('');
 
-  /* A locked box ignores clicks and Space but keeps its focus */
-  $('nt-rows').addEventListener('click', e => {
-    const box = e.target.closest('input[type="checkbox"]');
+  $('nt-rows').addEventListener('change', e => {
+    const box = e.target.closest('.nt-box');
     if (!box) return;
-    if (box.hasAttribute('data-locked')) { e.preventDefault(); return; }
-    S.notifications[box.dataset.event] = box.checked;
+    const name = box.dataset.event;
+    S.notifications[name] = { ...S.notifications[name], [box.dataset.channel]: box.checked };
     Planner.save();
   });
 

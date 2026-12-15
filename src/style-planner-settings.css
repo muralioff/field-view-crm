@@ -1,0 +1,256 @@
+/* ============================================================
+   Planner Settings — the saved planner card and User Permission
+   Beat_Planner_UXD build: crm-beat-planner-config.less (bpSummary*)
+   and crm-beat-planner-settings.less (crmBpPerm*).
+   Tabs: style-planner-shared.css
+   ============================================================ */
+
+.pst-panel[hidden] { display: none; }
+
+/* ── Saved planner card ──────────────────────────── */
+/* 500 wide (440–560), 16 / 22 / 16 / 18 padding, 8 radius, 12 between rows */
+.pst-card {
+  position: relative;
+  width: 500px;
+  min-width: 440px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 22px 16px 18px;
+  background: var(--pc-card);
+  border: 1px solid var(--pc-table-border);
+  border-radius: 8px;
+}
+
+.pst-card[hidden] { display: none; }
+
+/* The name row ends before the edit button, so a long name never runs under it */
+.pst-card-head { display: flex; align-items: center; gap: 8px; padding-right: 44px; min-width: 0; }
+
+.pst-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--pc-heading);
+}
+
+.pst-tag {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border: 1px solid #a7e1bd;
+  border-radius: 4px;
+  background: #eafaf0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #1f9e4f;
+}
+
+.pst-label,
+.pst-stat dt { font-size: 13px; font-weight: 500; line-height: 18px; color: var(--pc-label); }
+
+.pst-modules { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+.pst-chip {
+  padding: 1px 10px;
+  border: 1px solid #c9d2ea;
+  border-radius: 12px;
+  background: #f4f6fc;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--pc-base);
+}
+
+.pst-none { color: var(--pc-label); }
+
+.pst-stats { display: flex; align-items: center; gap: 20px; }
+.pst-stat { flex: 1; min-width: 0; }
+.pst-stat + .pst-stat { position: relative; }
+.pst-stat + .pst-stat::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 1px;
+  height: 24px;
+  transform: translateY(-50%);
+  background: var(--pc-table-border);
+}
+
+.pst-stat dd {
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--pc-base);
+}
+
+/* Edit: a 34 round button, 9 in from the corner */
+.pst-edit {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d4d8dd;
+  border-radius: 50%;
+  background: var(--pc-card);
+  box-shadow: 0 4px 5px rgba(0, 0, 0, 0.06);
+  color: var(--pc-label);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.pst-edit:hover { background: #e9eef4; color: var(--pc-heading); }
+.pst-edit:focus-visible { outline: 2px solid var(--pw-focus); outline-offset: 2px; }
+
+/* Before a planner is saved */
+.pst-landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.pst-landing[hidden] { display: none; }
+.pst-landing p { max-width: 600px; font-size: 14px; line-height: 20px; color: var(--pc-para); }
+.pst-landing .pc-btn { text-decoration: none; }
+
+/* ── User Permission ─────────────────────────────── */
+/* Info column 300, 32 gap, field 430; rows 20 / 20 with a line between */
+.pst-perm-intro { padding-bottom: 10px; font-size: 14px; line-height: 20px; color: var(--pc-base); }
+
+.pst-perm-row {
+  display: flex;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--pc-table-border);
+}
+
+.pst-perm-row:last-child { border-bottom: none; }
+
+.pst-perm-info { width: 300px; flex-shrink: 0; margin-right: 32px; }
+.pst-perm-title { font-size: 16px; font-weight: 600; line-height: 22px; color: var(--pc-heading); }
+.pst-perm-desc { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--pc-label); }
+.pst-perm-desc + .pst-perm-desc { margin-top: 4px; }
+.pst-perm-desc b { font-weight: 600; color: var(--pc-base); }
+
+.pst-perm-field { position: relative; align-self: flex-start; width: 430px; max-width: 100%; }
+
+/* Profiles: chips in a box, the caret on the right; locked shows a lock */
+.pst-ms {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: 34px;
+  padding: 3px 34px 3px 10px;
+  background: var(--pc-card);
+  border: 1px solid var(--pc-input-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pst-ms:hover,
+.pst-ms.open { border-color: var(--pc-input-focus, #5464f2); }
+.pst-ms:focus-visible { outline: 2px solid var(--pw-focus); outline-offset: 2px; }
+
+.pst-ms.locked { background: #f5f6f8; border-color: #d2d9f1; cursor: default; }
+
+.pst-ms-chips { display: contents; }
+.pst-ms-ph { padding-left: 3px; font-size: 14px; color: var(--pc-placeholder, #8a93a8); }
+
+.pst-ms-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 1px solid #c9d2ea;
+  border-radius: 13px;
+  background: #f4f6fc;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--pc-base);
+}
+
+.pst-ms-caret {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 10px;
+  height: 5px;
+  transform: translateY(-50%);
+  background: url("icon-down-arrow-small.svg") no-repeat center / 10px 5px;
+}
+
+.pst-ms-lock {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--pc-label);
+}
+
+.pst-ms-list {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #ced0e1;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.pst-ms-list[hidden] { display: none; }
+
+.pst-ms-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--pc-base);
+  cursor: pointer;
+}
+
+.pst-ms-opt.active { background: var(--pw-link-bg); }
+
+.pst-ms-check {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1px solid var(--pc-input-border);
+  border-radius: 3px;
+  background: #fff;
+}
+
+.pst-ms-opt[aria-selected="true"] .pst-ms-check {
+  border-color: var(--pw-link);
+  background: var(--pw-link) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 14px;
+}
+
+@media (max-width: 900px) {
+  .pst-card { min-width: 0; }
+  .pst-perm-row { flex-direction: column; gap: 12px; }
+  .pst-perm-info { width: auto; margin-right: 0; }
+}

@@ -22,7 +22,7 @@
 
       <!-- Top Bar (shared component) -->
       <header class="bp-topbar">
-        <h1 class="bp-topbar-title">Beat Planner</h1>
+        <h1 class="bp-topbar-title">Planner Settings</h1>
         <div class="bp-search">
           <i class="ti ti-search" aria-hidden="true"></i>
           <input type="text" placeholder="Search records" aria-label="Search records" />
@@ -39,38 +39,36 @@
         </div>
       </header>
 
+      <!-- Planner Settings tabs: the wizard opens inside Planner Configuration -->
+      <nav class="pst-tabs" aria-label="Planner Settings">
+        <a class="pst-tab active" href="planner-settings.html" aria-current="page">Planner Configuration</a>
+        <a class="pst-tab" href="planner-settings.html#permissions">User Permission</a>
+      </nav>
+
       <div class="pc-content">
         <div class="pc-body" id="nt-body">
 
           <!-- Multi colour stepper (drawn by src/planner-wizard.js) -->
           <nav class="pc-stepper" aria-label="Planner configuration steps"></nav>
 
-          <!-- No design frame exists for this step yet: the layout follows the
-               other steps (spec 04-notifications.md §3 is a proposal) -->
-          <section class="pw-section" aria-labelledby="nt-title">
-            <h2 class="pw-title" id="nt-title">Notifications</h2>
+          <!-- Beat_Planner_UXD build (crm-beat-notifications) and the mockup:
+               the description, the event table, and the Sales Signal note -->
+          <section class="pw-section nt-section" aria-label="Notifications">
             <p class="pw-desc">Configure notification channels for visit and approval events.</p>
-
-            <p class="pw-note nt-approval-note" id="nt-approval-note" hidden></p>
 
             <table class="nt-table">
               <thead>
                 <tr>
                   <th scope="col" class="nt-event">Event</th>
                   <th scope="col" class="nt-recipient">Recipient</th>
-                  <th scope="col" class="nt-channel">
-                    <span class="nt-th-inner">Mobile App
-                      <button class="pw-info" type="button" aria-label="About Mobile App">
-                        <img src="src/info-circle.svg" alt="" />
-                        <span class="pw-tip" role="tooltip">You can't disable the In-app notifications.</span>
-                      </button>
-                    </span>
-                  </th>
-                  <th scope="col" class="nt-channel">Email</th>
+                  <th scope="col" class="nt-channel">Push – Mobile App &amp; In-App</th>
+                  <th scope="col" class="nt-channel nt-email">Email</th>
                 </tr>
               </thead>
               <tbody id="nt-rows"></tbody>
             </table>
+
+            <p class="pw-note nt-note"><b>Note:</b> User specific mobile &amp; In-app notification preferences can be modified in Sales Signal</p>
           </section>
 
         </div>
@@ -80,7 +78,6 @@
           <button class="pc-btn default" id="pc-previous" type="button">Previous</button>
           <div class="pc-footer-right">
             <button class="pc-btn default" id="pc-cancel" type="button">Cancel</button>
-            <button class="pc-btn default" id="pc-draft" type="button">Save as Draft</button>
             <button class="pc-btn primary" id="pc-finish" type="button">Finish</button>
           </div>
         </div>

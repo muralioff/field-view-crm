@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planner Settings</title>
+  <link rel="stylesheet" href="src/fonts.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="src/sidebar.css" />
+  <link rel="stylesheet" href="src/topbar.css" />
+  <link rel="stylesheet" href="src/style-planner-shared.css" />
+  <link rel="stylesheet" href="src/style-planner-wizard.css" />
+  <link rel="stylesheet" href="src/style-planner-settings.css" />
+</head>
+<body>
+  <div class="pc-app">
+
+    <!-- Left navigation component -->
+    <aside id="app-sidebar" class="app-sidebar" data-active="config" data-logo="true"></aside>
+
+    <main class="pc-main">
+
+      <!-- Top Bar (shared component) -->
+      <header class="bp-topbar">
+        <h1 class="bp-topbar-title">Planner Settings</h1>
+        <div class="bp-search">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input type="text" placeholder="Search records" aria-label="Search records" />
+        </div>
+        <div class="bp-topbar-icons">
+          <button class="bp-tb-btn plus" aria-label="Add"><i class="ti ti-plus"></i></button>
+          <button class="bp-tb-btn" aria-label="Zia"><i class="ti ti-sparkles"></i></button>
+          <button class="bp-tb-btn" aria-label="Notifications"><i class="ti ti-bell"></i><span class="bp-tb-badge">5</span></button>
+          <button class="bp-tb-btn" aria-label="Calendar"><i class="ti ti-calendar"></i></button>
+          <button class="bp-tb-btn" aria-label="Help"><i class="ti ti-help-circle"></i></button>
+          <button class="bp-tb-btn" aria-label="Settings"><i class="ti ti-settings"></i></button>
+          <div class="bp-avatar-photo">M</div>
+          <button class="bp-tb-btn" aria-label="Apps"><i class="ti ti-grid-dots"></i></button>
+        </div>
+      </header>
+
+      <!-- Beat_Planner_UXD build: crm-beat-planner-settings — two tabs -->
+      <nav class="pst-tabs" role="tablist" aria-label="Planner Settings">
+        <button class="pst-tab" type="button" role="tab" id="pst-tab-config" aria-controls="pst-config" data-tab="config">Planner Configuration</button>
+        <button class="pst-tab" type="button" role="tab" id="pst-tab-perm" aria-controls="pst-perm" data-tab="permissions">User Permission</button>
+      </nav>
+
+      <div class="pc-content">
+        <div class="pc-body">
+
+          <!-- Planner Configuration: the saved planner as a card; Edit opens
+               the wizard. Before a planner exists, a prompt to configure one. -->
+          <section class="pst-panel" role="tabpanel" id="pst-config" aria-labelledby="pst-tab-config">
+            <div class="pst-card" id="pst-card" hidden>
+              <div class="pst-card-head">
+                <span class="pst-name" id="pst-name"></span>
+                <span class="pst-tag">Active</span>
+              </div>
+              <div>
+                <div class="pst-label">Modules</div>
+                <div class="pst-modules" id="pst-modules"></div>
+              </div>
+              <dl class="pst-stats" id="pst-stats"></dl>
+              <a class="pst-edit" href="planner-config.html" id="pst-edit" aria-label="Edit planner" title="Edit">
+                <i class="ti ti-pencil" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="pst-landing" id="pst-landing" hidden>
+              <p>Plan and create Beats for your Field Sales Representatives. Generate optimized route for efficient coverage and timely visits of your contacts</p>
+              <a class="pc-btn primary" href="planner-config.html">Configure Beat Planner</a>
+            </div>
+          </section>
+
+          <!-- User Permission: profiles per permission level -->
+          <section class="pst-panel" role="tabpanel" id="pst-perm" aria-labelledby="pst-tab-perm" hidden>
+            <p class="pst-perm-intro">Assign Permissions for the associated User Profiles.</p>
+            <div id="pst-perm-rows"></div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="pc-toast" id="pc-toast" role="status" aria-live="polite"></div>
+
+  <script src="src/sidebar.js"></script>
+  <script src="src/planner-wizard.js"></script>
+  <script src="src/planner-settings.js"></script>
+</body>
+</html>

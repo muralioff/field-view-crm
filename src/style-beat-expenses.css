@@ -1,0 +1,24 @@
+/* ============================================================
+   Beat Expenses list
+   The list itself comes from style-beat-list.css (.bl-*); this sets the
+   expense columns.
+   ============================================================ */
+
+.be-table { min-width: 1340px; }
+
+/* Wide enough that no header is cut off */
+.be-col-name   { width: 220px; }
+.be-col-owner  { width: 200px; }
+.be-col-beat   { width: 100px; }
+.be-col-dist   { width: 205px; }
+.be-col-money  { width: 180px; }
+
+/* Numbers and amounts sit left, like every other column and the Beat
+   list's Visits and Mileage */
+.be-overall { font-weight: 500; color: var(--heading); }
+
+/* The Beat list's column hairline, which it leaves off its last column */
+.be-table th.be-col-last:not(.bl-check-col):not(.bl-col-settings)::after { display: none; }
+
+/* A gap under the toolbar, so the list does not sit against it */
+.bl-card { margin-top: 14px; }

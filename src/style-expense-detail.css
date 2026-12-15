@@ -1,0 +1,285 @@
+/* ============================================================
+   Beat Expense — detail page
+   The record header, pill tabs, buttons, menus, notes box, dialogs and
+   toast come from style-bottom-up.css and style-beat-detail.css; this is
+   the page's own body: the fields, the two subforms and the cards.
+   ============================================================ */
+
+.bp-main { min-height: 0; }
+.bp-back { text-decoration: none; }
+
+.ed-scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 24px; }
+
+/* Overview / Timeline, and when the record last changed on the right */
+.ed-tabrow { display: flex; align-items: center; padding-right: 24px; }
+.ed-updated {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--label);
+}
+.ed-updated i { font-size: 16px; }
+
+/* ── Cards ───────────────────────────────────────────── */
+.ed-card {
+  margin: 0 14px 12px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+}
+
+.ed-card-head {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--divider);
+  font-family: inherit;
+  text-align: left;
+}
+.ed-card-head h2 { flex: 1; font-size: 16px; font-weight: 600; color: var(--heading); }
+
+/* "Hide Details" is the card's own header */
+.ed-toggle { font-size: 16px; font-weight: 600; color: var(--heading); cursor: pointer; }
+.ed-toggle:hover { color: var(--bd-link); }
+.ed-toggle[aria-expanded="false"] { border-bottom: none; }
+.ed-toggle:focus-visible { outline: 2px solid var(--bd-link); outline-offset: -2px; border-radius: 8px; }
+
+.ed-card-body { padding: 24px; }
+.ed-details { padding: 8px 24px 32px; }
+.ed-details[hidden] { display: none; }
+
+.ed-section-title { margin: 26px 0 18px; font-size: 15px; font-weight: 600; color: var(--heading); }
+
+/* ── Expenses Information: two columns of label · value ─ */
+.ed-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  max-width: 1600px;
+}
+.ed-field-col { display: flex; flex-direction: column; gap: 14px; }
+
+.ed-field {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  min-height: 40px;
+}
+
+/* Right-aligned, wrapping long labels onto a second line as the CRM does */
+.ed-label { padding-top: 9px; font-size: 14px; line-height: 19px; color: var(--label); text-align: right; }
+
+.ed-value {
+  max-width: 465px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 15px;
+  color: var(--base);
+}
+.ed-value > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Fields brought in from the Beat cannot be edited here: on hover they
+   show the field box with a lock, as in the screenshot */
+.ed-lock { font-size: 18px; color: var(--base); visibility: hidden; }
+.ed-locked:hover { border-color: #c6c9d9; }
+.ed-locked:hover .ed-lock { visibility: visible; }
+
+/* ── Subforms ────────────────────────────────────────── */
+.ed-subform {
+  max-width: 1760px;
+  overflow-x: auto;
+  border: 1px solid #dcdbee;
+  border-radius: 6px;
+}
+.ed-subform-other { max-width: 1565px; }
+
+.ed-table { width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; }
+
+.ed-table th {
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 2px solid #d9e0eb;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--heading);
+  text-align: left;
+  white-space: nowrap;
+}
+.ed-table th > span { display: inline-block; max-width: calc(100% - 26px); overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+.ed-col-menu { float: right; margin-top: 2px; font-size: 18px; color: var(--base); }
+
+.ed-table td {
+  height: 48px;
+  padding: 0 4px;
+  border-bottom: 1px solid #eef1f7;
+  border-right: 1px solid #eef1f7;
+  font-size: 15px;
+  color: var(--base);
+  vertical-align: middle;
+}
+.ed-table tbody tr:last-child td { border-bottom: none; }
+.ed-table td:last-child,
+.ed-table td.ed-col-receipt { border-right: none; }
+
+/* Column widths, from the screenshot */
+.ed-col-day      { width: 25%; }
+.ed-table th.ed-col-day,
+.ed-table th.ed-col-type { padding-left: 84px; }
+.ed-col-type     { width: 25%; }
+.ed-col-km       { width: 12%; }
+.ed-col-amount   { width: 12%; }
+.ed-col-comments { width: 28%; }
+.ed-col-filter   { width: 50px; }
+.ed-table th.ed-col-filter { padding: 0; text-align: center; border-left: 1px solid #dcdbee; }
+.ed-table td.ed-col-filter { padding: 0; text-align: center; }
+
+/* Cells read as plain text and become a field on hover and focus */
+.ed-cell {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--base);
+  outline: none;
+  appearance: none;
+  -moz-appearance: textfield;
+}
+.ed-cell::-webkit-outer-spin-button,
+.ed-cell::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+select.ed-cell { cursor: pointer; }
+.ed-col-day .ed-cell,
+.ed-col-type .ed-cell { padding-left: 80px; }
+.ed-cell:hover { border-color: #dcdbee; background: #fff; }
+.ed-cell:focus { border-color: var(--bd-link); background: #fff; }
+
+/* A row's remove, on hover where the filter column runs */
+.ed-row-remove {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  color: var(--label);
+  cursor: pointer;
+  opacity: 0;
+}
+.ed-table tr:hover .ed-row-remove,
+.ed-row-remove:focus-visible { opacity: 1; }
+.ed-row-remove:hover { background: #fff0f0; color: #ff5d5a; }
+
+.ed-filter {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  font-size: 20px;
+  color: var(--base);
+  cursor: pointer;
+}
+.ed-filter:hover { background: #f2f5fe; }
+
+/* Receipt: a file chip */
+.ed-receipt {
+  max-width: calc(100% - 20px);
+  height: 38px;
+  margin-left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid #c6c9d9;
+  border-radius: 4px;
+  font-size: 15px;
+  color: var(--base);
+}
+.ed-receipt i { font-size: 18px; }
+.ed-receipt-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-receipt-size { color: var(--label); white-space: nowrap; }
+
+.ed-add-row {
+  height: 38px;
+  margin-top: 18px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1px solid var(--bd-link);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--bd-link);
+  cursor: pointer;
+}
+.ed-add-row:hover { background: #f0f1ff; }
+.ed-add-row:focus-visible { outline: 2px solid var(--bd-link); outline-offset: 2px; }
+
+/* The subform's total, under its right edge */
+.ed-total {
+  width: 523px;
+  max-width: 100%;
+  height: 68px;
+  margin: 4px 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 0 24px;
+  border: 1px solid #dcdbee;
+  border-radius: 6px;
+  font-size: 16px;
+  color: var(--base);
+}
+.ed-total b { font-weight: 400; padding-left: 40px; }
+.ed-total-fuel { margin-right: max(0px, calc(100% - 1760px)); }
+.ed-total-other { margin-right: max(0px, calc(100% - 1565px)); }
+
+/* ── Notes and Connected Records ─────────────────────── */
+.ed-note { max-width: 1000px; }
+
+.ed-sort,
+.ed-add-new {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #c6c9d9;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--base);
+  cursor: pointer;
+}
+/* Recent Last ends where the note box does */
+.ed-notes-head { padding-right: max(24px, calc(100% - 1024px)); }
+.ed-add-new { border-color: var(--bd-link); color: var(--bd-link); }
+.ed-sort:hover,
+.ed-add-new:hover { background: #f2f5fe; }
+.ed-sort i,
+.ed-add-new i { font-size: 12px; }
+
+.ed-empty { font-size: 15px; color: var(--label); }
+
+.ed-danger.bd-btn-primary { background: #ff5d5a; }

@@ -1,82 +1,118 @@
 /* ============================================================
    Beat Engine — the wizard's step 3
-   Figma 5988:117145 (Flow 02 Beat Engine / Screen 1) for Beat Limits
-   and the Auto-create toggle; the spec (beat-planner-specs/
-   02-beat-engine.md) for what the frame does not draw.
+   Layout, spacing and copy follow the Beat_Planner_UXD build
+   (crm-beat-engine.html / crm-beat-planner-config.less on that branch);
+   the spec (beat-planner-specs/02-beat-engine.md) for behaviour.
    Shared section type, rows, switches, tables, menus and the confirm
    dialog: style-planner-wizard.css
    ============================================================ */
 
-/* ── Company Settings strip ──────────────────────── */
-/* One line of read-only facts the limits are counted in; spans the field
-   column and the summary below, so the block stays one width */
+/* ── Company Settings card ───────────────────────── */
+/* Beat_Planner_UXD build: a card at most 440 wide, each fact stacked
+   under its label, Manage last */
 .be-company {
   margin-top: 15px;
-  width: 960px;
+  width: 440px;
   max-width: 100%;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  padding: 9px 16px;
+  padding: 15px;
   background: var(--pw-card-bg);
-  border: 1px solid var(--pw-card-line);
-  border-radius: 8px;
+  border: 1px solid var(--pc-input-border);
+  border-radius: 6px;
   font-size: 14px;
   line-height: 20px;
 }
 
-.be-company > .ti { margin-right: -16px; font-size: 16px; color: var(--pc-label); }
+.be-company-head { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
+.be-company-head .ti { font-size: 16px; color: var(--pc-label); }
 .be-company-title { font-weight: 600; color: var(--pc-heading); }
 
-.be-facts { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.be-facts > div { display: flex; gap: 8px; }
-.be-facts dt { color: var(--pc-label); }
-.be-facts dd { color: var(--pc-base); }
+.be-facts dt { margin-bottom: 2px; font-size: 13px; color: var(--pc-label); }
+.be-facts dd { margin-bottom: 12px; color: var(--pc-base); }
+.be-facts > div:last-child dd { margin-bottom: 15px; }
 
 .be-manage {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   color: var(--pw-link);
   text-decoration: none;
 }
 
 .be-manage:hover { text-decoration: underline; }
 .be-manage:focus-visible { outline: 2px solid var(--pw-focus); outline-offset: 2px; border-radius: 2px; }
-.be-manage i { font-size: 14px; }
+.be-manage i { font-size: 12px; }
 
-/* ── Beat Limits Summary ─────────────────────────── */
-/* From the fields' left edge (180 label column + 20), 20 below them, to
-   the strip's right edge */
-.be-summary {
-  margin: 20px 0 0 200px;
-  width: 760px;
-  max-width: calc(100% - 200px);
-  padding: 14px 18px;
-  background: var(--pw-card-bg);
-  border: 1px solid var(--pw-card-line);
-  border-radius: 8px;
+/* The fixed limits on manually created Beats */
+.be-bullets {
+  margin-top: 15px;
+  padding-left: 20px;
+  list-style: disc outside;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--pc-para);
 }
 
-.be-summary-title { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--pc-heading); }
-.be-summary p { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--pc-base); }
-.be-summary b { font-weight: 600; color: var(--pc-heading); }
+.be-bullets li + li { margin-top: 5px; }
+
+/* ── B1. Beat limits and the scheduler ───────────── */
+.be-limit-rows,
+.be-assignto-rows { --pw-label-w: 200px; }
+
+.be-limit-rows .pc-field { width: 200px; }
+#be-sched-row[hidden] { display: none; }
+.be-limit-rows .tp { width: 200px; }
+
+/* Beat Limits Summary: in the field column, at most 440 wide */
+.be-summary-cell { flex: 1; min-width: 0; }
+
+.be-summary {
+  width: 440px;
+  max-width: 100%;
+  padding: 12px 15px;
+  background: var(--pw-card-bg);
+  border: 1px solid var(--pc-input-border);
+  border-radius: 6px;
+}
+
+.be-summary-title { margin-bottom: 5px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--pc-heading); }
+.be-summary p { font-size: 14px; line-height: 20px; color: var(--pc-base); }
+.be-summary b { font-weight: 700; color: var(--pc-heading); }
 .be-summary .be-summary-empty { color: var(--pc-label); }
+
+.be-product-error { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--pc-input-error); }
+.be-product-error[hidden] { display: none; }
 
 /* ── Auto-create body ────────────────────────────── */
 .be-auto-body { margin-top: 20px; }
-.be-auto-body[hidden] { display: none; }
+.be-auto-body[hidden],
+.be-rest[hidden] { display: none; }
+.be-rest { margin-top: 30px; }
 
 /* Sub-sections inside Auto-create sit 30 apart */
-.be-sub + .be-sub,
-.be-sched + .be-sub { margin-top: 30px; }
+.be-sub + .be-sub { margin-top: 30px; }
+
+/* Visit Frequency: the heading with its Add Rule link once rules exist */
+.be-sub-head { display: flex; align-items: center; gap: 20px; }
+.be-freq-add { margin-top: 13px; }
+
+.pw-link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--pw-link);
+  cursor: pointer;
+}
+
+.pw-link-btn:hover { text-decoration: underline; }
+.pw-link-btn:focus-visible { outline: 2px solid var(--pw-focus); outline-offset: 2px; border-radius: 2px; }
+.pw-link-btn[hidden] { display: none; }
 
 /* ── B3. Assign Auto-Created Beats To ────────────── */
 /* A 390 wide chip box, like the dropdown under it: chips and the filter
    input wrap inside it, the caret and the user-search icon sit on the right */
-.be-assignto-rows { --pw-label-w: 200px; margin-top: 15px; }
+.be-assignto-rows { margin-top: 15px; }
 
 .be-reps-cell { position: relative; width: 390px; max-width: 100%; }
 
@@ -186,18 +222,52 @@
 .be-userpick-tick { font-size: 16px; color: var(--pw-link); }
 .be-userpick-none { padding: 14px 10px; font-size: 14px; color: var(--pc-label); text-align: center; }
 
-/* ── B1. Run scheduler at ────────────────────────── */
-.be-sched { margin-top: 30px; }
-.be-sched .tp { width: 120px; }
+/* ── B3. Assign Visits based on: two cards ─────────── */
+/* Beat_Planner_UXD build: 300 wide, 8 radius, 10 / 18 padding, 15 apart;
+   the selected one tinted with the tick on its corner */
+.be-cards-label { align-items: flex-start; min-height: 0; padding-top: 12px; }
+.be-assign-by-cell { flex: 1; min-width: 0; }
+.be-cards { display: flex; flex-wrap: wrap; gap: 15px; }
 
-/* ── B3. Assign Visits based on ──────────────────── */
-.be-assign-by { width: 390px; max-width: 100%; }
+.be-card {
+  position: relative;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 18px;
+  background: var(--pc-card);
+  border: 1px solid var(--pc-input-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
 
-/* CRM Assignment Rule: Add Rule ▾ (module menu) above the rules table */
-.be-cond-body { margin-top: 20px; }
+.be-card:hover,
+.be-card[aria-checked="true"] { border-color: var(--pw-link); }
+.be-card[aria-checked="true"] { background: rgba(84, 100, 242, 0.05); }
+.be-card:focus-visible { outline: 2px solid var(--pw-focus); outline-offset: 2px; }
+
+.be-card-title { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--pc-heading); }
+.be-card-desc  { font-size: 13px; line-height: 18px; color: var(--pc-label); }
+
+.be-card-check {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  display: none;
+  background: url("icon-selected-tick.svg") no-repeat center / 20px 20px;
+}
+
+.be-card[aria-checked="true"] .be-card-check { display: block; }
+
+/* Assignment Rule: Add Rule ▾ (module menu) under the cards, the rules below */
+.be-cond-body { margin-top: 12px; }
 .be-cond-body[hidden] { display: none; }
 .be-cond-body .pc-btn.pw-add { margin-top: 0; }
-.be-cond-body .pw-limit-note { margin-top: 0; }
+.be-cond-body .pw-limit-note { margin-top: 10px; }
+.be-cond-body .pw-rules { margin-top: 15px; }
 
 .be-add-menu { gap: 8px; }
 .be-add-caret {
@@ -354,6 +424,5 @@
 .be-vt-checks input { width: 16px; height: 16px; accent-color: var(--pw-link); }
 
 @media (max-width: 900px) {
-  .be-summary { margin-left: 0; max-width: 100%; }
   .be-users { grid-template-columns: 1fr; }
 }

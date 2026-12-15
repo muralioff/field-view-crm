@@ -440,6 +440,14 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
   gap: 9px;
 }
 
+/* Stops pin to the top, so the circle shares a centre line with the first
+   text line (circle centre 14 = 4 padding + half a 20px line), however
+   many lines follow: a long address no longer pulls the number down.
+   Legs (car + time) stay centred. */
+.bd-row.bd-visit,
+.bd-row.bd-place { align-items: flex-start; }
+.bd-row.bd-leg { align-items: center; }
+
 /* left 13.5 puts the 1px line on the centre of the 28px circle column */
 .bd-row::before {
   content: '';
@@ -454,20 +462,22 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 /* The travelled run is drawn a touch heavier; left shifts by the same
    quarter pixel so the line stays centred on the circles either way */
 .bd-row.reached::before { background: var(--bd-link); width: 1.5px; left: 13.25px; }
-.bd-row.first::before { top: 50%; }
-.bd-row.last::before  { bottom: 50%; }
+/* The line starts at Home's circle centre (4 padding + 14) and stops at
+   Office's (10 padding + 14), now that the circles sit at the top */
+.bd-row.first::before { top: 18px; }
+.bd-row.last::before  { bottom: auto; height: 24px; }
 
 /* The stop the rep is on is where the travelled line stops. Its row drew
    the blue over its full height, which left a blue stub hanging below the
    circle and read as the line crossing it — so the blue ends at the centre
    of the circle and the rest of the row carries on in grey. */
-.bd-row.bd-current::before { bottom: 50%; }
+.bd-row.bd-current::before { bottom: auto; height: 14px; }
 
 .bd-row.bd-current::after {
   content: '';
   position: absolute;
   left: 13.5px;
-  top: 50%;
+  top: 14px;
   bottom: 0;
   width: 1px;
   background: var(--bd-rail-idle);
@@ -571,8 +581,8 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
      Time • visit type     14/20; time Medium in paragraph, type Regular in
                            label; the dot in #8b9bb8
      Address               Regular 14/20, label
-   Each holds one line; the name, the type and the address end in an
-   ellipsis when they run long. */
+   The name and the type hold one line and end in an ellipsis; the address
+   shows in full, wrapping (handoff: beat-detail-visit-list-spacing §3). */
 .bd-visit-name {
   display: flex;
   flex: 0 1 auto;          /* hugs the name, so a status tag sits right after it */
@@ -608,9 +618,8 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
   font-size: 14px;
   line-height: 20px;
   color: var(--label);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;   /* long unbroken parts still wrap */
 }
 
 /* Small Tag (Figma 3479:98019) */
@@ -640,8 +649,8 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-place > .bd-text,
 .bd-visit > .bd-vmenu-wrap { position: relative; z-index: 1; }
 .bd-visit > .bd-vmenu-wrap.open { z-index: 50; }
-/* 10px inside the tint's right edge, matching the text's 10px inset on the left */
-.bd-visit > .bd-vmenu-wrap { margin-right: 10px; }
+/* At the top of the row, not its middle: 6 down and 8 in from the tint */
+.bd-visit > .bd-vmenu-wrap { align-self: flex-start; margin: 6px 8px 0 0; }
 /* Colours from Figma 6529:568018 ("color ref"): hover uses the list-view
    table-hover token, selected the table-checked token */
 .bd-visit.bd-focus::after,
@@ -652,11 +661,13 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
   position: absolute;
   z-index: 0;
   inset: 0 0 0 37px;
-  border-radius: 7px;
-  background: #f7f8fb;          /* Figma "for visit hover": table-hover */
+  border-radius: 6px;
+  background: #eff1f5;          /* hover: stronger than before (handoff §8) */
 }
 .bd-visit.bd-focus::after,
-.bd-place.bd-focus::after { background: #f5f8ff; }   /* Figma "for visit selected": table-checked */
+.bd-place.bd-focus::after { background: #f8faff; }   /* selected */
+/* The visit's name takes the link blue while its row is hovered */
+.bd-visit:hover .vname { color: var(--bd-link); }
 /* Home and Office take you to their marker too; Office's icon sits 5 from
    its text rather than 9, so its tint starts 4 sooner (33, not 37) */
 .bd-place { cursor: pointer; }
@@ -711,18 +722,22 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-place-icon img { width: 16px; height: 16px; display: block; }
 
 .bd-place .bd-text { display: flex; flex-direction: column; gap: 4px; }
-/* Figma 6522:80116: a 56-tall text block 11 in, 5 after the icon */
+/* Figma 6522:80116: a 56-tall text block 11 in, 5 after the icon — the
+   56 only while addresses show; the title stays at the top either way */
 .bd-place-office { gap: 5px; }
-.bd-place-office .bd-text { padding: 4px 11px; min-height: 56px; justify-content: center; }
+.bd-place-office .bd-text { padding: 4px 11px; min-height: 56px; justify-content: flex-start; }
+.bd-hide-addr .bd-place-office .bd-text { min-height: 0; }
 
-.bd-place-line { display: flex; gap: 8px; font-size: 14px; line-height: 20px; }
+.bd-place-line { display: flex; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; white-space: nowrap; }
 /* Figma 6444:574274 — the title in Semibold like a visit's name, the
    address a size down, 13/18 */
-.bd-place-line .name { font-size: 15px; font-weight: 600; color: var(--base); }
+.bd-place-line .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; color: var(--base); }
+.bd-place-line .at,
+.bd-place-line .time { flex-shrink: 0; }
 .bd-place-line .at   { color: var(--label); }
 .bd-place-line .time { color: var(--para); }
 
-.bd-place-addr { font-size: 14px; line-height: 20px; color: var(--label); }
+.bd-place-addr { font-size: 14px; line-height: 20px; color: var(--label); overflow-wrap: break-word; }
 
 /* ── Add Visit (Figma 3468:78635) ─────────────────────── */
 /* 28px dashed circle · 12px plus · 16 to the label · 14/500 link blue */
@@ -1321,6 +1336,15 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-day-act-start:hover,
 .bd-day-act-end:hover { filter: brightness(0.95); }
 
+/* Revise: secondary — neither Start's blue nor End's red */
+.bd-day-act-revise {
+  padding: 0 12px;
+  background: linear-gradient(to bottom, #fff, #f1f0f7);
+  border: 1px solid #d5d8e9;
+  color: var(--base);
+}
+.bd-day-act-revise:hover { background: #f1f0f7; }
+
 /* ── Map controls (Type 2) ───────────────────────────── */
 /* The map in the card is big enough to work in, so zoom, back-to-the-day
    and terrain sit on it directly rather than behind a full-screen view.
@@ -1623,8 +1647,8 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
   align-items: center;
   justify-content: center;
   padding: 0;
-  background: #eef0fa;
-  border: 1px solid #dcdbee;
+  background: #fff;
+  border: 1px solid #d7e2ed;
   border-radius: 50%;
   font-size: 14px;
   color: var(--label);
@@ -1638,7 +1662,7 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-vmenu-wrap.open .bd-vmore { opacity: 1; }
 
 .bd-vmore:hover,
-.bd-vmenu-wrap.open .bd-vmore { background: #e4e7f7; color: var(--base); }
+.bd-vmenu-wrap.open .bd-vmore { background: #e9eef4; color: var(--base); }
 
 .bd-vmore:focus-visible { outline: 2px solid var(--bd-link); outline-offset: 2px; }
 
@@ -1938,8 +1962,31 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-addr-toggle:hover { background: #f0f2f7; color: var(--base); }
 .bd-addr-toggle:focus-visible { outline: 2px solid var(--bd-link); outline-offset: 2px; }
 
-/* Hidden: the visits lose their address line */
-.bd-hide-addr .bd-visit-addr { display: none; }
+/* Hidden: every address in the list goes — visits', Home's and Office's.
+   A rejected visit's reason is not an address and stays. */
+.bd-hide-addr .bd-visit-addr,
+.bd-hide-addr .bd-place-addr { display: none; }
+
+/* Switching addresses glides rather than jumps (handoff §7): switched on,
+   an address is laid out transparent and fades in while the rows ease
+   down; switched off, it goes at once and the rows ease up. */
+.bd-visit-addr,
+.bd-place-addr { transition: opacity 120ms ease-out; }
+.bd-addr-fading .bd-visit-addr,
+.bd-addr-fading .bd-place-addr { opacity: 0; }
+
+.bd-glide-run { transition: transform 180ms ease-out; }
+
+/* The line stays unbroken while a row slides down into place: it reaches
+   up over the gap it is closing */
+.bd-row.bd-gliding::before { top: calc(-1 * var(--bd-glide-gap)); }
+.bd-row.first.bd-gliding::before { top: 18px; }
+.bd-row.last.bd-gliding::before  { top: calc(-1 * var(--bd-glide-gap)); height: calc(24px + var(--bd-glide-gap)); }
+.bd-row.bd-current.bd-gliding::before { height: calc(14px + var(--bd-glide-gap)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-visit-addr, .bd-place-addr { transition: none; }
+}
 
 /* ── Record header: Optimize Beat and the beat ⋯ menu (Figma 5988:149480) ── */
 /* A short rule after Zia sets the record's own actions apart */
@@ -1979,13 +2026,174 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-va-reassign .bd-field > label { width: 143px; }   /* fits "Transfer Reason" with room */
 .bd-va-cancel   .bd-field > label { width: 131px; }
 
-/* Revise Visit (Figma 6559:569542) and Edit Visit (6562:568993) share a
-   112 label column: 30 + 112 + 20 + 390 + 30. Revise's locked fields still
-   read in the base colour — they name the visit rather than sit unavailable. */
-.bd-va-revise, .bd-va-edit { width: 582px; }
-.bd-va-revise .bd-field > label,
+/* Edit Visit (6562:568993): a 112 label column, 30 + 112 + 20 + 390 + 30 */
+.bd-va-edit { width: 582px; }
 .bd-va-edit .bd-field > label { width: 112px; white-space: nowrap; }
-.bd-va-revise .bd-input:disabled { color: var(--base); cursor: default; }
+
+/* ── Revise a day: select, then one visit at a time ── */
+.bd-revise-day { width: 760px; }
+.rd-head-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.rd-step { flex-shrink: 0; font-size: 13px; line-height: 18px; color: var(--label); }
+.rd-body { gap: 0; }
+.rd-banner {
+  margin-bottom: 15px;
+  padding: 10px 15px;
+  background: #fff1f1;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #e0383e;
+}
+.rd-banner[hidden] { display: none; }
+.rd-intro { font-size: 14px; line-height: 20px; color: var(--para); }
+/* The one-time rule, in the shared Note (.bd-end-note) under the table */
+.rd-note-wrap { padding-top: 12px; }
+
+/* Step 1: checkbox · visit · visit type */
+.rd-list { display: flex; flex-direction: column; margin-top: 15px; border: 1px solid #dcdbee; border-radius: 8px; }
+.rd-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.4fr) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 10px 15px;
+  border-top: 1px solid #ececf4;
+}
+.rd-row:first-child { border-top: none; }
+.rd-head {
+  background: #f8faff;
+  border-radius: 8px 8px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--label);
+}
+.rd-row input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--bd-link); cursor: pointer; }
+.rd-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--base);
+  cursor: pointer;
+}
+.rd-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--label); }
+.rd-row.ticked { background: #fbfbff; }
+
+/* Step 2: the rail of ticked visits, and the form of the current one */
+.rd-form-step { flex-direction: row; gap: 0; padding: 0 30px; }
+.rd-form-step[hidden] { display: none; }
+.rd-rail {
+  flex-shrink: 0;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 12px 4px 0;
+  margin-right: 24px;
+  border-right: 1px solid #ececf4;
+  overflow-y: auto;
+}
+.rd-rail[hidden] { display: none; }
+.rd-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--base);
+  text-align: left;
+  cursor: pointer;
+}
+.rd-rail-item:hover { background: #f5f6fb; }
+.rd-rail-item.current { background: #eef1ff; font-weight: 500; }
+.rd-rail-mark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #c0c8e2;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.rd-rail-item.done .rd-rail-mark { background: #20a35a; border-color: #20a35a; color: #fff; }
+.rd-rail-item.error .rd-rail-mark { background: #ff5d5a; border-color: #ff5d5a; color: #fff; }
+.rd-rail-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rd-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding-bottom: 4px; }
+.rd-form-head { padding-bottom: 4px; }
+.rd-form-name { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--heading); }
+.rd-form-meta { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--label); }
+.rd-form .bd-field > label { width: 112px; }
+.rd-form .bd-control { flex: 1; width: auto; min-width: 0; }
+.rd-form .rd-time { width: 140px; }
+.rd-form .bd-input.invalid { border-color: #ff5d5a; }
+
+/* Upload: a dashed drop-style button, the limits beside it, the chosen
+   files as chips under it */
+.rd-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rd-upload-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px dashed #a9b3d6;
+  border-radius: 6px;
+  background: #fafbff;
+  font-size: 14px;
+  color: var(--bd-link);
+  cursor: pointer;
+}
+.rd-upload.mandatory .rd-upload-btn { box-shadow: inset 3px 0 0 #ff5d5a; }
+.rd-upload.invalid .rd-upload-btn { border-color: #ff5d5a; }
+.rd-upload-btn:hover { background: #f1f3ff; }
+.rd-upload-btn.is-full { opacity: 0.5; cursor: not-allowed; }
+.rd-upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
+.rd-upload-btn i { font-size: 16px; }
+.rd-upload-hint { font-size: 12px; line-height: 16px; color: var(--label); }
+.rd-files { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.rd-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid #e3e6f2;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--base);
+}
+.rd-file-chip > i { font-size: 16px; color: var(--label); }
+.rd-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-file-size { flex-shrink: 0; font-size: 12px; color: var(--label); }
+.rd-file-remove { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; background: none; border: none; border-radius: 4px; color: var(--label); cursor: pointer; }
+.rd-file-remove:hover { background: #f1f0f7; color: var(--base); }
+
+.bd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Footer: the count left, the buttons right */
+.rd-foot { justify-content: flex-end; }
+.rd-count { margin-right: auto; font-size: 13px; color: var(--label); }
+.rd-foot .bp-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
+.rd-foot .bp-btn[hidden] { display: none; }
+
+.rd-confirm { gap: 10px; }
+.rd-confirm-title { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--heading); }
+.rd-confirm-body { font-size: 14px; line-height: 20px; color: var(--para); }
 
 /* The subtitle under the title, 15 below it */
 .bd-modal-sub {
@@ -2623,3 +2831,24 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
   line-height: 16px;
   color: var(--label);
 }
+
+/* The Revise dialog swaps its list and its confirmation; both set a
+   display that would outrank the hidden attribute */
+.bd-revise-day .bd-modal-body[hidden],
+.bd-revise-day .bd-modal-foot[hidden] { display: none; }
+
+/* Revise offer at the top of an opened day that ended with visits
+   missed: a soft red, from the Missed tag's family, so it does not read as
+   a second summary card; full width so translated text wraps */
+.bd-revise-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 10px 8px;
+  padding: 7px 8px 7px 15px;
+  background: #fff6f6;
+  border: 1px solid #fbd5d5;
+  border-radius: 6px;
+}
+.bd-revise-info-text { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: #313949; }
+.bd-revise-info .bd-day-act-revise { flex-shrink: 0; height: 28px; border-radius: 4px; font-size: 13px; cursor: pointer; }

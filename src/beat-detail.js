@@ -134,13 +134,13 @@ Strings.ready.then(() => {
   };
 
   /* The visit's ⋯ menu, by visit state (docs/beat-detail-view-spec.md §5.1).
-     The destructive Cancel Visit comes last. A missed visit leads with
-     Revise, for one that did happen but was never checked in. Edit opens
-     on every visit; how much it lets change depends on the visit. */
+     The destructive Cancel Visit comes last. Revise is no longer here: it
+     is the day's, once the day has ended (canRevise). Edit opens on every
+     visit; how much it lets change depends on the visit. */
   const VISIT_ACTIONS = {
     pending:   ['edit', 'reschedule', 'reassign', 'location', 'cancel'],
     active:    ['forceCheckout', 'edit', 'reschedule', 'reassign', 'location', 'cancel'],
-    missed:    ['revise', 'edit', 'reschedule', 'reassign'],
+    missed:    ['edit', 'reschedule', 'reassign'],
     cancelled: ['edit', 'reschedule'],
     done:      ['edit'],
   };
@@ -465,6 +465,17 @@ Strings.ready.then(() => {
      started, and each later day earns its button when the one before it is
      closed. A day that is done offers nothing, and nor does one still
      waiting its turn. */
+  /* Revise is offered only when all of these hold: the beat owner, a day
+     that ended (End Day ran) and was not cancelled, dated today, not yet
+     revised, with at least one missed visit. Otherwise no button at all. */
+  function canRevise(day, i) {
+    return SIM.viewer === 'owner'
+      && day.status === 'done'
+      && dayNum(i) === SIM.day
+      && !day.revisedAt
+      && day.visits.some(v => v.status === 'missed');
+  }
+
   function dayAct(i) {
     /* Only the beat owner logs their own day; anyone else sees none */
     if (SIM.viewer !== 'owner') return null;
@@ -474,6 +485,8 @@ Strings.ready.then(() => {
     if (DAYS[i].status === 'active') {
       return { act: 'end', label: t('beatDetail.day.action.end'), cls: 'bd-day-act-end' };
     }
+    /* Revise is not here: it lives in the opened day's info strip
+       (reviseInfoHtml), where long or translated text can wrap */
     /* The next day in line always shows its Start — greyed, with the
        reason on hover, when it cannot be used yet */
     if (i === nextIndex()) {
@@ -564,6 +577,23 @@ Strings.ready.then(() => {
   /* What a finished day came to, at the top of its opened body (Type A,
      neutral): the travel actually driven and the time spent at the stops. The visit count is already the tally
      on the title row, so it is not repeated here. */
+  /* A day that ended today with visits missed can be revised, once. The
+     offer heads the opened day, full width so the button never squeezes
+     into the header row, tinted like the Missed tags so it reads apart
+     from the Travel / Visit Time card under it. */
+  function reviseInfoHtml(day, i) {
+    if (!canRevise(day, i)) return '';
+    const count = day.visits.filter(v => v.status === 'missed').length;
+    const text = count === 1 ? t('beatDetail.day.revise.missed.one')
+                             : t('beatDetail.day.revise.missed.other', { count });
+    return `
+      <div class="bd-revise-info">
+        <p class="bd-revise-info-text">${escape(text)}</p>
+        <button class="bp-btn bd-day-act-revise" type="button" data-act="revise" data-day="${i}"
+                aria-label="${escape(t('beatDetail.day.action.reviseAriaLabel', { day: day.label }))}">${escape(t('beatDetail.day.action.revise'))}</button>
+      </div>`;
+  }
+
   function daySumHtml(day) {
     if (day.status !== 'done') return '';
     const { travelMin, travelKm, visitMin } = daySummary(day);
@@ -632,7 +662,7 @@ Strings.ready.then(() => {
           <span class="bd-place-icon"><img src="src/loc-${kind}.svg" alt="" aria-hidden="true" /></span>
         </span>
         <div class="bd-text">
-          <p class="bd-place-line"><span class="name">${escape(place.title)}</span>${time}</p>
+          <p class="bd-place-line"><span class="name" data-trunc>${escape(place.title)}</span>${time}</p>
           <p class="bd-place-addr">${place.addr}</p>
         </div>
       </div>`;
@@ -680,14 +710,14 @@ Strings.ready.then(() => {
         <span class="bd-rail ${visit.status === 'active' ? 'bd-pulsing' : ''}"><span class="bp-visit-num ${visit.status}${no ? '' : ' bu-off'}">${no || '–'}</span></span>
         <div class="bd-text">
           <p class="bd-visit-head">
-            <span class="bd-visit-name"><span class="vname">${escape(visit.name)}</span></span>
+            <span class="bd-visit-name"><span class="vname" data-trunc>${escape(visit.name)}</span></span>
             ${tag ? `<span class="bp-visit-tag ${tag.cls}">${escape(tag.label)}</span>` : ''}
           </p>
           <!-- Figma 6522:80059: time • type, then the address, 6 apart -->
           <div class="bd-visit-where">
             ${reasonLineHtml(visit)}
             <p class="bd-visit-meta bd-visit-when"><span class="vtime">${escape(when)}</span><span class="dot">•</span><span class="vtype" data-trunc>${escape(visit.type)}</span></p>
-            ${visit.address ? `<p class="bd-visit-addr" data-trunc>${escape(visit.address)}</p>` : ''}
+            ${visit.address ? `<p class="bd-visit-addr">${escape(visit.address)}</p>` : ''}
             ${sameAs ? `<p class="bd-visit-same">${escape(t('beatDetail.visit.sameLocation', { no: sameAs }))}</p>` : ''}
           </div>
         </div>
@@ -776,10 +806,11 @@ Strings.ready.then(() => {
                     ${act.blocked ? `aria-disabled="true" data-tip="${escape(act.blocked)}"` : ''}
                     aria-label="${escape(act.blocked
                       ? t('beatDetail.day.action.blockedAriaLabel', { action: act.label, day: day.label, reason: act.blocked })
+                      : act.act === 'revise' ? t('beatDetail.day.action.reviseAriaLabel', { day: day.label })
                       : t('beatDetail.day.action.ariaLabel', { action: act.label, day: day.label }))}">${escape(act.label)}</button>` : ''}
           ${dayClockHtml(day)}
         </div>
-        <div class="bp-day-body">${daySumHtml(day)}${timelineHtml(day, index)}</div>
+        <div class="bp-day-body">${reviseInfoHtml(day, index)}${daySumHtml(day)}${timelineHtml(day, index)}</div>
       </div>`;
   }
 
@@ -1314,10 +1345,11 @@ Strings.ready.then(() => {
 
     /* Starting or ending the day from its own row. Returning here keeps the
        click off the card, which would otherwise fold the day away. */
-    if (btn && (btn.dataset.act === 'start' || btn.dataset.act === 'end')) {
+    if (btn && (btn.dataset.act === 'start' || btn.dataset.act === 'end' || btn.dataset.act === 'revise')) {
       if (btn.getAttribute('aria-disabled') === 'true') return;   /* the tooltip says why */
       const i = Number(btn.dataset.day);
       if (btn.dataset.act === 'start') openStartDay(i);
+      else if (btn.dataset.act === 'revise') openReviseDay(i);
       else openEndDay(i);
       return;
     }
@@ -2646,13 +2678,13 @@ Strings.ready.then(() => {
   /* Below the element, or above it when there is no room */
   /* The approve and reject buttons take the black tooltip (Figma
      6996:570505), centred on them */
-  function placeTruncTip(el) {
+  function placeTruncTip(el, above = false) {
     const dark = el.classList.contains('bu-icon');
     truncTip.classList.toggle('bd-tip-dark', dark);
     truncTip.hidden = false;
     const r = el.getBoundingClientRect();
     const w = truncTip.offsetWidth, h = truncTip.offsetHeight;
-    const below = r.bottom + 6 + h <= window.innerHeight - 8;
+    const below = above ? r.top - 6 - h < 8 : r.bottom + 6 + h <= window.innerHeight - 8;
     const left = dark ? r.left + r.width / 2 - w / 2 : r.left;
     truncTip.style.left = `${Math.min(Math.max(8, left), window.innerWidth - w - 8)}px`;
     truncTip.style.top = `${below ? r.bottom + 6 : r.top - 6 - h}px`;
@@ -2671,10 +2703,13 @@ Strings.ready.then(() => {
     if (!el) return;
     if (!el.dataset.tip && el.scrollWidth <= el.clientWidth) return;
     clearTimeout(truncTimer);
+    /* Cut-off text waits a little longer and opens above it, so moving
+       across the list does not flash tooltips (handoff §8) */
+    const cut = !el.dataset.tip;
     truncTimer = setTimeout(() => {
       truncTip.textContent = el.dataset.tip || el.textContent.trim();
-      placeTruncTip(el);
-    }, 300);
+      placeTruncTip(el, cut);
+    }, cut ? 500 : 300);
   }
 
   function onTruncOut(e) {
@@ -2693,10 +2728,10 @@ Strings.ready.then(() => {
   if (scroller) scroller.addEventListener('scroll', hideTruncTip, { passive: true });
 
   /* ── Show Address ──────────────────────────────────── */
-  /* The visits' address line can be folded away for a tighter list with the
-     icon toggle beside the heading. Shown by default; the choice is remembered for
-     this viewer. Home and Office keep theirs — they say where the day starts
-     and ends. */
+  /* Every address in the list — the visits', Home's and Office's — can be
+     folded away for a tighter list with the icon toggle beside the
+     heading. Shown by default; the choice is remembered for this viewer.
+     A click glides the rows into place; the page opens without motion. */
   const ADDR_KEY = 'bd-show-address';
   const addrLink = $('bd-addr-link');
 
@@ -2705,19 +2740,90 @@ Strings.ready.then(() => {
     const shown = !daysEl.classList.contains('bd-hide-addr');
     addrLink.innerHTML = ADDRESS_ICON[shown ? 'shown' : 'hidden'];
   }
-  function setShowAddress(on) {
+  function setShowAddress(on, animate = false) {
     addrLink.setAttribute('aria-pressed', String(on));    /* pressed = shown */
     addrLink.dataset.tip = t(on ? 'beatDetail.visits.addressToggle.hideTip' : 'beatDetail.visits.addressToggle.showTip');
     /* The icon shows the current state — the set's plain icon while
        addresses show, its struck-out pair once hidden; the tooltip names
        what a click will do */
     if (!truncTip.hidden && !showKeys) truncTip.textContent = addrLink.dataset.tip;
-    daysEl.classList.toggle('bd-hide-addr', !on);
+    if (animate) stageAddress(on);
+    else daysEl.classList.toggle('bd-hide-addr', !on);
     drawAddrIcon();
     try { localStorage.setItem(ADDR_KEY, on ? '1' : '0'); } catch { /* private mode */ }
   }
+
+  /* FLIP: measure every day card, and every row against its own card (so a
+     card that moves does not move its rows twice); make the change;
+     measure again; put each item that moved back where it was with a
+     transform, then let it ease to its new place. A row that starts lower
+     than where the row above now ends stretches its own line up over the
+     gap until it lands, so the line never breaks. */
+  const GLIDE_MS = 180, FADE_DELAY_MS = 20, GLIDE_MIN_PX = 0.5;
+  let glideTimer = 0, fadeTimer = 0;
+  function glideRows(change) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
+    const measure = () => [...daysEl.querySelectorAll('.bd-day')].map(cardEl => {
+      const top = cardEl.getBoundingClientRect().top;
+      return { node: cardEl, top,
+               rows: [...cardEl.querySelectorAll('.bd-row')].map(row => ({ node: row, top: row.getBoundingClientRect().top - top })) };
+    });
+    /* clicked again mid-way: start over from wherever things are */
+    daysEl.querySelectorAll('.bd-glide-run, .bd-gliding').forEach(n => {
+      n.classList.remove('bd-glide-run', 'bd-gliding');
+      n.style.removeProperty('--bd-glide-gap');
+    });
+    const before = measure();
+    change();
+    const after = measure();
+    let moved = [];
+    before.forEach((c, i) => {
+      const now = after[i];
+      if (!now || now.node !== c.node) return;
+      moved.push({ node: c.node, dy: c.top - now.top });
+      c.rows.forEach((row, r) => {
+        const rowNow = now.rows[r];
+        if (rowNow && rowNow.node === row.node) moved.push({ node: row.node, dy: row.top - rowNow.top, row: true });
+      });
+    });
+    moved = moved.filter(m => Math.abs(m.dy) > GLIDE_MIN_PX);
+    if (!moved.length) return;
+    moved.forEach(m => {
+      m.node.style.transform = `translateY(${m.dy}px)`;
+      if (m.row && m.dy > 0) {
+        m.node.style.setProperty('--bd-glide-gap', `${m.dy}px`);
+        m.node.classList.add('bd-gliding');
+      }
+    });
+    daysEl.getBoundingClientRect();              /* commit the start position */
+    moved.forEach(m => { m.node.classList.add('bd-glide-run'); m.node.style.transform = ''; });
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(() => moved.forEach(m => {
+      m.node.classList.remove('bd-glide-run', 'bd-gliding');
+      m.node.style.removeProperty('--bd-glide-gap');
+    }), GLIDE_MS);
+  }
+
+  /* On: the address is laid out transparent, the rows glide down, and it
+     fades in. Off: it goes at once and the rows glide up into its place. */
+  function stageAddress(on) {
+    clearTimeout(fadeTimer);
+    if (on) {
+      glideRows(() => {
+        daysEl.classList.add('bd-addr-fading');
+        daysEl.classList.remove('bd-hide-addr');
+      });
+      fadeTimer = setTimeout(() => daysEl.classList.remove('bd-addr-fading'), FADE_DELAY_MS);
+      return;
+    }
+    glideRows(() => {
+      daysEl.classList.remove('bd-addr-fading');
+      daysEl.classList.add('bd-hide-addr');
+    });
+  }
+
   addrLink.addEventListener('click', () =>
-    setShowAddress(daysEl.classList.contains('bd-hide-addr')));
+    setShowAddress(daysEl.classList.contains('bd-hide-addr'), true));
   /* Icon only, so it names itself in the shared tooltip */
   addrLink.addEventListener('mouseover', onTruncOver);
   addrLink.addEventListener('mouseout', onTruncOut);
@@ -2771,7 +2877,7 @@ Strings.ready.then(() => {
 
   const VA_OVERLAYS = ['va-force-overlay', 'bu-reason-overlay', 'bu-complete-overlay', 'bu-limit-overlay', 'bu-discard-overlay',
                        'va-resched-overlay', 'va-reassign-overlay', 'va-cancel-overlay',
-                       'va-revise-overlay', 'va-edit-overlay'];
+                       'reviseday-overlay', 'va-edit-overlay'];
   function openOverlay(id) { $(id).hidden = false; }
   function closeOverlays() {
     VA_OVERLAYS.forEach(id => { $(id).hidden = true; });
@@ -3048,44 +3154,315 @@ Strings.ready.then(() => {
     afterChange();
   });
 
-  /* Revise — a missed visit that did happen, logged with when it really
-     ran. It then counts as completed, at those times. */
-  const rv = { record: $('va-revise-record'), type: $('va-revise-type'),
-               in: $('va-revise-in'), out: $('va-revise-out'), comments: $('va-revise-comments') };
-  /* Five-minute steps across the working day */
-  const CHECK_TIMES = (() => {
-    const out = [];
-    for (let m = 8 * 60; m <= 20 * 60; m += 5) out.push(minutesToClock(m));
-    return out;
-  })();
-  [rv.in, rv.out].forEach(sel => sel.addEventListener('change', () => { setMsg(rv.in, ''); setMsg(rv.out, ''); }));
+  /* ── Revise a day ──────────────────────────────────── */
+  /* A wizard over the day's missed visits. Step 1: tick the ones that did
+     happen. Step 2: each ticked visit in turn — check-in and check-out
+     (24-hour, 15-minute steps, never later than now) and a reason, always
+     mandatory, plus whatever its visit type asks for (Image Upload, File
+     Upload, Comments: Visible = optional, Mandatory = required, Hide = not
+     shown; set per type in Visit Types). A rail lists the ticked visits so
+     the rep can jump between them. Revise checks every visit, lands on the
+     first with a problem, else asks once to confirm. Ticked visits become
+     Completed at those times; the rest stay missed, and the day is marked
+     revised so Revise does not come back. All on the page, as in the CRM
+     build until its server action lands. */
 
-  function openRevise(d, v) {
-    vaTarget = { d, v };
-    const visit = vaVisit();
-    const record = t('visitForm.option.record', { name: visit.name, module: visit.module || 'Contacts' });
-    fill(rv.record, [[record, record]], '', record);
-    fill(rv.type, [[visit.type, visit.type]], '', visit.type);
-    [rv.in, rv.out].forEach(sel => { fill(sel, CHECK_TIMES.map(c => [c, c]), t('visitForm.placeholder.selectTime')); setMsg(sel, ''); });
-    rv.comments.value = visit.comments || '';
-    openOverlay('va-revise-overlay');
-    rv.in.focus();
+  /* What each demo visit type asks for at check-out (Visit Types'
+     Visible / Mandatory / Hide). Types not listed show all three as
+     optional. */
+  const VISIT_TYPE_FIELDS = {
+    'Order Delivery': { image: 'mandatory', file: 'hide',      notes: 'mandatory' },
+    'Gate Approval':  { image: 'hide',      file: 'visible',   notes: 'visible' },
+    'Shop Delivery':  { image: 'mandatory', file: 'mandatory', notes: 'visible' },
+    'Order Approval': { image: 'hide',      file: 'hide',      notes: 'hide' },
+  };
+  const typeFields = type => VISIT_TYPE_FIELDS[type] || { image: 'visible', file: 'visible', notes: 'visible' };
+  const UPLOAD_MAX_FILES = 5, UPLOAD_MAX_MB = 10;
+
+  const rd = { overlay: $('reviseday-overlay'), list: $('rd-list'), count: $('rd-count'), banner: $('rd-banner'),
+               step: $('rd-step'), nextStep: $('rd-next-step'), rail: $('rd-rail'), form: $('rd-form'), pos: $('rd-pos'),
+               prev: $('rd-prev'), next: $('rd-next'), go: $('rd-go') };
+  const RD_STEPS = { select: ['rd-select-step', 'rd-select-foot'], form: ['rd-form-step', 'rd-form-foot'],
+                     confirm: ['rd-confirm-step', 'rd-confirm-foot'] };
+  let rdDay = -1;        // the day being revised
+  let rdSel = [];        // ticked visit indexes, in day order
+  let rdCur = 0;         // position in rdSel shown in step 2
+  let rdData = {};       // visit index → { in, out, reason, notes, image: [], file: [] }
+  let rdTried = false;   // Revise pressed once: problems now show
+  const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const nowMin = () => SIM.minutes;
+
+  function rdTimeOptions(value) {
+    let html = `<option value=""${value === '' ? ' selected' : ''}>--:--</option>`;
+    for (let m = 0; m <= nowMin(); m += 15) html += `<option value="${m}"${String(m) === value ? ' selected' : ''}>${hhmm(m)}</option>`;
+    return html;
   }
 
-  $('va-revise-go').addEventListener('click', () => {
-    const okIn = need(rv.in, t('reviseVisit.error.checkInMissing'));
-    const okOut = need(rv.out, t('reviseVisit.error.checkOutMissing'));
-    if (!okIn || !okOut) return;
-    if (clockToMinutes(rv.out.value) <= clockToMinutes(rv.in.value)) {
-      setMsg(rv.out, t('reviseVisit.error.checkOutOrder'));
+  function showRdStep(step) {
+    Object.entries(RD_STEPS).forEach(([k, ids]) => ids.forEach(id => { $(id).hidden = k !== step; }));
+    rd.step.textContent = step === 'confirm' ? '' : t('reviseDay.step', { n: step === 'select' ? 1 : 2, total: 2 });
+  }
+
+  function openReviseDay(i) {
+    rdDay = i;
+    rdSel = [];
+    rdData = {};
+    rdTried = false;
+    const day = DAYS[i];
+    /* The day and its date sit in the title, as on the day row */
+    $('rd-title').textContent = t('reviseDay.titleWithDate', { day: day.label, date: day.date });
+    /* A whole-dialog problem, should the rules have changed under it */
+    const problem = dayNum(i) !== SIM.day ? t('reviseDay.error.notToday')
+      : day.revisedAt || !day.visits.some(v => v.status === 'missed') ? t('reviseDay.error.alreadyRevised') : '';
+    rd.banner.textContent = problem;
+    rd.banner.hidden = !problem;
+    rd.list.innerHTML = `
+      <div class="rd-row rd-head" role="row">
+        <span role="columnheader"><input type="checkbox" class="rd-all" aria-label="${escape(t('reviseDay.selectAll'))}" /></span>
+        <span role="columnheader">${escape(t('reviseDay.col.visit'))}</span>
+        <span role="columnheader">${escape(t('visitForm.type.label'))}</span>
+      </div>` + day.visits.map((v, vi) => v.status !== 'missed' ? '' : `
+      <div class="rd-row rd-card" role="row" data-visit="${vi}">
+        <span role="cell"><input type="checkbox" class="rd-check" id="rd-pick-${vi}" /></span>
+        <label role="cell" class="rd-name" for="rd-pick-${vi}" title="${escape(v.name)}">${escape(v.name)}</label>
+        <span role="cell" class="rd-type">${escape(v.type || '')}</span>
+      </div>`).join('');
+    showRdStep('select');
+    syncRdSelect();
+    openOverlay('reviseday-overlay');
+    (rd.list.querySelector('.rd-check') || rd.nextStep).focus();
+  }
+
+  const rdCards = () => [...rd.list.querySelectorAll('.rd-card')];
+  const rdTicked = () => rdCards().filter(c => c.querySelector('.rd-check').checked).map(c => Number(c.dataset.visit));
+
+  function syncRdSelect() {
+    const n = rdTicked().length, total = rdCards().length;
+    rd.count.textContent = t('reviseDay.count', { n, total });
+    rd.nextStep.disabled = n === 0 || !rd.banner.hidden;
+    const all = rd.list.querySelector('.rd-all');
+    all.checked = n > 0 && n === total;
+    all.indeterminate = n > 0 && n < total;
+    rdCards().forEach(c => c.classList.toggle('ticked', c.querySelector('.rd-check').checked));
+  }
+
+  rd.list.addEventListener('change', e => {
+    if (e.target.classList.contains('rd-all')) rdCards().forEach(c => { c.querySelector('.rd-check').checked = e.target.checked; });
+    syncRdSelect();
+  });
+
+  rd.nextStep.addEventListener('click', () => {
+    rdSel = rdTicked();
+    /* Keep what was entered for visits still ticked; start the rest blank */
+    rdSel.forEach(vi => { rdData[vi] = rdData[vi] || { in: '', out: '', reason: '', notes: '', image: [], file: [] }; });
+    rdCur = 0;
+    showRdStep('form');
+    renderRdForm();
+  });
+  $('rd-back-select').addEventListener('click', () => { showRdStep('select'); rd.nextStep.focus(); });
+
+  /* One visit's problems, field by field ({} when it is fine) */
+  function rdErrors(vi) {
+    const d = rdData[vi], f = typeFields(DAYS[rdDay].visits[vi].type), err = {};
+    if (d.in === '') err.in = t('visitForm.error.selectTime');
+    if (d.out === '') err.out = t('visitForm.error.selectTime');
+    if (!err.in && !err.out) {
+      if (Number(d.out) < Number(d.in)) err.out = t('reviseDay.error.order');
+      else if (Math.max(Number(d.in), Number(d.out)) > nowMin()) err.out = t('reviseDay.error.future');
+    }
+    if (!d.reason.trim()) err.reason = t('reviseDay.error.reason');
+    if (f.image === 'mandatory' && !d.image.length) err.image = t('reviseDay.error.image');
+    if (f.file === 'mandatory' && !d.file.length) err.file = t('reviseDay.error.file');
+    if (f.notes === 'mandatory' && !d.notes.trim()) err.notes = t('reviseDay.error.comments');
+    return err;
+  }
+  const rdValid = vi => !Object.keys(rdErrors(vi)).length;
+  /* Filled: every field it needs has something in it, whether or not
+     Revise has been pressed yet */
+  const rdState = vi => rdValid(vi) ? 'done' : rdTried ? 'error' : 'todo';
+
+  function renderRdRail() {
+    rd.rail.hidden = rdSel.length < 2;
+    rd.rail.innerHTML = rdSel.map((vi, k) => {
+      const v = DAYS[rdDay].visits[vi], st = rdState(vi);
+      return `<button class="rd-rail-item ${st}${k === rdCur ? ' current' : ''}" type="button" data-pos="${k}"
+                      ${k === rdCur ? 'aria-current="step"' : ''}>
+        <span class="rd-rail-mark" aria-hidden="true">${st === 'done' ? '<i class="ti ti-check"></i>' : st === 'error' ? '!' : ''}</span>
+        <span class="rd-rail-name" title="${escape(v.name)}">${escape(v.name)}</span>
+        <span class="bd-sr">${escape(t(`reviseDay.rail.${st}`))}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function uploadHtml(kind, mode, files, err) {
+    const label = t(kind === 'image' ? 'reviseDay.field.image' : 'reviseDay.field.file');
+    return `
+      <div class="bd-field">
+        <label>${escape(label)}</label>
+        <div class="bd-control">
+          <div class="rd-upload${mode === 'mandatory' ? ' mandatory' : ''}${err ? ' invalid' : ''}">
+            <label class="rd-upload-btn${files.length >= UPLOAD_MAX_FILES ? ' is-full' : ''}">
+              <i class="ti ${kind === 'image' ? 'ti-photo-up' : 'ti-file-upload'}" aria-hidden="true"></i>
+              <span>${escape(t(kind === 'image' ? 'reviseDay.upload.image' : 'reviseDay.upload.file'))}</span>
+              <input type="file" class="rd-file" data-kind="${kind}" multiple ${kind === 'image' ? 'accept="image/*"' : ''}
+                     ${files.length >= UPLOAD_MAX_FILES ? 'disabled' : ''} aria-label="${escape(label)}" />
+            </label>
+            <span class="rd-upload-hint">${escape(t('reviseDay.upload.hint', { max: UPLOAD_MAX_FILES, size: UPLOAD_MAX_MB }))}</span>
+          </div>
+          ${files.length ? `<ul class="rd-files">${files.map((f, k) => `
+            <li class="rd-file-chip"><i class="ti ${kind === 'image' ? 'ti-photo' : 'ti-file'}" aria-hidden="true"></i>
+              <span class="rd-file-name" title="${escape(f.name)}">${escape(f.name)}</span>
+              <span class="rd-file-size">${(f.size / 1048576).toFixed(1)} MB</span>
+              <button type="button" class="rd-file-remove" data-kind="${kind}" data-k="${k}"
+                      aria-label="${escape(t('reviseDay.upload.remove', { name: f.name }))}"><i class="ti ti-x" aria-hidden="true"></i></button>
+            </li>`).join('')}</ul>` : ''}
+          <p class="bd-msg rd-msg" data-for="${kind}" ${err ? '' : 'hidden'}>${escape(err || '')}</p>
+        </div>
+      </div>`;
+  }
+
+  function renderRdForm() {
+    const vi = rdSel[rdCur], v = DAYS[rdDay].visits[vi], d = rdData[vi], f = typeFields(v.type);
+    const err = rdTried ? rdErrors(vi) : {};
+    const msg = key => `<p class="bd-msg rd-msg" data-for="${key}" ${err[key] ? '' : 'hidden'}>${escape(err[key] || '')}</p>`;
+    rd.form.innerHTML = `
+      <div class="rd-form-head">
+        <p class="rd-form-name">${escape(v.name)}</p>
+        <p class="rd-form-meta">${escape(v.type || '')}<span class="dot"> • </span>${escape(t('reviseDay.form.planned', { time: v.time }))}</p>
+      </div>
+      <div class="bd-field">
+        <label for="rd-in">${escape(t('reviseDay.checkIn.label'))}</label>
+        <div class="bd-control">
+          <select class="bd-input mandatory rd-time${err.in ? ' invalid' : ''}" id="rd-in" data-key="in">${rdTimeOptions(d.in)}</select>
+          ${msg('in')}
+        </div>
+      </div>
+      <div class="bd-field">
+        <label for="rd-out">${escape(t('reviseDay.checkOut.label'))}</label>
+        <div class="bd-control">
+          <select class="bd-input mandatory rd-time${err.out ? ' invalid' : ''}" id="rd-out" data-key="out">${rdTimeOptions(d.out)}</select>
+          ${msg('out')}
+        </div>
+      </div>
+      <div class="bd-field">
+        <label for="rd-reason">${escape(t('reviseDay.col.reason'))}</label>
+        <div class="bd-control">
+          <textarea class="bd-input bd-textarea mandatory${err.reason ? ' invalid' : ''}" id="rd-reason" data-key="reason" maxlength="2000"
+                    placeholder="${escape(t('reviseDay.reason.placeholder'))}">${escape(d.reason)}</textarea>
+          ${msg('reason')}
+        </div>
+      </div>
+      ${f.image !== 'hide' ? uploadHtml('image', f.image, d.image, err.image) : ''}
+      ${f.file !== 'hide' ? uploadHtml('file', f.file, d.file, err.file) : ''}
+      ${f.notes !== 'hide' ? `
+      <div class="bd-field">
+        <label for="rd-notes">${escape(t('visitForm.comments.label'))}</label>
+        <div class="bd-control">
+          <textarea class="bd-input bd-textarea${f.notes === 'mandatory' ? ' mandatory' : ''}${err.notes ? ' invalid' : ''}" id="rd-notes" data-key="notes" maxlength="2000">${escape(d.notes)}</textarea>
+          ${msg('notes')}
+        </div>
+      </div>` : ''}`;
+    renderRdRail();
+    const last = rdCur === rdSel.length - 1;
+    rd.pos.textContent = rdSel.length > 1 ? t('reviseDay.form.position', { n: rdCur + 1, total: rdSel.length }) : '';
+    rd.prev.hidden = rdCur === 0;
+    rd.next.hidden = last;
+    rd.go.hidden = !last;
+    rd.form.scrollTop = 0;
+  }
+
+  /* Typing clears a field's own error once it is fixed; the rail follows */
+  function rdFieldChanged(key) {
+    const vi = rdSel[rdCur];
+    if (rdTried) {
+      const err = rdErrors(vi);
+      const m = rd.form.querySelector(`.rd-msg[data-for="${key}"]`);
+      const field = rd.form.querySelector(`[data-key="${key}"]`);
+      if (m) { m.textContent = err[key] || ''; m.hidden = !err[key]; }
+      if (field) field.classList.toggle('invalid', Boolean(err[key]));
+      /* A check-in change can fix (or break) the check-out's order */
+      if (key === 'in') rdFieldChanged('out');
+    }
+    renderRdRail();
+  }
+
+  rd.form.addEventListener('input', e => {
+    const key = e.target.dataset.key;
+    if (!key) return;
+    rdData[rdSel[rdCur]][key] = e.target.value;
+    rdFieldChanged(key);
+  });
+  rd.form.addEventListener('change', e => {
+    if (e.target.dataset.key) {
+      rdData[rdSel[rdCur]][e.target.dataset.key] = e.target.value;
+      rdFieldChanged(e.target.dataset.key);
       return;
     }
-    const visit = vaVisit();
-    Object.assign(visit, { status: 'done', actual: `${rv.in.value} to ${rv.out.value}`,
-                           comments: rv.comments.value.trim(), revised: true });
-    toast(t('beatDetail.toast.visitRevised', { name: visit.name }));
+    if (!e.target.classList.contains('rd-file')) return;
+    const kind = e.target.dataset.kind, list = rdData[rdSel[rdCur]][kind];
+    let problem = '';
+    [...e.target.files].forEach(file => {
+      if (list.length >= UPLOAD_MAX_FILES) { problem = t('reviseDay.error.tooMany', { max: UPLOAD_MAX_FILES }); return; }
+      if (file.size > UPLOAD_MAX_MB * 1048576) { problem = t('reviseDay.error.tooBig', { name: file.name, size: UPLOAD_MAX_MB }); return; }
+      list.push({ name: file.name, size: file.size });
+    });
+    renderRdForm();
+    if (problem) {
+      const m = rd.form.querySelector(`.rd-msg[data-for="${kind}"]`);
+      m.textContent = problem;
+      m.hidden = false;
+    }
+  });
+  rd.form.addEventListener('click', e => {
+    const rm = e.target.closest('.rd-file-remove');
+    if (!rm) return;
+    rdData[rdSel[rdCur]][rm.dataset.kind].splice(Number(rm.dataset.k), 1);
+    renderRdForm();
+  });
+
+  function rdGoTo(k) { rdCur = k; renderRdForm(); (rd.form.querySelector('select, textarea') || rd.go).focus(); }
+  rd.rail.addEventListener('click', e => {
+    const item = e.target.closest('.rd-rail-item');
+    if (item) rdGoTo(Number(item.dataset.pos));
+  });
+  rd.prev.addEventListener('click', () => rdGoTo(rdCur - 1));
+  rd.next.addEventListener('click', () => rdGoTo(rdCur + 1));
+
+  /* Every visit is checked only when Revise is pressed; the first with a
+     problem opens and nothing goes on */
+  rd.go.addEventListener('click', () => {
+    rdTried = true;
+    const bad = rdSel.findIndex(vi => !rdValid(vi));
+    if (bad !== -1) {
+      rdCur = bad;
+      renderRdForm();
+      const first = rd.form.querySelector('.invalid');
+      if (first) { first.scrollIntoView({ block: 'nearest' }); (first.querySelector && first.querySelector('input') || first).focus(); }
+      return;
+    }
+    showRdStep('confirm');
+    $('rd-confirm').focus();
+  });
+  $('rd-back').addEventListener('click', () => { showRdStep('form'); renderRdForm(); });
+
+  $('rd-confirm').addEventListener('click', () => {
+    const day = DAYS[rdDay];
+    rdSel.forEach(vi => {
+      const visit = day.visits[vi], d = rdData[vi];
+      Object.assign(visit, {
+        status: 'done',
+        actual: `${minutesToClock(Number(d.in))} to ${minutesToClock(Number(d.out))}`,
+        reviseReason: d.reason.trim(),
+        comments: d.notes.trim() || visit.comments,
+        images: d.image.slice(),
+        files: d.file.slice(),
+        revised: true,
+      });
+    });
+    day.revisedAt = clock();
     closeOverlays();
     afterChange();
+    toast(t('beatDetail.toast.dayRevised', { day: day.label }));
   });
 
   /* Edit — a visit not yet started can change its type and how long it
@@ -3780,7 +4157,7 @@ Strings.ready.then(() => {
   });
 
   const VISIT_ACTION_OPEN = { forceCheckout: openForceCheckout, reschedule: openReschedule, reassign: openReassign, cancel: openCancel,
-                              revise: openRevise, edit: openEdit,
+                              edit: openEdit,
                               approve: approveVisit, reject: rejectVisit, remove: removeVisit };
 
   /* ── Optimize Route ────────────────────────────────── */

@@ -22,7 +22,7 @@
 
       <!-- Top Bar (shared component) -->
       <header class="bp-topbar">
-        <h1 class="bp-topbar-title">Beat Planner</h1>
+        <h1 class="bp-topbar-title">Planner Settings</h1>
         <div class="bp-search">
           <i class="ti ti-search" aria-hidden="true"></i>
           <input type="text" placeholder="Search records" aria-label="Search records" />
@@ -38,6 +38,12 @@
           <button class="bp-tb-btn" aria-label="Apps"><i class="ti ti-grid-dots"></i></button>
         </div>
       </header>
+
+      <!-- Planner Settings tabs: the wizard opens inside Planner Configuration -->
+      <nav class="pst-tabs" aria-label="Planner Settings">
+        <a class="pst-tab active" href="planner-settings.html" aria-current="page">Planner Configuration</a>
+        <a class="pst-tab" href="planner-settings.html#permissions">User Permission</a>
+      </nav>
 
       <div class="pc-content">
         <div class="pc-body" id="fr-body">
@@ -154,8 +160,9 @@
             <div class="pw-head">
               <h2 class="pw-title" id="fr-exp-title">Beat Expense Tracking</h2>
               <button class="pw-switch" type="button" role="switch" aria-checked="false"
-                      aria-labelledby="fr-exp-title" id="fr-exp"></button>
+                      aria-labelledby="fr-exp-title" aria-describedby="fr-exp-desc" id="fr-exp"></button>
             </div>
+            <p class="pw-desc" id="fr-exp-desc">Reps record the expenses of each Beat day in the Beat Expenses module.</p>
 
             <div class="pw-rows fr-rows-expense" id="fr-exp-body" hidden>
               <!-- Fuel Expense -->
@@ -188,11 +195,15 @@
                 </div>
               </div>
 
-              <!-- Other Expenses: each type becomes a row the rep fills in the
-                   expense's Other Expenses subform -->
+              <!-- Other Expenses: a switch; while on, the table of types the
+                   rep picks from in the expense's Other Expenses subform -->
               <div class="pw-row">
-                <span class="pw-label fr-mode-label" id="fr-other-label">Other Expenses</span>
-                <div class="fr-other">
+                <span class="pw-label fr-approval-label" id="fr-other-label">Other Expenses</span>
+                <div class="fr-approval fr-other-cell">
+                  <button class="pw-switch" type="button" role="switch" aria-checked="false"
+                          aria-labelledby="fr-other-label" aria-describedby="fr-other-desc" id="fr-other"></button>
+                  <p class="fr-approval-desc" id="fr-other-desc">The expense types reps can choose, and whether each needs a receipt.</p>
+                <div class="fr-other" id="fr-other-body" hidden>
                   <div class="fr-exp-table" role="table" aria-labelledby="fr-other-label">
                     <div class="fr-exp-tr fr-exp-thead" role="row">
                       <span role="columnheader">Expense Type</span>
@@ -201,6 +212,7 @@
                     </div>
                     <div id="fr-exp-rows" role="rowgroup"></div>
                   </div>
+                </div>
                 </div>
               </div>
 
@@ -223,7 +235,6 @@
           <button class="pc-btn default" id="pc-previous" type="button">Previous</button>
           <div class="pc-footer-right">
             <button class="pc-btn default" id="pc-cancel" type="button">Cancel</button>
-            <button class="pc-btn default" id="pc-draft" type="button">Save as Draft</button>
             <button class="pc-btn primary" id="pc-next" type="button">Next</button>
           </div>
         </div>

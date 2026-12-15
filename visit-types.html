@@ -22,7 +22,7 @@
 
       <!-- Top Bar (shared component) -->
       <header class="bp-topbar">
-        <h1 class="bp-topbar-title">Beat Planner</h1>
+        <h1 class="bp-topbar-title">Planner Settings</h1>
         <div class="bp-search">
           <i class="ti ti-search" aria-hidden="true"></i>
           <input type="text" placeholder="Search records" />
@@ -38,6 +38,12 @@
           <button class="bp-tb-btn" aria-label="Apps"><i class="ti ti-grid-dots"></i></button>
         </div>
       </header>
+
+      <!-- Planner Settings tabs: the wizard opens inside Planner Configuration -->
+      <nav class="pst-tabs" aria-label="Planner Settings">
+        <a class="pst-tab active" href="planner-settings.html" aria-current="page">Planner Configuration</a>
+        <a class="pst-tab" href="planner-settings.html#permissions">User Permission</a>
+      </nav>
 
       <div class="pc-content">
         <div class="pc-body">
@@ -83,7 +89,6 @@
           <button class="pc-btn default" id="pc-previous">Previous</button>
           <div class="pc-footer-right">
             <button class="pc-btn default" id="pc-cancel">Cancel</button>
-            <button class="pc-btn default" id="pc-draft">Save as Draft</button>
             <button class="pc-btn primary" id="pc-next">Next</button>
           </div>
         </div>

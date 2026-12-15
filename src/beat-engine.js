@@ -2,17 +2,21 @@
    Beat Engine — the wizard's step 3
    Behaviour contract: beat-planner-specs/02-beat-engine.md
 
-   A. Beat Limits (both models): two whole numbers, each with its own
-      range, read back as sentences on every keystroke. Company Settings
-      says what a business day is.
+   Layout and copy follow the Beat_Planner_UXD build (design-notes/
+   beat-engine-changes.md on that branch).
+   A. Beat Engine (both models): Company Settings and the fixed limits
+      on manually created Beats.
    B. Auto-create Beats (Top Down only; not rendered for Bottom Up). Off
       by default; turning it off with work configured warns first.
-      B1 Run scheduler at — the shared time picker, 9:00 AM
-      B2 Visit Frequency — rules per step-1 module, first match wins
-      B3 Visit Assignment — Assign Auto-Created Beats To (users only,
+      B1 Max Visits per day (1–48) and Max days per Beat (1–31), whose
+         product cannot exceed 1500, read back as a summary; Run
+         scheduler at on the same rows. Everything after waits for
+         valid limits.
+      B2 Visit Frequency — rules per step-1 module
+      B3 Visit Assignment — Assign Auto-Created Beats to (users only,
          picked inline or in Select Users), then Assign Visits based on:
-         Optimized Route, or CRM Assignment Rule — the planner's own
-         rules, first match wins, everything else by Optimized Route
+         two cards, Optimized Route or Assignment Rule — the planner's
+         own rules, everything else by Optimized Route
 
    Everything is written to the wizard state as it changes, so leaving
    the step and coming back keeps every value and every rule's order.
@@ -43,7 +47,7 @@
     ['Business Days', COMPANY.businessDays],
     ['Business Hours', COMPANY.businessHours],
     ['Time Zone', COMPANY.timeZone],
-  ].map(([term, value]) => `<div><dt>${term}</dt><dd>${value ? escape(value) : 'Not set'}</dd></div>`).join('');
+  ].map(([term, value]) => `<div><dt>${term}</dt><dd>${value ? escape(value) : '-'}</dd></div>`).join('');
 
   /* Opens Company Details in a new tab, so the wizard keeps its state */
   $('be-manage').addEventListener('click', e => {
@@ -51,7 +55,7 @@
     Planner.toast('Company Details opens in a new tab.');
   });
 
-  /* ── A. Beat Limits ────────────────────────────────── */
+  /* ── B1. Beat limits ───────────────────────────────── */
   const LIMIT_MAX = { visits: LIMITS.visitsMax, days: LIMITS.daysMax };
   const limitInputs = [$('be-visits'), $('be-days')];
 
@@ -66,6 +70,7 @@
       E[input.dataset.key] = input.value;
       persist();
       renderSummary();
+      syncLimits();
     });
   });
 
@@ -74,6 +79,7 @@
   /* A sentence needs every number it uses; a missing one drops that
      sentence instead of printing a wrong or empty value */
   function renderSummary() {
+    if (!topDown) return;
     const visits = limitValue('visits');
     const days = limitValue('days');
     const b = (n, one) => `<b>${n}</b> ${n === 1 ? one : one + 's'}`;
@@ -84,6 +90,22 @@
     $('be-summary-body').innerHTML = line
       ? `<p>${line}</p>`
       : '<p class="be-summary-empty">Enter the Beat limits to see what they allow.</p>';
+  }
+
+  /* The scheduler and everything after it wait for limits in range whose
+     product is within the cap; going over the cap says so in red */
+  const limitsExceeded = () => {
+    const v = limitValue('visits'), d = limitValue('days');
+    return v !== null && d !== null && v * d > LIMITS.limitsProductMax;
+  };
+  const limitsValid = () => limitValue('visits') !== null && limitValue('days') !== null && !limitsExceeded();
+
+  function syncLimits() {
+    if (!topDown) return;
+    const valid = limitsValid();
+    $('be-product-error').hidden = !limitsExceeded();
+    $('be-sched-row').hidden = !valid;
+    $('be-rest').hidden = !valid;
   }
 
   /* ── B. Auto-create Beats ──────────────────────────── */
@@ -107,7 +129,7 @@
     if (E.freqRules.length) parts.push(plural(E.freqRules.length, 'frequency rule'));
     if (E.assignRules.length) parts.push(plural(E.assignRules.length, 'assignment rule'));
     if (E.time !== '09:00') parts.push('the scheduler time');
-    if (!parts.length && E.conditional) parts.push('the CRM Assignment Rule setting');
+    if (!parts.length && E.conditional) parts.push('the Assignment Rule setting');
     return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
   }
 
@@ -354,15 +376,17 @@
     if (!freqTable) return;
     const any = E.freqRules.length > 0;
     $('be-freq-table').hidden = !any;
-    $('be-freq-empty').hidden = any;
     const full = E.freqRules.length >= LIMITS.rules;
-    $('be-freq-add').hidden = full;
+    /* The button until the first rule; then a link beside the heading */
+    $('be-freq-add').hidden = any;
+    $('be-freq-add-link').hidden = !any || full;
     $('be-freq-limit').hidden = !full;
     if (!E.freqRules.some(visitTypeMissing)) $('be-freq-error').hidden = true;
     freqTable.render();
   }
 
   $('be-freq-add')?.addEventListener('click', e => moduleMenu(e.currentTarget, openFreq));
+  $('be-freq-add-link')?.addEventListener('click', e => moduleMenu(e.currentTarget, openFreq));
 
   /* Frequency Rules dialog */
   const freqOverlay = $('be-freq-overlay');
@@ -591,42 +615,51 @@
      rules run first, and records no rule matches fall back to the most
      efficient route. Optimized Route alone is the default. */
   const condBody = $('be-cond-body');
-  const ASSIGN_BY = [
-    { value: 'route', label: 'Optimized Route',
-      desc: 'Visits are assigned based on the most efficient route for each rep, within their shift hours.' },
-    { value: 'rules', label: 'CRM Assignment Rule',
-      desc: 'Records that match your assignment rules go to the rep each rule specifies. All other records are assigned by the most efficient route.' },
-  ];
+  const cardsEl = $('be-assign-by');
+  const cards = cardsEl ? [...cardsEl.querySelectorAll('.be-card')] : [];
 
-  const assignBy = topDown && SelectMenu.create($('be-assign-by-host'), {
-    fieldId: 'be-assign-by',
-    async onChange(value) {
-      const on = value === 'rules';
-      /* Leaving the rules with some defined throws them away, so ask */
-      if (!on && E.assignRules.length) {
-        const ok = await Planner.confirm({
-          title: 'Switch to Optimized Route',
-          message: `Switching to Optimized Route removes ${plural(E.assignRules.length, 'assignment rule')}. Every visit will then be assigned by the most efficient route.`,
-          action: 'Switch',
-        });
-        if (!ok) { assignBy.setValue('rules'); return; }
-        E.assignRules = [];
-        renderAssign();
-      }
-      setConditional(on);
-      persist();
-    },
-  });
-
-  if (assignBy) {
-    assignBy.setOptions(ASSIGN_BY);
-    assignBy.field.setAttribute('aria-labelledby', `be-assign-by-label ${assignBy.field.id}`);
+  async function chooseMode(mode) {
+    const on = mode === 'rules';
+    if (on === E.conditional) return;
+    /* Leaving the rules with some defined throws them away, so ask */
+    if (!on && E.assignRules.length) {
+      const ok = await Planner.confirm({
+        title: 'Switch to Optimized Route',
+        message: `Switching to Optimized Route removes ${plural(E.assignRules.length, 'assignment rule')}. Every visit will then be assigned by the most efficient route.`,
+        action: 'Switch',
+      });
+      if (!ok) { cards.find(c => c.dataset.mode === 'rules').focus(); return; }
+      E.assignRules = [];
+      renderAssign();
+    }
+    setConditional(on);
+    persist();
+    cards.find(c => c.dataset.mode === mode).focus();
   }
+
+  /* A radio group: click a card, or arrow keys move and select */
+  cards.forEach((card, i) => {
+    card.addEventListener('click', () => chooseMode(card.dataset.mode));
+    card.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (step) {
+        e.preventDefault();
+        chooseMode(cards[(i + step + cards.length) % cards.length].dataset.mode);
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        chooseMode(card.dataset.mode);
+      }
+    });
+  });
 
   function setConditional(on) {
     E.conditional = on;
-    assignBy?.setValue(on ? 'rules' : 'route');
-    condBody.hidden = !on;
+    cards.forEach(card => {
+      const sel = (card.dataset.mode === 'rules') === on;
+      card.setAttribute('aria-checked', String(sel));
+      card.tabIndex = sel ? 0 : -1;
+    });
+    if (condBody) condBody.hidden = !on;
   }
 
   /* The users auto-created Beats go to, as the users a rule may name */
@@ -692,7 +725,6 @@
     if (!assignTable) return;
     const any = E.assignRules.length > 0;
     $('be-assign-table').hidden = !any;
-    $('be-assign-empty').hidden = any;
     const full = E.assignRules.length >= LIMITS.rules;
     $('be-assign-add').hidden = full;
     $('be-assign-limit').hidden = !full;
@@ -938,13 +970,16 @@
     errors.clearAll();
     clearTimeError();
 
-    limitInputs.forEach(input => {
-      const problem = Planner.limitProblem(input.value, LIMIT_MAX[input.dataset.key]);
-      if (problem) errors.set(input, problem);
-    });
-
     let ruleError = null;
     if (topDown && E.auto) {
+      /* The limits are checked only when Auto-create is on */
+      limitInputs.forEach(input => {
+        const problem = Planner.limitProblem(input.value, LIMIT_MAX[input.dataset.key]);
+        if (problem) errors.set(input, problem);
+      });
+      if (!errors.showFirst()) return false;
+      if (limitsExceeded()) { $('be-visits').focus(); return false; }
+
       if (!Planner.repCount(E.reps)) errors.set(picker, 'Select at least one user to assign auto-created Beats to.');
       if (!scheduler.value) setTimeError('Set the time at which the scheduler should run.');
 
@@ -989,6 +1024,7 @@
     setConditional(E.conditional);
   }
   renderSummary();
+  syncLimits();
   renderAll();
 
   Planner.initPage({ index: 2, validate });

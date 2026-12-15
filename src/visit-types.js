@@ -184,7 +184,7 @@
     return errors.showFirst();
   }
 
-  /* Previous, Cancel, Save as Draft and Next are wired by the wizard */
+  /* Previous, Cancel and Next are wired by the wizard */
   function persist() {
     Planner.state.visitTypes = readRows();
     Planner.save();

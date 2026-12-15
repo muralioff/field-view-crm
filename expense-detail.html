@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beat Expense — Detail</title>
+  <link rel="stylesheet" href="src/fonts.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="src/sidebar.css" />
+  <link rel="stylesheet" href="src/topbar.css" />
+  <!-- The record header, tabs, buttons, menus, notes box and toast come
+       from the Beat Detail sheets -->
+  <link rel="stylesheet" href="src/style-bottom-up.css" />
+  <link rel="stylesheet" href="src/style-beat-detail.css" />
+  <link rel="stylesheet" href="src/style-expense-detail.css" />
+  <!-- First, so the copy is in before anything renders -->
+  <script src="src/strings.js"></script>
+</head>
+<body>
+  <div class="bp-app">
+    <aside id="app-sidebar" class="app-sidebar" data-active="expenses"></aside>
+    <main class="bp-main">
+
+      <header class="bp-topbar">
+        <h1 class="bp-topbar-title" data-t="beatExpenses.topbar.title">Beat Expenses</h1>
+        <div class="bp-search"><i class="ti ti-search" aria-hidden="true"></i><span data-t="topbar.search.placeholder">Search records</span></div>
+        <div class="bp-topbar-icons">
+          <button class="bp-tb-btn plus" aria-label="Add" data-t="topbar.add.ariaLabel" data-t-attr="aria-label"><i class="ti ti-plus"></i></button>
+          <button class="bp-tb-btn" aria-label="Zia" data-t="topbar.zia.ariaLabel" data-t-attr="aria-label"><i class="ti ti-sparkles"></i></button>
+          <button class="bp-tb-btn" aria-label="Notifications" data-t="topbar.notifications.ariaLabel" data-t-attr="aria-label"><i class="ti ti-bell"></i><span class="bp-tb-badge">5</span></button>
+          <button class="bp-tb-btn" aria-label="Calendar" data-t="topbar.calendar.ariaLabel" data-t-attr="aria-label"><i class="ti ti-calendar"></i></button>
+          <button class="bp-tb-btn" aria-label="Help" data-t="topbar.help.ariaLabel" data-t-attr="aria-label"><i class="ti ti-help-circle"></i></button>
+          <button class="bp-tb-btn" aria-label="Settings" data-t="topbar.settings.ariaLabel" data-t-attr="aria-label"><i class="ti ti-settings"></i></button>
+          <div class="bp-avatar-photo">M</div>
+          <button class="bp-tb-btn" aria-label="Apps" data-t="topbar.apps.ariaLabel" data-t-attr="aria-label"><i class="ti ti-grid-dots"></i></button>
+        </div>
+      </header>
+
+      <!-- Record header -->
+      <div class="bp-subheader">
+        <div class="bp-sub-left">
+          <a class="bp-back" href="beat-expenses.html" aria-label="Back" data-t="expenseDetail.header.back.ariaLabel" data-t-attr="aria-label"><i class="ti ti-arrow-left"></i></a>
+          <div>
+            <div class="bp-sub-title-row"><span class="bp-code" id="ed-title"></span></div>
+            <a class="bp-addtags" data-proto="expenseDetail.header.addTags"><i class="ti ti-tag"></i><span data-t="expenseDetail.header.addTags">Add Tags</span></a>
+          </div>
+        </div>
+        <div class="bp-sub-right">
+          <button class="bp-round" type="button" aria-label="Zia" data-t="expenseDetail.header.zia.ariaLabel" data-t-attr="aria-label" data-proto="expenseDetail.header.zia.ariaLabel"><i class="ti ti-sparkles"></i></button>
+          <span class="bd-head-divider" aria-hidden="true"></span>
+          <button class="bp-btn primary bd-btn-primary" type="button" data-proto="expenseDetail.header.sendEmail" data-t="expenseDetail.header.sendEmail">Send Email</button>
+          <button class="bp-btn default" type="button" data-proto="expenseDetail.header.edit" data-t="expenseDetail.header.edit">Edit</button>
+          <div class="bd-beat-menu-wrap">
+            <button class="bp-btn default bd-more-btn" type="button" id="ed-more"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="ed-menu"
+                    aria-label="More actions" data-t="expenseDetail.header.more.ariaLabel" data-t-attr="aria-label"><i class="ti ti-dots" aria-hidden="true"></i></button>
+            <div class="bd-vmenu bd-beat-menu" id="ed-menu" role="menu" hidden>
+              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-proto="expenseDetail.menu.clone" data-t="expenseDetail.menu.clone">Clone</button>
+              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-proto="expenseDetail.menu.print" data-t="expenseDetail.menu.print">Print Preview</button>
+              <button class="bd-vmenu-item danger" type="button" role="menuitem" tabindex="-1" id="ed-delete" data-t="expenseDetail.menu.delete">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ed-scroll">
+        <div class="ed-tabrow">
+          <div class="bp-tabs">
+            <button class="bp-tab active" type="button" data-t="expenseDetail.tabs.overview">Overview</button>
+            <button class="bp-tab" type="button" data-proto="expenseDetail.tabs.timeline" data-t="expenseDetail.tabs.timeline">Timeline</button>
+          </div>
+          <p class="ed-updated"><i class="ti ti-clock" aria-hidden="true"></i><span id="ed-updated"></span></p>
+        </div>
+
+        <!-- The record's fields: Expenses Information, then the two subforms -->
+        <section class="ed-card">
+          <button class="ed-card-head ed-toggle" type="button" id="ed-toggle" aria-expanded="true" aria-controls="ed-details"></button>
+
+          <div class="ed-details" id="ed-details">
+            <h2 class="ed-section-title" data-t="expenseDetail.info.title">Expenses Information</h2>
+            <div class="ed-fields" id="ed-fields"></div>
+
+            <h2 class="ed-section-title" data-t="expenseDetail.fuel.title">Fuel Expenses</h2>
+            <div class="ed-subform ed-subform-fuel">
+              <table class="ed-table">
+                <thead>
+                  <tr>
+                    <th class="ed-col-day" scope="col"><span data-t="expenseDetail.fuel.col.day">Beat Day</span><i class="ti ti-menu-2 ed-col-menu" aria-hidden="true"></i></th>
+                    <th class="ed-col-km" scope="col"><span data-t="expenseDetail.fuel.col.distance">Distance travelled (KM)</span><i class="ti ti-menu-2 ed-col-menu" aria-hidden="true"></i></th>
+                    <th class="ed-col-amount" scope="col"><span data-t="expenseDetail.fuel.col.amount">Amount($)</span><i class="ti ti-menu-2 ed-col-menu" aria-hidden="true"></i></th>
+                    <th class="ed-col-comments" scope="col" data-t="expenseDetail.fuel.col.comments">Comments</th>
+                    <th class="ed-col-receipt" scope="col" data-t="expenseDetail.fuel.col.receipt">Receipt</th>
+                    <th class="ed-col-filter"><button class="ed-filter" type="button" aria-label="Filter rows" data-t="expenseDetail.subform.filter.ariaLabel" data-t-attr="aria-label" data-proto="expenseDetail.subform.filter.ariaLabel"><i class="ti ti-filter" aria-hidden="true"></i></button></th>
+                  </tr>
+                </thead>
+                <tbody id="ed-fuel-rows"></tbody>
+              </table>
+            </div>
+            <button class="ed-add-row" type="button" data-add="fuel" data-t="expenseDetail.subform.addRow">Add row</button>
+            <div class="ed-total ed-total-fuel">
+              <span data-t="expenseDetail.fuel.total">Total Fuel Expense</span>
+              <b id="ed-fuel-total"></b>
+            </div>
+
+            <h2 class="ed-section-title" data-t="expenseDetail.other.title">Other Expenses</h2>
+            <div class="ed-subform ed-subform-other">
+              <table class="ed-table">
+                <thead>
+                  <tr>
+                    <th class="ed-col-type" scope="col"><span data-t="expenseDetail.other.col.type">Other Expense Type</span><i class="ti ti-menu-2 ed-col-menu" aria-hidden="true"></i></th>
+                    <th class="ed-col-amount" scope="col"><span data-t="expenseDetail.other.col.amount">Amount($)</span><i class="ti ti-menu-2 ed-col-menu" aria-hidden="true"></i></th>
+                    <th class="ed-col-comments" scope="col" data-t="expenseDetail.other.col.comments">Comments</th>
+                    <th class="ed-col-receipt" scope="col" data-t="expenseDetail.other.col.receipts">Receipts</th>
+                    <th class="ed-col-filter"><button class="ed-filter" type="button" aria-label="Filter rows" data-t="expenseDetail.subform.filter.ariaLabel" data-t-attr="aria-label" data-proto="expenseDetail.subform.filter.ariaLabel"><i class="ti ti-filter" aria-hidden="true"></i></button></th>
+                  </tr>
+                </thead>
+                <tbody id="ed-other-rows"></tbody>
+              </table>
+            </div>
+            <button class="ed-add-row" type="button" data-add="other" data-t="expenseDetail.subform.addRow">Add row</button>
+            <div class="ed-total ed-total-other">
+              <span data-t="expenseDetail.other.total">Total Other Expenses</span>
+              <b id="ed-other-total"></b>
+            </div>
+          </div>
+        </section>
+
+        <section class="ed-card">
+          <header class="ed-card-head ed-notes-head">
+            <h2 data-t="expenseDetail.notes.title">Notes</h2>
+            <button class="ed-sort" type="button" data-proto="expenseDetail.notes.sort"><span data-t="expenseDetail.notes.sort">Recent Last</span><i class="ti ti-caret-down-filled" aria-hidden="true"></i></button>
+          </header>
+          <div class="ed-card-body">
+            <textarea class="bd-note-box ed-note" rows="2" placeholder="Add a note"
+                      aria-label="Add a note" data-t="expenseDetail.notes.placeholder" data-t-attr="placeholder aria-label"></textarea>
+          </div>
+        </section>
+
+        <section class="ed-card">
+          <header class="ed-card-head">
+            <h2 data-t="expenseDetail.connected.title">Connected Records</h2>
+            <button class="ed-add-new" type="button" data-proto="expenseDetail.connected.addNew"><span data-t="expenseDetail.connected.addNew">Add New</span><i class="ti ti-caret-down-filled" aria-hidden="true"></i></button>
+          </header>
+          <p class="ed-card-body ed-empty" data-t="expenseDetail.connected.empty">No records found</p>
+        </section>
+      </div>
+      <p class="bd-watermark" aria-hidden="true" data-t="beatDetail.map.watermark">UX yet to be verified</p>
+    </main>
+  </div>
+
+  <div class="bd-overlay bd-overlay-top" id="ed-delete-overlay" hidden>
+    <div class="bd-modal bd-modal-add bd-modal-alert" role="alertdialog" aria-modal="true"
+         aria-labelledby="ed-delete-title" aria-describedby="ed-delete-text">
+      <div class="bd-alert-head">
+        <img class="bd-alert-icon" src="src/alert-warn-orange.svg" alt="" width="25" height="25" />
+        <h2 class="bd-modal-title" id="ed-delete-title" data-t="expenseDetail.delete.title">Delete this expense?</h2>
+      </div>
+      <p class="bd-alert-text" id="ed-delete-text" data-t="expenseDetail.delete.text">The expense and its Fuel and Other Expenses rows will be deleted.</p>
+      <footer class="bd-alert-foot">
+        <button class="bp-btn default" type="button" data-ed-close data-t="common.button.cancel">Cancel</button>
+        <button class="bp-btn primary bd-btn-primary ed-danger" type="button" id="ed-delete-go" data-t="expenseDetail.delete.confirm">Delete</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="bd-toast" id="bd-toast" role="status" aria-live="polite"></div>
+
+  <script src="src/sidebar.js"></script>
+  <script src="src/beat-expenses-data.js"></script>
+  <script src="src/expense-detail.js"></script>
+</body>
+</html>

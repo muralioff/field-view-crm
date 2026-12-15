@@ -12,13 +12,14 @@
      here is the fallback for pages that do not */
   const T = (key, fallback) => (window.Strings ? Strings.t(key, null, fallback) : fallback);
 
-  /* Items and icons from Figma 7454:81940 (src/nav-icons). Configuration
-     (the planner wizard) takes the place Agents and MCP had. */
+  /* Items and icons from Figma 7454:81940 (src/nav-icons). Planner
+     Settings (the saved planner, its wizard and User Permission) takes
+     the place Agents and MCP had. */
   const TOP_ITEMS = [
     { key: 'home',      tkey: 'home',      label: 'Home',      icon: 'home',      href: 'home.html' },
     { key: 'reports',   tkey: 'reports',   label: 'Reports',   icon: 'reports',   href: '#' },
     { key: 'dashboard', tkey: 'dashboard', label: 'Dashboard', icon: 'dashboard', href: '#' },
-    { key: 'config',    tkey: 'configuration', label: 'Configuration', icon: 'configuration', href: 'planner-config.html' },
+    { key: 'config',    tkey: 'configuration', label: 'Planner Settings', icon: 'configuration', href: 'planner-settings.html' },
   ];
 
   const MODULE_ITEMS = [
@@ -26,7 +27,7 @@
     { key: 'tracking',     tkey: 'liveTracking', label: 'Live Tracking', icon: 'live-tracking', href: '#' },
     { key: 'field-view',   tkey: 'fieldView',    label: 'Field View',    icon: 'field-view',    href: 'non-map.html' },
     { key: 'visits',       tkey: 'visits',       label: 'Beat Visits',   icon: 'beat-visits',   href: '#' },
-    { key: 'expenses',     tkey: 'expenses',     label: 'Beat Expenses', icon: 'beat-expenses', href: '#' },
+    { key: 'expenses',     tkey: 'expenses',     label: 'Beat Expenses', icon: 'beat-expenses', href: 'beat-expenses.html' },
     { key: 'address-book', tkey: 'addressBook',  label: 'Address Book',  icon: 'address-book',  href: '#' },
   ];
 

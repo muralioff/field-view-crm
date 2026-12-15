@@ -111,6 +111,8 @@
   const expBody = $('fr-exp-body');
   const allowance = $('fr-allowance');
   const rowsEl = $('fr-exp-rows');
+  const otherBtn = $('fr-other');
+  const otherBody = $('fr-other-body');
 
   function showExpense() {
     expBtn.setAttribute('aria-checked', String(X.on));
@@ -184,11 +186,25 @@
   }
 
   /* As on Visit Types: − on every row while more than one is left, + on
-     the last row only, so there is always at least one type */
+     the last row only, so there is always at least one type while the
+     switch is on. Switching on starts one empty row (Receipt: No);
+     switching off clears the list. */
   function renderTypes() {
-    if (!X.types.length) X.types.push({ name: '', receipt: true });
+    otherBtn.setAttribute('aria-checked', String(X.other));
+    otherBody.hidden = !X.other;
+    if (!X.other) { rowsEl.innerHTML = ''; return; }
+    if (!X.types.length) X.types.push({ name: '', receipt: false });
     rowsEl.innerHTML = X.types.map(typeRow).join('');
   }
+
+  otherBtn.addEventListener('click', () => {
+    X.other = !X.other;
+    typeErrors.clearAll();
+    if (!X.other) X.types = [];
+    persist();
+    renderTypes();
+    if (X.other) rowsEl.querySelector('.fr-exp-name').focus();
+  });
 
   rowsEl.addEventListener('input', e => {
     if (!e.target.classList.contains('fr-exp-name')) return;
@@ -239,7 +255,7 @@
   });
 
   function addType() {
-    X.types.push({ name: '', receipt: true });
+    X.types.push({ name: '', receipt: false });
     persist();
     renderTypes();
     const names = rowsEl.querySelectorAll('.fr-exp-name');
@@ -278,8 +294,10 @@
           errors.set(allowance, `Fuel Allowance must be more than 0 and at most ${LIMITS.allowanceMax}.`);
         }
       }
-      const seen = new Set();
-      rowsEl.querySelectorAll('.fr-exp-name').forEach(input => checkTypeName(input, seen));
+      if (X.other) {
+        const seen = new Set();
+        rowsEl.querySelectorAll('.fr-exp-name').forEach(input => checkTypeName(input, seen));
+      }
     }
     /* Focus goes to the first problem in page order; the tooltip names
        what is wrong with the first expense type */

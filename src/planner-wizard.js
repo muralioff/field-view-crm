@@ -7,8 +7,8 @@
                 types, Beat Engine, Field Rules, Notifications)
      stepper    the five chevrons; done steps navigate back, a step ahead
                 validates every step before it first
-     footer     Previous · Cancel · Save as Draft · Next / Finish, and
-                Delete Planner once the planner has been saved
+     footer     Previous · Cancel · Next / Finish (no draft or delete:
+                there is always one planner, edited from Planner Settings)
      dialogs    focus trap, Escape / backdrop close, focus returned to
                 the opener, stacking (a dialog opened from a dialog)
      confirm    the warning before configured work is thrown away
@@ -33,11 +33,12 @@ window.Planner = (function () {
     { label: 'Notifications',         href: 'notifications.html' },
   ];
 
-  /* The server's enforced limits win over the design (spec README):
-     Max Visits per day is 1–23 in the field meta, not the design's 25 */
+  /* Beat_Planner_UXD build: Max Visits per day 1–48, Max days per Beat
+     1–31, and the two multiplied cannot exceed 1500 */
   const LIMITS = {
-    visitsMax: 23,
+    visitsMax: 48,
     daysMax: 31,
+    limitsProductMax: 1500,
     rules: 25,
     visitTypes: 15,
     durationMax: 999,
@@ -53,15 +54,27 @@ window.Planner = (function () {
 
   /* Notifications, in table order. Email is the only channel the admin
      chooses; Mobile App is always on. */
+  /* Beat_Planner_UXD build (crm-beat-notifications) and the user's
+     mockup: two groups; push and email each default on, off, or 'na'
+     (the channel does not exist for that event, shown as a dash). The
+     approval rows show only for a Bottom-Up planner that requires approval. */
   const NOTIFICATION_EVENTS = [
-    { name: 'Visit Delayed',       recipient: 'Manager & Rep', email: true,  group: 'visit' },
-    { name: 'Visit Cancelled',     recipient: 'Manager & Rep', email: false, group: 'visit' },
-    { name: 'Visit Rescheduled',   recipient: 'Manager & Rep', email: true,  group: 'visit' },
-    { name: 'Exceeded Visit Time', recipient: 'Manager & Rep', email: false, group: 'visit' },
-    { name: 'Beat Submitted',      recipient: 'Manager',       email: true,  group: 'approval' },
-    { name: 'Beat Approved',       recipient: 'Rep',           email: false, group: 'approval' },
-    { name: 'Beat Rejected',       recipient: 'Rep',           email: true,  group: 'approval' },
-    { name: 'SLA Expiring',        recipient: 'Manager',       email: false, group: 'approval' },
+    { name: 'New Beat assigned',             recipient: 'Record Owner',                      push: 'on',  email: 'off', group: 'beat' },
+    { name: 'Upcoming Beat edited',          recipient: 'Record Owner',                      push: 'off', email: 'off', group: 'beat',
+      info: 'Visits added / Visits removed / Date changed / Route changed' },
+    { name: 'Distribution failed',           recipient: 'User who initiated distribution',   push: 'off', email: 'on',  group: 'beat' },
+    { name: 'Beat cancelled / deleted',      recipient: 'Record Owner and Manager',          push: 'on',  email: 'off', group: 'beat' },
+    { name: 'Beat submitted for approval',   recipient: "Record Owner's Manager",            push: 'na',  email: 'on',  group: 'beat', approval: true },
+    { name: 'Beat resubmitted for approval', recipient: "Record Owner's Manager",            push: 'na',  email: 'on',  group: 'beat', approval: true },
+    { name: 'Approval SLA expired',          recipient: "Record Owner's Manager",            push: 'na',  email: 'on',  group: 'beat', approval: true },
+    { name: 'Beat approved',                 recipient: 'Record Owner',                      push: 'on',  email: 'on',  group: 'beat', approval: true },
+    { name: 'Beat rejected',                 recipient: 'Record Owner',                      push: 'on',  email: 'on',  group: 'beat', approval: true },
+    { name: 'Visit rescheduled',             recipient: 'Record Owner and Manager',          push: 'on',  email: 'on',  group: 'visit' },
+    { name: 'Ad hoc Visit added',            recipient: "Record Owner's Manager",            push: 'on',  email: 'na',  group: 'visit' },
+    { name: 'Transfer Visit',                recipient: 'New Record Owner',                  push: 'on',  email: 'on',  group: 'visit' },
+    { name: 'Visit canceled',                recipient: 'Record Owner and Manager',          push: 'on',  email: 'na',  group: 'visit' },
+    { name: 'Force Checkout',                recipient: 'Record Owner',                      push: 'off', email: 'na',  group: 'visit' },
+    { name: 'Visits pending assignment',     recipient: 'Manage Beats (team) profile users', push: 'on',  email: 'on',  group: 'visit' },
   ];
 
   const MESSAGES = { empty: 'Field cannot be empty.' };
@@ -98,17 +111,20 @@ window.Planner = (function () {
       on: false,
       fuel: 'manual',
       allowance: '',
-      types: [
-        { name: 'Toll Payment', receipt: true },
-        { name: 'Permit', receipt: true },
-        { name: 'Miscellaneous', receipt: false },
-      ],
+      /* Other Expenses: off until switched on; on starts one empty row */
+      other: false,
+      types: [],
       approval: false,
     };
   }
 
+  /* { [event]: { push, email } } — a channel the event does not have stays false */
   const notificationDefaults = () =>
-    Object.fromEntries(NOTIFICATION_EVENTS.map(e => [e.name, e.email]));
+    Object.fromEntries(NOTIFICATION_EVENTS.map(e => [e.name, { push: e.push === 'on', email: e.email === 'on' }]));
+
+  /* Choices saved before the table changed (one email flag per old event) are dropped */
+  const storedNotifications = n => Object.fromEntries(Object.entries(n || {})
+    .filter(([, v]) => v && typeof v === 'object'));
 
   const defaults = () => ({
     name: 'Food Export',
@@ -123,10 +139,11 @@ window.Planner = (function () {
     notifications: notificationDefaults(),
   });
 
-  /* A step opened straight from the home page, with nothing configured
-     before it, still needs modules and visit types to work with */
+  /* With nothing stored, a saved demo planner loads, so Planner Settings
+     always has a planner to show and every step opens filled in */
   function demo() {
     const s = defaults();
+    s.saved = true;
     s.modules = [
       { module: 'Accounts', addressType: 'unstructured', fields: { full: 'Billing Address' }, scope: 'all', criteria: [], pattern: '' },
       { module: 'Deals', addressType: 'unstructured', fields: { full: 'Shipping Address' }, scope: 'all', criteria: [], pattern: '' },
@@ -137,6 +154,23 @@ window.Planner = (function () {
       { name: 'Payment Collection', duration: '20', image: 'visible',   file: 'mandatory', notes: 'visible' },
     ];
     s.furthest = 4;
+    Object.assign(s.engine, {
+      visits: '20',
+      days: '5',
+      auto: true,
+      reps: { users: ['u1', 'u2'], groups: {}, roles: [] },
+      time: '09:00',
+      freqRules: [
+        { id: 'fr-demo-1', module: 'Accounts', scope: 'specific',
+          criteria: [{ field: 'Industry', op: 'is', value: 'Retail' }], pattern: '(1)',
+          frequency: 'Weekly', visitType: 'Shop Delivery', saved: true },
+        { id: 'fr-demo-2', module: 'Accounts', scope: 'all', criteria: [], pattern: '',
+          frequency: 'Monthly', visitType: 'Payment Collection', saved: true },
+        { id: 'fr-demo-3', module: 'Deals', scope: 'all', criteria: [], pattern: '',
+          frequency: 'Bi-Weekly', visitType: 'Order Collection', saved: true },
+      ],
+    });
+    Object.assign(s.fieldRules, { adhoc: true, prefLocation: true });
     return s;
   }
 
@@ -153,7 +187,7 @@ window.Planner = (function () {
           ...fieldRulesDefaults(), ...stored.fieldRules,
           expense: { ...expenseDefaults(), ...(stored.fieldRules || {}).expense },
         },
-        notifications: { ...notificationDefaults(), ...stored.notifications },
+        notifications: { ...notificationDefaults(), ...storedNotifications(stored.notifications) },
       }
     : demo();
 
@@ -240,8 +274,10 @@ window.Planner = (function () {
     },
     s => {
       const e = s.engine;
-      if (limitProblem(e.visits, LIMITS.visitsMax) || limitProblem(e.days, LIMITS.daysMax)) return false;
+      /* The limits live inside Auto-create, so they are checked only when it is on */
       if (s.model !== 'top-down' || !e.auto) return true;
+      if (limitProblem(e.visits, LIMITS.visitsMax) || limitProblem(e.days, LIMITS.daysMax)) return false;
+      if (Number(e.visits) * Number(e.days) > LIMITS.limitsProductMax) return false;
       if (!repCount(e.reps) || !e.time) return false;
       if (e.freqRules.some(r => !r.frequency || !r.visitType || !visitTypeExists(r.visitType))) return false;
       if (e.conditional && e.assignRules.some(r => r.assign === 'category'
@@ -258,8 +294,9 @@ window.Planner = (function () {
       const x = f.expense;
       if (!limitsOk || !x.on) return limitsOk;
       if (x.fuel === 'automatic' && !(n(x.allowance) > 0 && n(x.allowance) <= LIMITS.allowanceMax)) return false;
+      if (!x.other) return true;
       const seen = new Set();
-      return x.types.every(t => {
+      return x.types.length > 0 && x.types.every(t => {
         const key = t.name.trim().toLowerCase();
         if (!key || seen.has(key)) return false;
         seen.add(key);
@@ -307,7 +344,7 @@ window.Planner = (function () {
       markRulesSaved();
       save();
       flash('Planner saved.');
-      window.location.href = 'planner-summary.html';
+      window.location.href = 'planner-settings.html';
     }, 600);
   }
 
@@ -363,13 +400,7 @@ window.Planner = (function () {
     $('pc-previous')?.addEventListener('click', () => go(index - 1));
     $('pc-cancel')?.addEventListener('click', () => {
       save();
-      window.location.href = 'index.html';
-    });
-    $('pc-draft')?.addEventListener('click', () => {
-      markRulesSaved();
-      save();
-      page.onDraft?.();
-      toast('Saved as draft.');
+      window.location.href = 'planner-settings.html';
     });
     $('pc-next')?.addEventListener('click', () => {
       if (page.validate()) {
@@ -379,31 +410,6 @@ window.Planner = (function () {
       }
     });
     $('pc-finish')?.addEventListener('click', finish);
-
-    /* An existing planner can be deleted from any step */
-    const previous = $('pc-previous');
-    if (state.saved && previous && !$('pc-delete')) {
-      const del = document.createElement('button');
-      del.className = 'pc-btn failure';
-      del.id = 'pc-delete';
-      del.type = 'button';
-      del.textContent = 'Delete Planner';
-      const left = document.createElement('div');
-      left.className = 'pc-footer-left';
-      previous.replaceWith(left);
-      left.append(previous, del);
-      del.addEventListener('click', async () => {
-        const ok = await confirm({
-          title: 'Delete planner',
-          message: `"${state.name}" and everything configured in it will be deleted. This cannot be undone.`,
-          action: 'Delete',
-        });
-        if (!ok) return;
-        reset();
-        flash('Planner deleted.');
-        window.location.href = 'index.html';
-      });
-    }
   }
 
   function initPage(opts) {

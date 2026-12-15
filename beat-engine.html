@@ -26,7 +26,7 @@
 
       <!-- Top Bar (shared component) -->
       <header class="bp-topbar">
-        <h1 class="bp-topbar-title">Beat Planner</h1>
+        <h1 class="bp-topbar-title">Planner Settings</h1>
         <div class="bp-search">
           <i class="ti ti-search" aria-hidden="true"></i>
           <input type="text" placeholder="Search records" aria-label="Search records" />
@@ -43,65 +43,38 @@
         </div>
       </header>
 
+      <!-- Planner Settings tabs: the wizard opens inside Planner Configuration -->
+      <nav class="pst-tabs" aria-label="Planner Settings">
+        <a class="pst-tab active" href="planner-settings.html" aria-current="page">Planner Configuration</a>
+        <a class="pst-tab" href="planner-settings.html#permissions">User Permission</a>
+      </nav>
+
       <div class="pc-content">
         <div class="pc-body" id="be-body">
 
           <!-- Multi colour stepper (drawn by src/planner-wizard.js) -->
           <nav class="pc-stepper" aria-label="Planner configuration steps"></nav>
 
-          <!-- A. Beat Limits — both operating models -->
-          <section class="pw-section be-limits" aria-labelledby="be-limits-title">
-            <h2 class="pw-title" id="be-limits-title">Beat Limits</h2>
-            <p class="pw-desc">Set limits for each beat cycle.</p>
+          <!-- A. Beat Engine — both operating models: Company Settings and
+               the fixed limits on manually created Beats -->
+          <section class="pw-section be-intro" aria-labelledby="be-title">
+            <h2 class="pw-title" id="be-title">Beat Engine</h2>
 
-            <!-- Company Settings: read-only here, changed in Company Details.
-                 Says what a business day is: days per Beat count business
-                 days only, and the scheduler runs on business days only. -->
+            <!-- Company Settings: read-only here, changed in Company Details -->
             <div class="be-company" role="group" aria-labelledby="be-company-title">
-              <i class="ti ti-building" aria-hidden="true"></i>
-              <span class="be-company-title" id="be-company-title">Company Settings</span>
+              <div class="be-company-head">
+                <i class="ti ti-building" aria-hidden="true"></i>
+                <span class="be-company-title" id="be-company-title">Company Settings</span>
+              </div>
               <dl class="be-facts" id="be-facts"></dl>
               <a class="be-manage" href="#" id="be-manage">Manage
                 <i class="ti ti-external-link" aria-hidden="true"></i></a>
             </div>
 
-            <div class="pw-rows" id="be-fields">
-              <div class="pw-row">
-                <span class="pw-label">
-                  <label for="be-visits">Max Visits per day</label>
-                  <button class="pw-info" type="button" aria-label="About Max Visits per day" aria-describedby="be-tip-visits">
-                    <img src="src/info-circle.svg" alt="" />
-                    <span class="pw-tip" role="tooltip" id="be-tip-visits"></span>
-                  </button>
-                </span>
-                <div class="pw-control pc-field-cell">
-                  <input class="pc-field mandatory be-num" id="be-visits" data-key="visits"
-                         type="text" inputmode="numeric" autocomplete="off" />
-                </div>
-              </div>
-
-              <div class="pw-row">
-                <span class="pw-label">
-                  <label for="be-days">Max days per Beat</label>
-                  <button class="pw-info" type="button" aria-label="About Max days per Beat" aria-describedby="be-tip-days">
-                    <img src="src/info-circle.svg" alt="" />
-                    <span class="pw-tip" role="tooltip" id="be-tip-days"></span>
-                  </button>
-                </span>
-                <div class="pw-control pc-field-cell">
-                  <input class="pc-field mandatory be-num" id="be-days" data-key="days"
-                         type="text" inputmode="numeric" autocomplete="off" />
-                </div>
-              </div>
-            </div>
-
-            <!-- The two limits read back in plain words, from the fields' left
-                 edge. Rewritten on every keystroke; a limit that is empty or
-                 out of range drops its sentence. -->
-            <div class="be-summary" aria-live="polite">
-              <h3 class="be-summary-title">Beat Limits Summary</h3>
-              <div id="be-summary-body"></div>
-            </div>
+            <ul class="be-bullets">
+              <li>Business days, business hours and time zone apply along with each user's shift hours.</li>
+              <li>Manually created Beats can have up to 50 Visits per day, plus start and end locations, and up to 31 days per Beat.</li>
+            </ul>
           </section>
 
           <!-- B. Auto-create Beats — Top Down only; removed for Bottom Up -->
@@ -118,75 +91,136 @@
 
             <div class="be-auto-body" id="be-auto-body" hidden>
 
-              <!-- B1. Run scheduler at — in the org time zone shown above -->
-              <div class="pw-row be-sched">
-                <span class="pw-label strong">
-                  <label for="be-time">Run scheduler at</label>
-                  <button class="pw-info" type="button" aria-label="About Run scheduler at" aria-describedby="be-tip-time">
-                    <img src="src/info-circle.svg" alt="" />
-                    <span class="pw-tip" role="tooltip" id="be-tip-time"></span>
-                  </button>
-                </span>
-                <div class="pc-field-cell">
-                  <div class="be-time" id="be-time-host"></div>
+              <!-- B1. Beat limits for auto-created Beats, then the scheduler on
+                   the same rows, shown once the limits are valid -->
+              <div class="pw-rows be-limit-rows" id="be-fields">
+                <div class="pw-row">
+                  <span class="pw-label">
+                    <label for="be-visits">Max Visits per day</label>
+                    <button class="pw-info" type="button" aria-label="About Max Visits per day" aria-describedby="be-tip-visits">
+                      <img src="src/info-circle.svg" alt="" />
+                      <span class="pw-tip" role="tooltip" id="be-tip-visits"></span>
+                    </button>
+                  </span>
+                  <div class="pw-control pc-field-cell">
+                    <input class="pc-field mandatory be-num" id="be-visits" data-key="visits"
+                           type="text" inputmode="numeric" autocomplete="off" />
+                  </div>
+                </div>
+
+                <div class="pw-row">
+                  <span class="pw-label">
+                    <label for="be-days">Max days per Beat</label>
+                    <button class="pw-info" type="button" aria-label="About Max days per Beat" aria-describedby="be-tip-days">
+                      <img src="src/info-circle.svg" alt="" />
+                      <span class="pw-tip" role="tooltip" id="be-tip-days"></span>
+                    </button>
+                  </span>
+                  <div class="pw-control pc-field-cell">
+                    <input class="pc-field mandatory be-num" id="be-days" data-key="days"
+                           type="text" inputmode="numeric" autocomplete="off" />
+                  </div>
+                </div>
+
+                <!-- The two limits read back in plain words, in the field column -->
+                <div class="pw-row">
+                  <span class="pw-label" aria-hidden="true"></span>
+                  <div class="be-summary-cell">
+                    <div class="be-summary" aria-live="polite">
+                      <h3 class="be-summary-title">Beat Limits Summary</h3>
+                      <div id="be-summary-body"></div>
+                    </div>
+                    <p class="be-product-error" id="be-product-error" role="alert" hidden>Visits per day multiplied by days per Beat cannot exceed 1500.</p>
+                  </div>
+                </div>
+
+                <div class="pw-row" id="be-sched-row">
+                  <span class="pw-label">
+                    <label for="be-time">Run scheduler at</label>
+                    <button class="pw-info" type="button" aria-label="About Run scheduler at" aria-describedby="be-tip-time">
+                      <img src="src/info-circle.svg" alt="" />
+                      <span class="pw-tip" role="tooltip" id="be-tip-time"></span>
+                    </button>
+                  </span>
+                  <div class="pc-field-cell">
+                    <div class="be-time" id="be-time-host"></div>
+                  </div>
                 </div>
               </div>
 
-              <!-- B2. Visit Frequency -->
-              <div class="be-sub be-freq-section">
-                <h2 class="pw-title">Visit Frequency</h2>
-                <p class="pw-desc">
-                  Visits are created automatically for records that match your conditions and recur at the frequency you set.
-                  Rules are evaluated in order, and the first match determines the visit frequency. Records with no matching rule are excluded.
-                </p>
-                <p class="pw-table-error" id="be-freq-error" role="alert" hidden></p>
-                <p class="pw-empty" id="be-freq-empty">No frequency rules yet. Beats are created only for records that match a rule.</p>
-                <div class="pw-rules be-freq-table" id="be-freq-table" hidden></div>
-                <button class="pc-btn pw-add" type="button" id="be-freq-add" aria-haspopup="menu" aria-expanded="false">Add Rule</button>
-                <p class="pw-limit-note" id="be-freq-limit" hidden>You can add up to 25 frequency rules.</p>
-              </div>
+              <!-- Everything below waits for valid limits -->
+              <div class="be-rest" id="be-rest">
 
-              <!-- B3. Visit Assignment -->
-              <div class="be-sub be-assign-section">
-                <h2 class="pw-title">Visit Assignment</h2>
+                <!-- B2. Visit Frequency: Add Rule under the description until
+                     there are rules, then a link beside the heading -->
+                <div class="be-sub be-freq-section">
+                  <div class="be-sub-head">
+                    <h2 class="pw-title">Visit Frequency</h2>
+                    <button class="pw-link-btn" type="button" id="be-freq-add-link" aria-haspopup="menu" aria-expanded="false"
+                            aria-label="Add Frequency Rule" hidden>Add Rule</button>
+                  </div>
+                  <p class="pw-desc">
+                    Visits are created automatically for records that match your conditions and recur at the frequency you set.
+                    Records with no matching rule are excluded.
+                  </p>
+                  <button class="pc-btn pw-add be-add-menu be-freq-add" type="button" id="be-freq-add" aria-haspopup="menu" aria-expanded="false">
+                    Add Rule <span class="be-add-caret" aria-hidden="true"></span></button>
+                  <p class="pw-limit-note" id="be-freq-limit" hidden>You can add up to 25 frequency rules.</p>
+                  <p class="pw-table-error" id="be-freq-error" role="alert" hidden></p>
+                  <div class="pw-rules be-freq-table" id="be-freq-table" hidden></div>
+                </div>
 
-                <!-- Who auto-created Beats go to: users only. Chips, a list
-                     to pick from (type to filter), and the Select Users dialog
-                     behind the icon. -->
-                <div class="pw-rows be-assignto-rows">
-                  <div class="pw-row">
-                    <span class="pw-label" id="be-reps-label">Assign Auto-Created Beats To</span>
-                    <div class="pc-field-cell be-reps-cell">
-                      <div class="pc-field mandatory be-userpick" id="be-reps" tabindex="-1">
-                        <span class="be-userpick-chips" id="be-reps-chips"></span>
-                        <input class="be-userpick-input" id="be-reps-input" type="text" role="combobox"
-                               aria-labelledby="be-reps-label" aria-controls="be-reps-list"
-                               aria-expanded="false" aria-autocomplete="list" autocomplete="off" />
-                        <button class="be-userpick-caret" type="button" tabindex="-1" aria-label="Show users"></button>
-                        <button class="be-userpick-dlg" type="button" id="be-reps-dialog" aria-haspopup="dialog"
-                                aria-label="Find users in a dialog"><i class="ti ti-user-search" aria-hidden="true"></i></button>
+                <!-- B3. Visit Assignment -->
+                <div class="be-sub be-assign-section">
+                  <h2 class="pw-title">Visit Assignment</h2>
+
+                  <div class="pw-rows be-assignto-rows">
+                    <!-- Who auto-created Beats go to: users only -->
+                    <div class="pw-row">
+                      <span class="pw-label" id="be-reps-label">Assign Auto-Created Beats to</span>
+                      <div class="pc-field-cell be-reps-cell">
+                        <div class="pc-field mandatory be-userpick" id="be-reps" tabindex="-1">
+                          <span class="be-userpick-chips" id="be-reps-chips"></span>
+                          <input class="be-userpick-input" id="be-reps-input" type="text" role="combobox"
+                                 aria-labelledby="be-reps-label" aria-controls="be-reps-list"
+                                 aria-expanded="false" aria-autocomplete="list" autocomplete="off" />
+                          <button class="be-userpick-caret" type="button" tabindex="-1" aria-label="Show users"></button>
+                          <button class="be-userpick-dlg" type="button" id="be-reps-dialog" aria-haspopup="dialog"
+                                  aria-label="Find users in a dialog"><i class="ti ti-user-search" aria-hidden="true"></i></button>
+                        </div>
+                        <ul class="be-userpick-list" id="be-reps-list" role="listbox" aria-multiselectable="true"
+                            aria-labelledby="be-reps-label" hidden></ul>
                       </div>
-                      <ul class="be-userpick-list" id="be-reps-list" role="listbox" aria-multiselectable="true"
-                          aria-labelledby="be-reps-label" hidden></ul>
+                    </div>
+
+                    <!-- How visits are shared out: two cards, a radio group -->
+                    <div class="pw-row">
+                      <span class="pw-label be-cards-label" id="be-assign-by-label">Assign Visits based on</span>
+                      <div class="be-assign-by-cell">
+                        <div class="be-cards" role="radiogroup" aria-labelledby="be-assign-by-label" id="be-assign-by">
+                          <div class="be-card" role="radio" data-mode="route" aria-checked="true" tabindex="0" aria-describedby="be-assign-route">
+                            <span class="be-card-title">Optimized Route</span>
+                            <span class="be-card-desc" id="be-assign-route">Visits are assigned based on the most efficient route for each rep, within their shift hours.</span>
+                            <span class="be-card-check" aria-hidden="true"></span>
+                          </div>
+                          <div class="be-card" role="radio" data-mode="rules" aria-checked="false" tabindex="-1" aria-describedby="be-assign-rules">
+                            <span class="be-card-title">Assignment Rule</span>
+                            <span class="be-card-desc" id="be-assign-rules">Records that match your assignment rules go to the rep each rule specifies. All other records are assigned by the most efficient route.</span>
+                            <span class="be-card-check" aria-hidden="true"></span>
+                          </div>
+                        </div>
+
+                        <!-- Assignment Rule: Add Rule (module menu), then the rules -->
+                        <div class="be-cond-body" id="be-cond-body" hidden>
+                          <button class="pc-btn pw-add be-add-menu" type="button" id="be-assign-add" aria-haspopup="menu" aria-expanded="false">
+                            Add Rule <span class="be-add-caret" aria-hidden="true"></span></button>
+                          <p class="pw-limit-note" id="be-assign-limit" hidden>You can add up to 25 assignment rules.</p>
+                          <p class="pw-table-error" id="be-assign-error" role="alert" hidden></p>
+                          <div class="pw-rules be-assign-table" id="be-assign-table" hidden></div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-
-                  <!-- How visits are shared out: Optimized Route alone, or the
-                       planner's own assignment rules first -->
-                  <div class="pw-row">
-                    <span class="pw-label" id="be-assign-by-label">Assign Visits based on</span>
-                    <div class="pc-field-cell be-assign-by" id="be-assign-by-host"></div>
-                  </div>
-                </div>
-
-                <!-- CRM Assignment Rule: Add Rule (module menu) above the rules -->
-                <div class="be-cond-body" id="be-cond-body" hidden>
-                  <button class="pc-btn pw-add be-add-menu" type="button" id="be-assign-add" aria-haspopup="menu" aria-expanded="false">
-                    Add Rule <span class="be-add-caret" aria-hidden="true"></span></button>
-                  <p class="pw-limit-note" id="be-assign-limit" hidden>You can add up to 25 assignment rules.</p>
-                  <p class="pw-table-error" id="be-assign-error" role="alert" hidden></p>
-                  <p class="pw-empty" id="be-assign-empty">No assignment rules yet. Every visit is assigned by the most efficient route.</p>
-                  <div class="pw-rules be-assign-table" id="be-assign-table" hidden></div>
                 </div>
               </div>
             </div>
@@ -199,7 +233,6 @@
           <button class="pc-btn default" id="pc-previous" type="button">Previous</button>
           <div class="pc-footer-right">
             <button class="pc-btn default" id="pc-cancel" type="button">Cancel</button>
-            <button class="pc-btn default" id="pc-draft" type="button">Save as Draft</button>
             <button class="pc-btn primary" id="pc-next" type="button">Next</button>
           </div>
         </div>
