@@ -731,3 +731,6 @@ reviseDay.error.image,Upload an image.,Revise dialog · step 2 · mandatory Imag
 reviseDay.error.file,Upload a file.,Revise dialog · step 2 · mandatory File Upload left empty,
 reviseDay.error.tooMany,You can add up to {max} files.,Revise dialog · step 2 · too many files picked,Keep {max}
 reviseDay.error.tooBig,{name} is larger than {size} MB.,Revise dialog · step 2 · a file over the size limit,Keep {name} and {size}
+beatDetail.visit.action.revise,Revise Visit,Beat Detail · visit row ⋯ menu (a missed visit on a day that can be revised),Opens the Revise table with this visit filled in
+reviseDay.time.placeholder,Select time,"Revise dialog · Check-in time and Check-out time cells, before a time is picked","Matches ""Select visit"" in the Visit cell"
+reviseDay.error.visit,Select a visit.,Revise dialog · error under the Visit cell when no visit is picked,

@@ -4113,5 +4113,20 @@
     "text": "{name} is larger than {size} MB.",
     "where": "Revise dialog · step 2 · a file over the size limit",
     "notes": "Keep {name} and {size}"
+  },
+  "beatDetail.visit.action.revise": {
+    "text": "Revise Visit",
+    "where": "Beat Detail · visit row ⋯ menu (a missed visit on a day that can be revised)",
+    "notes": "Opens the Revise table with this visit filled in"
+  },
+  "reviseDay.time.placeholder": {
+    "text": "Select time",
+    "where": "Revise dialog · Check-in time and Check-out time cells, before a time is picked",
+    "notes": "Matches \"Select visit\" in the Visit cell"
+  },
+  "reviseDay.error.visit": {
+    "text": "Select a visit.",
+    "where": "Revise dialog · error under the Visit cell when no visit is picked",
+    "notes": ""
   }
 }

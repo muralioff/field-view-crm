@@ -1336,14 +1336,8 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-day-act-start:hover,
 .bd-day-act-end:hover { filter: brightness(0.95); }
 
-/* Revise: secondary — neither Start's blue nor End's red */
-.bd-day-act-revise {
-  padding: 0 12px;
-  background: linear-gradient(to bottom, #fff, #f1f0f7);
-  border: 1px solid #d5d8e9;
-  color: var(--base);
-}
-.bd-day-act-revise:hover { background: #f1f0f7; }
+/* Revise: the primary action of the missed-visits offer */
+.bd-day-act-revise { padding: 0 12px; }
 
 /* ── Map controls (Type 2) ───────────────────────────── */
 /* The map in the card is big enough to work in, so zoom, back-to-the-day
@@ -2030,10 +2024,7 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-va-edit { width: 582px; }
 .bd-va-edit .bd-field > label { width: 112px; white-space: nowrap; }
 
-/* ── Revise a day: select, then one visit at a time ── */
-.bd-revise-day { width: 760px; }
-.rd-head-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
-.rd-step { flex-shrink: 0; font-size: 13px; line-height: 18px; color: var(--label); }
+/* ── Revise a day ── */
 .rd-body { gap: 0; }
 .rd-banner {
   margin-bottom: 15px;
@@ -2047,124 +2038,10 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .rd-banner[hidden] { display: none; }
 .rd-intro { font-size: 14px; line-height: 20px; color: var(--para); }
 /* The one-time rule, in the shared Note (.bd-end-note) under the table */
-.rd-note-wrap { padding-top: 12px; }
-
-/* Step 1: checkbox · visit · visit type */
-.rd-list { display: flex; flex-direction: column; margin-top: 15px; border: 1px solid #dcdbee; border-radius: 8px; }
-.rd-row {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1.4fr) minmax(0, 1fr);
-  column-gap: 12px;
-  align-items: center;
-  padding: 10px 15px;
-  border-top: 1px solid #ececf4;
-}
-.rd-row:first-child { border-top: none; }
-.rd-head {
-  background: #f8faff;
-  border-radius: 8px 8px 0 0;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 16px;
-  color: var(--label);
-}
-.rd-row input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--bd-link); cursor: pointer; }
-.rd-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  color: var(--base);
-  cursor: pointer;
-}
-.rd-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--label); }
-.rd-row.ticked { background: #fbfbff; }
-
-/* Step 2: the rail of ticked visits, and the form of the current one */
-.rd-form-step { flex-direction: row; gap: 0; padding: 0 30px; }
-.rd-form-step[hidden] { display: none; }
-.rd-rail {
-  flex-shrink: 0;
-  width: 200px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 4px 12px 4px 0;
-  margin-right: 24px;
-  border-right: 1px solid #ececf4;
-  overflow-y: auto;
-}
-.rd-rail[hidden] { display: none; }
-.rd-rail-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  background: none;
-  border: none;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 14px;
-  line-height: 18px;
-  color: var(--base);
-  text-align: left;
-  cursor: pointer;
-}
-.rd-rail-item:hover { background: #f5f6fb; }
-.rd-rail-item.current { background: #eef1ff; font-weight: 500; }
-.rd-rail-mark {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid #c0c8e2;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
-.rd-rail-item.done .rd-rail-mark { background: #20a35a; border-color: #20a35a; color: #fff; }
-.rd-rail-item.error .rd-rail-mark { background: #ff5d5a; border-color: #ff5d5a; color: #fff; }
-.rd-rail-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.rd-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding-bottom: 4px; }
-.rd-form-head { padding-bottom: 4px; }
-.rd-form-name { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--heading); }
-.rd-form-meta { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--label); }
-.rd-form .bd-field > label { width: 112px; }
-.rd-form .bd-control { flex: 1; width: auto; min-width: 0; }
-.rd-form .rd-time { width: 140px; }
-.rd-form .bd-input.invalid { border-color: #ff5d5a; }
-
-/* Upload: a dashed drop-style button, the limits beside it, the chosen
-   files as chips under it */
-.rd-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.rd-upload-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border: 1px dashed #a9b3d6;
-  border-radius: 6px;
-  background: #fafbff;
-  font-size: 14px;
-  color: var(--bd-link);
-  cursor: pointer;
-}
-.rd-upload.mandatory .rd-upload-btn { box-shadow: inset 3px 0 0 #ff5d5a; }
-.rd-upload.invalid .rd-upload-btn { border-color: #ff5d5a; }
-.rd-upload-btn:hover { background: #f1f3ff; }
-.rd-upload-btn.is-full { opacity: 0.5; cursor: not-allowed; }
-.rd-upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
-.rd-upload-btn i { font-size: 16px; }
-.rd-upload-hint { font-size: 12px; line-height: 16px; color: var(--label); }
+.rd-note-wrap { padding-top: 16px; }
+/* The shared time picker fills its cell; an error reddens its box */
+.rd-tp.invalid .tp-box { border-color: #ff5d5a; }
+.rd-tp .tp-input::placeholder { color: #7c8bae; }
 .rd-files { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
 .rd-file-chip {
   display: flex;
@@ -2183,17 +2060,114 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .rd-file-remove { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; background: none; border: none; border-radius: 4px; color: var(--label); cursor: pointer; }
 .rd-file-remove:hover { background: #f1f0f7; color: var(--base); }
 
+/* The wizard */
+.bd-revise-wiz { width: 760px; }
+
+/* Step 1: checkbox · visit · visit type */
+.rw-list { display: flex; flex-direction: column; margin-top: 15px; border: 1px solid #dcdbee; border-radius: 8px; }
+.rw-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.4fr) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  padding: 10px 15px;
+  border-top: 1px solid #ececf4;
+}
+.rw-row:first-child { border-top: none; }
+/* Header in neutral grey; a ticked row in light blue, so the two never read alike */
+.rw-head { background: #f4f5f8; border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 500; line-height: 16px; color: var(--label); }
+.rw-row input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--bd-link); cursor: pointer; }
+.rw-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--base); cursor: pointer; }
+.rw-type { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--label); }
+.rw-row.ticked { background: #eef1ff; }
+
+/* Step 2: the rail of ticked visits, and the form of the current one */
+/* Step 2 has a fixed height, whatever the visit: the buttons stay put
+   as the rep moves between visits, and a long form scrolls inside it.
+   The footer gets a shadow while there is more of the form below. */
+.bd-revise-wiz.rw-on-form { height: min(680px, calc(100vh - 40px)); }
+.rw-form-step { flex-direction: row; gap: 0; padding: 0 0 0 30px; overflow: hidden; }
+.rw-form-step .rw-form { overflow-y: auto; padding-right: 30px; padding-bottom: 16px; }
+#rw-form-foot { position: relative; padding-top: 20px; padding-bottom: 20px; transition: box-shadow 0.15s; }
+#rw-form-foot.has-more { box-shadow: 0 -6px 12px -6px rgba(49, 57, 73, 0.18); border-top: 1px solid #ececf4; }
+.rw-rail {
+  flex-shrink: 0;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 12px 4px 0;
+  margin-right: 24px;
+  border-right: 1px solid #ececf4;
+  overflow-y: auto;
+}
+.rw-rail[hidden] { display: none; }
+.rw-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--base);
+  text-align: left;
+  cursor: pointer;
+}
+.rw-rail-item:hover { background: #f5f6fb; }
+.rw-rail-item.current { background: #eef1ff; font-weight: 500; }
+.rw-rail-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* After a failed Revise: a red alert after the name of each visit still wrong */
+.rw-rail-err { flex-shrink: 0; font-size: 16px; color: #ff5d5a; }
+
+.rw-form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding-bottom: 4px; }
+.rw-form-head { padding-bottom: 4px; }
+.rw-form-name { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--heading); }
+/* The visit type follows the name on the same line, in the label colour */
+.rw-form-type { font-size: 14px; font-weight: 400; color: var(--label); }
+.rw-form .bd-field > label { width: 112px; }
+.rw-form .bd-control { flex: 1; width: auto; min-width: 0; }
+.rw-form .rw-time .tp { width: 160px; }
+.rw-form .bd-input.invalid { border-color: #ff5d5a; }
+
+/* Upload: a dashed button, the limits beside it, the files as chips under it */
+.rw-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rw-upload-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px dashed #a9b3d6;
+  border-radius: 6px;
+  background: #fafbff;
+  font-size: 14px;
+  color: var(--bd-link);
+  cursor: pointer;
+}
+.rw-upload.mandatory .rw-upload-btn { box-shadow: inset 3px 0 0 #ff5d5a; }
+.rw-upload.invalid .rw-upload-btn { border-color: #ff5d5a; }
+.rw-upload-btn:hover { background: #f1f3ff; }
+.rw-upload-btn.is-full { opacity: 0.5; cursor: not-allowed; }
+.rw-upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
+.rw-upload-btn i { font-size: 16px; }
+.rw-upload-hint { font-size: 12px; line-height: 16px; color: var(--label); }
+
+.rw-back { margin-right: auto; }
+.rw-count { margin-right: auto; font-size: 13px; color: var(--label); }
+
 .bd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Footer: the count left, the buttons right */
+/* Footer: the buttons right */
 .rd-foot { justify-content: flex-end; }
-.rd-count { margin-right: auto; font-size: 13px; color: var(--label); }
 .rd-foot .bp-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
 .rd-foot .bp-btn[hidden] { display: none; }
 
-.rd-confirm { gap: 10px; }
-.rd-confirm-title { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--heading); }
-.rd-confirm-body { font-size: 14px; line-height: 20px; color: var(--para); }
 
 /* The subtitle under the title, 15 below it */
 .bd-modal-sub {
@@ -2834,21 +2808,29 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 
 /* The Revise dialog swaps its list and its confirmation; both set a
    display that would outrank the hidden attribute */
-.bd-revise-day .bd-modal-body[hidden],
-.bd-revise-day .bd-modal-foot[hidden] { display: none; }
+.bd-revise-wiz .bd-modal-body[hidden],
+.bd-revise-wiz .bd-modal-foot[hidden] { display: none; }
+.bd-revise-wiz .bp-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
 
 /* Revise offer at the top of an opened day that ended with visits
    missed: a soft red, from the Missed tag's family, so it does not read as
    a second summary card; full width so translated text wraps */
+/* The day's status bar: edge to edge across the day card (out past the
+   body's 12px / 20px padding, stopping 1px short so the selected day's
+   inset blue ring still shows), square, with only a top and bottom border,
+   so it reads as part of the day, not a card inside it */
 .bd-revise-info {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 2px 0 10px 8px;
-  padding: 7px 8px 7px 15px;
+  margin: 2px -19px 12px -11px;
+  padding: 8px 19px;
   background: #fff6f6;
-  border: 1px solid #fbd5d5;
-  border-radius: 6px;
+  border-top: 1px solid #fbd5d5;
+  border-bottom: 1px solid #fbd5d5;
 }
-.bd-revise-info-text { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: #313949; }
+/* An unselected day has no inset ring: run to its 1px border */
+.bd-day:not(.selected) .bd-revise-info { margin-left: -12px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
+.bd-revise-info-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; line-height: 20px; color: #313949; }
+.bd-revise-info-text i { flex-shrink: 0; font-size: 18px; color: #e0383e; }
 .bd-revise-info .bd-day-act-revise { flex-shrink: 0; height: 28px; border-radius: 4px; font-size: 13px; cursor: pointer; }

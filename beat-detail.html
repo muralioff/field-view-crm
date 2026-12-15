@@ -15,6 +15,7 @@
   <link rel="preload" as="image" href="src/maps/beat-map.webp" type="image/webp" />
   <link rel="stylesheet" href="src/record-picker.css" />
   <link rel="stylesheet" href="src/select-menu.css" />
+  <link rel="stylesheet" href="src/time-picker.css" />
   <!-- First, so the copy is in before anything renders -->
   <script src="src/strings.js"></script>
 </head>
@@ -533,52 +534,40 @@
     </div>
   </div>
 
-  <!-- Revise a day: a two-step wizard, then a one-time confirmation.
-       Step 1 picks the missed visits that did happen; step 2 takes each
-       picked visit in turn (a rail on the left to jump between them) and
-       asks for check-in, check-out and a reason, plus the Image Upload,
-       File Upload and Comments its visit type marks Visible or Mandatory.
-       beat-detail.js fills all of it. -->
-  <div class="bd-overlay bd-overlay-top" id="reviseday-overlay" hidden>
-    <div class="bd-modal bd-modal-add bd-revise-day" role="dialog" aria-modal="true" aria-labelledby="rd-title">
-      <header class="bd-modal-head rd-head-bar">
-        <h2 class="bd-modal-title" id="rd-title"></h2>
-        <span class="rd-step" id="rd-step"></span>
+  <!-- Revise a day: a two-step wizard. Step 1
+       ticks the missed visits that did happen; step 2 takes each ticked
+       visit in turn (a rail on the left to jump between them). Same fields
+       and rules as Type A's table. beat-detail.js fills all of it. -->
+  <div class="bd-overlay bd-overlay-top" id="revisewiz-overlay" hidden>
+    <div class="bd-modal bd-modal-add bd-revise-wiz" role="dialog" aria-modal="true" aria-labelledby="rw-title">
+      <header class="bd-modal-head">
+        <h2 class="bd-modal-title" id="rw-title"></h2>
       </header>
 
-      <div class="bd-modal-body rd-body" id="rd-select-step">
-        <p class="rd-banner" id="rd-banner" role="alert" hidden></p>
+      <div class="bd-modal-body rd-body" id="rw-select-step">
+        <p class="rd-banner" id="rw-banner" role="alert" hidden></p>
         <p class="rd-intro" data-t="reviseDay.select.intro">Select the missed visits you did make.</p>
-        <div class="rd-list" id="rd-list" role="group" aria-label="Missed visits" data-t="reviseDay.listLabel" data-t-attr="aria-label"></div>
+        <div class="rw-list" id="rw-list" role="group" aria-label="Missed visits" data-t="reviseDay.listLabel" data-t-attr="aria-label"></div>
         <div class="bd-end-note-wrap rd-note-wrap">
           <p class="bd-end-note"><b data-t="common.note.label">Note:</b> <span data-t="reviseDay.note">A day can be revised only once, on its own date; visits you leave unticked stay missed.</span></p>
         </div>
       </div>
-      <footer class="bd-modal-foot rd-foot" id="rd-select-foot">
-        <span class="rd-count" id="rd-count" aria-live="polite"></span>
+      <footer class="bd-modal-foot rd-foot" id="rw-select-foot">
         <button class="bp-btn default" type="button" data-va-close data-t="reviseDay.close">Close</button>
-        <button class="bp-btn primary bd-btn-primary" type="button" id="rd-next-step" disabled data-t="reviseDay.next">Next</button>
+        <button class="bp-btn primary bd-btn-primary" type="button" id="rw-next-step" disabled data-t="reviseDay.next">Next</button>
       </footer>
 
-      <div class="bd-modal-body rd-form-step" id="rd-form-step" hidden>
-        <nav class="rd-rail" id="rd-rail" aria-label="Selected visits" data-t="reviseDay.rail.label" data-t-attr="aria-label"></nav>
-        <div class="rd-form" id="rd-form"></div>
+      <div class="bd-modal-body rw-form-step" id="rw-form-step" hidden>
+        <nav class="rw-rail" id="rw-rail" aria-label="Selected visits" data-t="reviseDay.rail.label" data-t-attr="aria-label"></nav>
+        <div class="rw-form" id="rw-form"></div>
       </div>
-      <footer class="bd-modal-foot rd-foot" id="rd-form-foot" hidden>
-        <span class="rd-count" id="rd-pos" aria-live="polite"></span>
-        <button class="bp-btn default" type="button" id="rd-back-select" data-t="reviseDay.back">Back</button>
-        <button class="bp-btn default" type="button" id="rd-prev" data-t="reviseDay.previous">Previous</button>
-        <button class="bp-btn primary bd-btn-primary" type="button" id="rd-next" data-t="reviseDay.next">Next</button>
-        <button class="bp-btn primary bd-btn-primary" type="button" id="rd-go" data-t="reviseDay.submit">Revise</button>
-      </footer>
-
-      <div class="bd-modal-body rd-confirm" id="rd-confirm-step" hidden>
-        <p class="rd-confirm-title" data-t="reviseDay.confirm.title">Are you sure you want to revise the visits ?</p>
-        <p class="rd-confirm-body" data-t="reviseDay.confirm.body">This is an one time action and can not be done again. Once confirmed, the visits will be updated as completed.</p>
-      </div>
-      <footer class="bd-modal-foot" id="rd-confirm-foot" hidden>
-        <button class="bp-btn default" type="button" id="rd-back" data-t="reviseDay.confirm.cancel">Cancel</button>
-        <button class="bp-btn primary bd-btn-primary" type="button" id="rd-confirm" data-t="reviseDay.confirm.go">Confirm</button>
+      <footer class="bd-modal-foot rd-foot" id="rw-form-foot" hidden>
+        <!-- Back to the list sits apart on the left; Next (to the last visit) and Revise, always there, on the right -->
+        <button class="bp-btn default rw-back" type="button" id="rw-back-select" data-t="reviseDay.back">Back</button>
+        <!-- Opened from one visit's ⋯ → Revise Visit: Cancel instead of Back -->
+        <button class="bp-btn default" type="button" id="rw-cancel" data-va-close hidden data-t="common.button.cancel">Cancel</button>
+        <button class="bp-btn default" type="button" id="rw-next" data-t="reviseDay.next">Next</button>
+        <button class="bp-btn primary bd-btn-primary" type="button" id="rw-go" data-t="reviseDay.submit">Revise</button>
       </footer>
     </div>
   </div>
@@ -830,6 +819,7 @@
   <script src="src/sidebar.js"></script>
   <script src="src/record-picker.js"></script>
   <script src="src/select-menu.js"></script>
+  <script src="src/time-picker.js"></script>
   <script src="src/address-icons.js"></script>
   <script src="src/beat-routes.js"></script>
   <script src="src/beat-detail.js"></script>
