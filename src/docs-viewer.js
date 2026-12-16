@@ -24,6 +24,7 @@
     'planner-configuration-spec.md',
     'porting-to-ui-lib.md',
     'record-filter-pagination-spec.md',
+    'revise-day-usecase.md',
     'visit-types-spec.md',
   ];
 
