@@ -10,7 +10,7 @@
 
    ?fresh=1 starts a new run (Beat Planner not installed, not set up).
    ?stage=install|loading|success opens straight on that dialog.
-   Go to Setup opens Quick Setup on its first question.
+   Go to Setup opens Quick Setup on its start choice.
    ============================================================ */
 (function () {
   const params = new URLSearchParams(location.search);
@@ -187,8 +187,8 @@
   });
   root.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => setStage('crm')));
 
-  /* Go to Setup lands straight on Quick Setup's first question */
-  $('ob-go-setup').addEventListener('click', () => { location.href = 'quick-setup.html#model'; });
+  /* Go to Setup opens Quick Setup on its start choice */
+  $('ob-go-setup').addEventListener('click', () => { location.href = 'quick-setup.html'; });
   /* Invite Users: no action yet */
 
   document.addEventListener('keydown', e => {

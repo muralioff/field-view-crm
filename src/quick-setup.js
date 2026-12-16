@@ -1,7 +1,8 @@
 /* ============================================================
    Quick Setup — full screen, Zia-assisted
    quick-setup.html. Start → Zia reads the CRM → four questions →
-   Review → Build → Beats list.
+   Review → Build → Beats list. Set it up myself asks the same four
+   questions with nothing filled in.
 
    Zia's answers (ZIA below) stand in for what it would read from the
    CRM: roles, modules with addresses, recent meetings, profiles. Every
@@ -14,6 +15,7 @@
 
    Each screen has a hash so a review can open straight on it:
    #start #scan #model #modules #visits #team #review #build
+   #manual opens Set it up myself on its first question
    ============================================================ */
 (function () {
   const $ = id => document.getElementById(id);
@@ -54,18 +56,29 @@
   const CUSTOM = { title: 'Custom', profiles: ['Area Manager'] };
   const RADII = ['25', '50', '100', '200'];
 
-  /* ── The draft: Zia's answers until the admin changes them ── */
-  const D = {
-    model: ZIA.model,
-    approval: true,
-    modules: ZIA.modules.map(m => ({ ...m })),
-    visitTypes: ZIA.visitTypes.map(v => ({ name: v.name, duration: v.duration })),
-    radius: ZIA.radius,
-    auto: false,
-    adhoc: ZIA.adhoc,
-    adhocApproval: false,
-    perms: JSON.parse(JSON.stringify(ZIA.perms)),
-  };
+  /* ── The draft ─────────────────────────────────────── */
+  /* With Zia, every answer starts as Zia's. Set it up myself asks the
+     same questions with nothing chosen: no Zia notes, no suggestions */
+  let mode = 'zia';
+  const D = {};
+  function startDraft(next) {
+    mode = next;
+    const zia = mode === 'zia';
+    document.body.classList.toggle('qs-manual', !zia);
+    Object.assign(D, {
+      model: zia ? ZIA.model : null,
+      approval: true,
+      modules: ZIA.modules.map(m => ({ ...m, on: zia ? m.on : false, address: zia ? m.address : m.options[0] })),
+      visitTypes: zia ? ZIA.visitTypes.map(v => ({ name: v.name, duration: v.duration })) : [{ name: '', duration: '15' }],
+      radius: zia ? ZIA.radius : '50',
+      auto: false,
+      adhoc: zia ? ZIA.adhoc : false,
+      adhocApproval: false,
+      perms: zia ? JSON.parse(JSON.stringify(ZIA.perms)) : { beat_admin: [], manage_beats: [], execute_beats: [] },
+    });
+    $('qs-rail-note').hidden = !zia;
+    furthest = 0;
+  }
 
   /* ── Screens ───────────────────────────────────────── */
   const STEPS = [
@@ -105,7 +118,7 @@
   /* ── Progress rail ─────────────────────────────────── */
   function answer(key) {
     switch (key) {
-      case 'model': return D.model === 'top-down' ? 'Top-Down' : `Bottom-Up${D.approval ? ', with approval' : ''}`;
+      case 'model': return !D.model ? 'Not chosen' : D.model === 'top-down' ? 'Top-Down' : `Bottom-Up${D.approval ? ', with approval' : ''}`;
       case 'modules': return D.modules.filter(m => m.on).map(m => m.module).join(', ') || 'None yet';
       case 'visits': return `${D.visitTypes.length} visit type${D.visitTypes.length === 1 ? '' : 's'}, ${D.radius} m check-in`;
       case 'team': {
@@ -140,8 +153,8 @@
   /* ── Start ─────────────────────────────────────────── */
   $('qs-start-go').addEventListener('click', () => {
     const pick = document.querySelector('input[name="qs-start"]:checked').value;
-    if (pick === 'full') location.href = 'planner-config.html';
-    else if (pick === 'explore') location.href = 'beat-list.html';
+    startDraft(pick);
+    if (pick === 'manual') show('model');
     else scan();
   });
 
@@ -179,13 +192,33 @@
   };
   document.querySelectorAll('input[name="qs-model"]').forEach(r => r.addEventListener('change', () => {
     D.model = r.value;
+    $('qs-model-err').textContent = '';
     draw.model();
     afterChange();
   }));
   bindSwitch($('qs-approval'), () => D.approval, v => { D.approval = v; });
 
   /* ── Step 2: Modules ───────────────────────────────── */
+  /* Address credits: one per record with an address; 1,000 come with
+     Beat Planner. Shown here, where picking modules changes the count */
+  const ADDRESS_INCLUDED = 1000;
+  const addressCount = () => D.modules.filter(m => m.on).reduce((n, m) => n + Math.round(m.records * m.filled / 100), 0);
+  const fmt = n => n.toLocaleString('en-IN');
+
+  function drawCredits() {
+    const need = addressCount();
+    const line = $('qs-mod-credits');
+    const over = need > ADDRESS_INCLUDED;
+    line.classList.toggle('over', over);
+    line.innerHTML = '<i class="ti ti-map-pin" aria-hidden="true"></i><span>'
+      + (over
+        ? `<b>${fmt(need)} records</b> to put on the map. ${fmt(ADDRESS_INCLUDED)} address credits are included; buy the rest in Planner Settings, or start with fewer modules.`
+        : `<b>${fmt(need)} records</b> to put on the map, covered by the ${fmt(ADDRESS_INCLUDED)} address credits included.`)
+      + '</span>';
+  }
+
   draw.modules = () => {
+    drawCredits();
     $('qs-mods').innerHTML = D.modules.map((m, i) => {
       const low = m.filled < 50;
       return `<div class="qs-mod${m.on ? ' on' : ''}">
@@ -194,7 +227,7 @@
           <span class="qs-box" aria-hidden="true"><i class="ti ti-check"></i></span>
           <span class="qs-mod-ic" aria-hidden="true"><i class="ti ${m.icon}"></i></span>
           <span class="qs-mod-text">
-            <span class="qs-mod-name">${esc(m.module)}${ZIA.modules[i].on ? ' <span class="qs-tag zia">Suggested</span>' : ''}</span>
+            <span class="qs-mod-name">${esc(m.module)}${mode === 'zia' && ZIA.modules[i].on ? ' <span class="qs-tag zia">Suggested</span>' : ''}</span>
             <span class="qs-mod-meta">${m.records.toLocaleString('en-IN')} records · <span class="${low ? 'low' : ''}">${m.filled}% have an address</span></span>
           </span>
         </label>
@@ -223,7 +256,7 @@
   /* ── Step 3: Visits ────────────────────────────────── */
   draw.visits = () => {
     drawVisitTypes();
-    $('qs-radius').innerHTML = RADII.map(r => `<button type="button" role="radio" aria-checked="${r === D.radius}" tabindex="${r === D.radius ? 0 : -1}" data-r="${r}">${r} m${r === ZIA.radius ? ' <i class="ti ti-sparkles" aria-label="Suggested by Zia"></i>' : ''}</button>`).join('');
+    $('qs-radius').innerHTML = RADII.map(r => `<button type="button" role="radio" aria-checked="${r === D.radius}" tabindex="${r === D.radius ? 0 : -1}" data-r="${r}">${r} m${mode === 'zia' && r === ZIA.radius ? ' <i class="ti ti-sparkles" aria-label="Suggested by Zia"></i>' : ''}</button>`).join('');
     setSwitch($('qs-auto'), D.auto);
     setSwitch($('qs-adhoc'), D.adhoc);
     const apShown = D.adhoc && D.model === 'bottom-up' && D.approval;
@@ -233,7 +266,7 @@
 
   function drawVisitTypes() {
     $('qs-vt').innerHTML = D.visitTypes.map((v, i) => {
-      const z = ZIA.visitTypes.find(x => x.name === v.name);
+      const z = mode === 'zia' && ZIA.visitTypes.find(x => x.name === v.name);
       return `<div class="qs-vt-row" data-row="${i}">
         <label class="qs-sr" for="qs-vt-n${i}">Visit type ${i + 1} name</label>
         <input class="qs-input" id="qs-vt-n${i}" data-f="name" value="${esc(v.name)}" maxlength="50" placeholder="Visit type name" autocomplete="off" />
@@ -314,14 +347,8 @@
   }
 
   /* ── Step 4: Team access ───────────────────────────── */
-  /* Address credits the chosen modules need: one per record with an address */
-  const addressCount = () => D.modules.filter(m => m.on).reduce((n, m) => n + Math.round(m.records * m.filled / 100), 0);
-
   draw.team = () => {
-    const need = addressCount();
-    $('qs-credit-need').textContent = need > 1000
-      ? `The modules you picked need about ${need.toLocaleString('en-IN')}; buy the rest in Planner Settings.`
-      : `That covers the ${need.toLocaleString('en-IN')} records in the modules you picked.`;
+    $('qs-custom-note').innerHTML = `<i class="ti ti-lock" aria-hidden="true"></i><span>${CUSTOM.profiles.map(esc).join(', ')} ${CUSTOM.profiles.length > 1 ? 'keep' : 'keeps'} its own Beat Planner permissions. Change them in Setup › Profiles.</span>`;
     $('qs-levels').innerHTML = LEVELS.map(l => {
       const desc = typeof l.desc === 'string' ? l.desc : l.desc[D.model];
       return `<div class="qs-level" role="group" aria-labelledby="qs-lv-${l.key}">
@@ -331,10 +358,7 @@
           return `<button type="button" class="qs-pill" aria-pressed="${on}" data-l="${l.key}" data-p="${esc(p)}">${on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}${esc(p)}</button>`;
         }).join('')}</div>
       </div>`;
-    }).join('') + `<div class="qs-level locked">
-        <div class="qs-level-text"><span class="qs-row-title">${CUSTOM.title}</span><span class="qs-row-desc">Profiles with their own Beat Planner permissions. Change them in Setup › Profiles.</span></div>
-        <div class="qs-pills">${CUSTOM.profiles.map(p => `<span class="qs-pill static"><i class="ti ti-lock" aria-hidden="true"></i>${esc(p)}</span>`).join('')}</div>
-      </div>`;
+    }).join('');
   };
   $('qs-levels').addEventListener('click', e => {
     const b = e.target.closest('[data-l]');
@@ -348,10 +372,25 @@
   });
 
   function validateTeam() {
-    if (D.perms.beat_admin.length) return true;
-    toast('Choose at least one profile for Beat Admin, so someone can manage the setup.');
-    $('qs-levels').querySelector('[data-l="beat_admin"]').focus();
-    return false;
+    if (!D.perms.beat_admin.length) {
+      toast('Choose at least one profile for Beat Admin, so someone can manage the setup.');
+      $('qs-levels').querySelector('[data-l="beat_admin"]').focus();
+      return false;
+    }
+    /* Someone has to plan the Beats (Top-Down) or approve them */
+    if (!D.perms.manage_beats.length && (D.model === 'top-down' || D.approval)) {
+      toast(D.model === 'top-down'
+        ? 'Choose at least one profile for Manage Beats, so someone can plan the Beats.'
+        : 'Choose at least one profile for Manage Beats, so someone can approve the Beats.');
+      $('qs-levels').querySelector('[data-l="manage_beats"]').focus();
+      return false;
+    }
+    if (!D.perms.execute_beats.length) {
+      toast('Choose at least one profile for Execute Beats, so someone can run the Beats.');
+      $('qs-levels').querySelector('[data-l="execute_beats"]').focus();
+      return false;
+    }
+    return true;
   }
 
   /* ── Review ────────────────────────────────────────── */
@@ -382,7 +421,12 @@
 
   /* ── Footer ────────────────────────────────────────── */
   const valid = {
-    model: () => true,
+    model: () => {
+      if (D.model) return true;
+      $('qs-model-err').textContent = 'Choose who plans the Beats.';
+      document.querySelector('input[name="qs-model"]').focus();
+      return false;
+    },
     modules: () => {
       if (D.modules.some(m => m.on)) return true;
       $('qs-mods-err').textContent = 'Choose at least one module.';
@@ -435,6 +479,9 @@
     save();
     const mods = D.modules.filter(m => m.on);
     const total = addressCount();
+    $('qs-inc-addr').textContent = total > ADDRESS_INCLUDED
+      ? `(your modules need about ${fmt(total)})`
+      : `(covers your ${fmt(total)} records)`;
     const tasks = [
       { title: 'Saving your setup', desc: 'Operating model, visit types and check-in rules.', subs: ['Saving the operating model…', 'Adding visit types…'] },
       { title: 'Putting records on the map', desc: `Finding map locations for ${total.toLocaleString('en-IN')} records.`, subs: mods.map(m => `Mapping ${m.module}…`) },
@@ -497,7 +544,9 @@
 
   /* ── Open ──────────────────────────────────────────── */
   const start = location.hash.slice(1);
-  if (start === 'scan') scan();
+  startDraft(start === 'manual' ? 'manual' : 'zia');
+  if (start === 'manual') show('model', { focus: false });
+  else if (start === 'scan') scan();
   else if (start === 'build') build();
   else if (SCREENS.includes(start)) { furthest = Math.max(0, STEPS.findIndex(s => s.key === start)); show(start, { focus: false }); }
   else show('start', { focus: false });

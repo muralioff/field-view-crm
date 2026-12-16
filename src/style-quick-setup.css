@@ -168,7 +168,6 @@ button, input, select { font: inherit; }
 .qs-choice:has(input:focus-visible), .qs-card:has(input:focus-visible), .qs-mod-pick:has(input:focus-visible) { outline: 2px solid var(--qs-blue); outline-offset: 3px; }
 .qs-choice-ic { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: #eef0fe; color: var(--qs-blue); font-size: 22px; flex-shrink: 0; }
 .qs-choice-ic.zia { background: var(--qs-zia-bg); color: var(--qs-zia); }
-.qs-choice-ic.explore { background: #e8f6fc; color: #0c99d6; }
 .qs-choice-text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .qs-choice-title { font-size: 16px; font-weight: 600; color: var(--qs-heading); }
 .qs-choice:has(input:checked) .qs-choice-title { color: var(--qs-link); }
@@ -276,6 +275,20 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 .qs-step.done .qs-step-desc { color: var(--qs-para); }
 .qs-step-now { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--qs-link); }
 .qs-step-now::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--qs-link); }
+
+/* Good to know: Visit and Beat, in the rail on every step */
+.qs-terms { margin-top: 28px; padding: 14px; border-radius: 10px; background: #f5f7fd; }
+.qs-terms-h { margin: 0 0 10px; font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--qs-label); }
+.qs-terms dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.qs-term dt { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--qs-heading); }
+.qs-term dd { margin: 2px 0 0 32px; font-size: 12px; line-height: 17px; color: var(--qs-para); }
+.qs-term-ic { width: 24px; height: 24px; border-radius: 6px; background: #e6e9fd; color: var(--qs-blue); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+
+/* Set it up myself: the same steps without Zia */
+.qs-manual .qs-why,
+.qs-manual .qs-zia-chip,
+.qs-manual .qs-zia-inline,
+.qs-manual .qs-tag.zia { display: none; }
 
 .qs-rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 16px; }
 .qs-zia-note { display: flex; gap: 8px; margin: 0; font-size: 12px; line-height: 18px; color: var(--qs-label); }
@@ -404,7 +417,6 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 /* Team */
 .qs-levels { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
 .qs-level { display: flex; align-items: center; gap: 24px; padding: 16px 20px; border-radius: 12px; background: #fff; box-shadow: var(--qs-shadow); }
-.qs-level.locked { background: #fafbfd; }
 .qs-level-text { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; }
 .qs-pills { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; }
 .qs-pill {
@@ -422,7 +434,20 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 }
 .qs-pill:hover { border-color: #c0c8e2; }
 .qs-pill[aria-pressed="true"] { border-color: var(--qs-blue); background: var(--qs-sel-bg); color: var(--qs-link); font-weight: 500; }
-.qs-pill.static { cursor: default; background: #f1f3f9; border-color: transparent; color: var(--qs-label); }
+/* Modules: the address credits the picked modules use */
+.qs-credit-line { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; padding: 10px 14px; border-radius: 8px; background: #f1f6ff; font-size: 13px; line-height: 19px; color: var(--qs-para); }
+.qs-credit-line i { font-size: 16px; margin-top: 1px; color: var(--qs-blue); }
+.qs-credit-line b { font-weight: 600; color: var(--qs-base); }
+.qs-credit-line.over { background: #fff7ec; }
+.qs-credit-line.over i { color: #c26a0a; }
+.qs-credit-line + .qs-hint { margin-top: 10px; }
+#qs-custom-note { margin-top: 14px; }
+
+/* Build screen: what comes with Beat Planner */
+.qs-included { padding: 18px 24px; border-radius: 12px; background: #fff; box-shadow: var(--qs-shadow); }
+.qs-inc-h { margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--qs-heading); }
+.qs-inc-foot { margin: 10px 0 0; font-size: 12px; line-height: 16px; color: var(--qs-label); }
+.qs-included .qs-credits { gap: 8px; }
 .qs-credits { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .qs-credits li { display: flex; gap: 10px; font-size: 13px; line-height: 19px; color: var(--qs-para); }
 .qs-credits i { font-size: 17px; color: var(--qs-blue); margin-top: 1px; }
@@ -443,6 +468,7 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 .qs-steps.build .qs-step { padding-bottom: 22px; }
 .qs-steps.build .qs-step:last-child { padding-bottom: 0; }
 .qs-build-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--qs-ring-soft); font-size: 14px; color: var(--qs-label); }
+.qs-build-main { display: flex; flex-direction: column; gap: 12px; }
 .qs-build-side { display: flex; flex-direction: column; gap: 12px; }
 .qs-video {
   position: relative;

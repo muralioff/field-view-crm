@@ -41,20 +41,11 @@
           <span class="qs-radio" aria-hidden="true"></span>
         </label>
         <label class="qs-choice">
-          <input type="radio" name="qs-start" value="full" />
+          <input type="radio" name="qs-start" value="manual" />
           <span class="qs-choice-ic" aria-hidden="true"><i class="ti ti-adjustments-horizontal"></i></span>
           <span class="qs-choice-text">
             <span class="qs-choice-title">Set it up myself</span>
-            <span class="qs-choice-desc">Every setting, step by step, in the full Planner Configuration.</span>
-          </span>
-          <span class="qs-radio" aria-hidden="true"></span>
-        </label>
-        <label class="qs-choice">
-          <input type="radio" name="qs-start" value="explore" />
-          <span class="qs-choice-ic explore" aria-hidden="true"><i class="ti ti-compass"></i></span>
-          <span class="qs-choice-text">
-            <span class="qs-choice-title">Let me explore first</span>
-            <span class="qs-choice-desc">Look around Beat Planner with example Beats. Set it up when you are ready.</span>
+            <span class="qs-choice-desc">Answer the same few questions yourself, without Zia's suggestions.</span>
           </span>
           <span class="qs-radio" aria-hidden="true"></span>
         </label>
@@ -98,8 +89,17 @@
         <ol class="qs-steps" id="qs-steps"></ol>
       </div>
 
+      <!-- The two words the setup leans on, for admins new to them -->
+      <section class="qs-terms" aria-labelledby="qs-terms-h">
+        <h2 class="qs-terms-h" id="qs-terms-h">Good to know</h2>
+        <dl>
+          <div class="qs-term"><dt><span class="qs-term-ic" aria-hidden="true"><i class="ti ti-map-pin"></i></span>Visit</dt><dd>A planned stop at a customer's location.</dd></div>
+          <div class="qs-term"><dt><span class="qs-term-ic" aria-hidden="true"><i class="ti ti-route"></i></span>Beat</dt><dd>A group of Visits. Beat Planner uses them to build your reps' route.</dd></div>
+        </dl>
+      </section>
+
       <div class="qs-rail-foot">
-        <p class="qs-zia-note"><i class="ti ti-sparkles" aria-hidden="true"></i>Zia filled these in from your CRM. Nothing is saved until you set up Beat Planner on Review.</p>
+        <p class="qs-zia-note" id="qs-rail-note"><i class="ti ti-sparkles" aria-hidden="true"></i><span>Zia filled these in from your CRM. Nothing is saved until you set up Beat Planner on Review.</span></p>
         <a class="qs-exit" href="onboarding.html#home"><i class="ti ti-logout" aria-hidden="true"></i>Exit setup</a>
       </div>
     </aside>
@@ -131,6 +131,8 @@
             </label>
           </fieldset>
 
+          <p class="qs-err" id="qs-model-err" role="alert"></p>
+
           <div class="qs-row-card" id="qs-approval-row" hidden>
             <div class="qs-row-text">
               <span class="qs-row-title" id="qs-approval-l">Managers approve Beats before they start</span>
@@ -149,6 +151,7 @@
 
           <div class="qs-mods" id="qs-mods" role="group" aria-labelledby="qs-modules-h" aria-describedby="qs-mods-err"></div>
           <p class="qs-err" id="qs-mods-err" role="alert"></p>
+          <p class="qs-credit-line" id="qs-mod-credits" aria-live="polite"></p>
           <p class="qs-hint"><i class="ti ti-info-circle" aria-hidden="true"></i>All records of each module are included. Filter them, or add other modules, in Planner Settings.</p>
         </section>
 
@@ -209,14 +212,7 @@
           <p class="qs-why"><span class="qs-zia-chip"><i class="ti ti-sparkles" aria-hidden="true"></i>Zia</span>Zia matched profiles to levels from your roles: managers manage, field users execute.</p>
           <div class="qs-levels" id="qs-levels"></div>
 
-          <section class="qs-block credits" aria-labelledby="qs-cr-h">
-            <h2 class="qs-h2" id="qs-cr-h">Included with Beat Planner</h2>
-            <ul class="qs-credits">
-              <li><i class="ti ti-route" aria-hidden="true"></i><span><b>30 route credits</b> per user every month, to build Beat routes.</span></li>
-              <li><i class="ti ti-map-pin" aria-hidden="true"></i><span><b>1,000 address credits</b> once, to put records on the map. <span id="qs-credit-need"></span></span></li>
-              <li><i class="ti ti-live-photo" aria-hidden="true"></i><span><b>Live Tracking</b> is bought per tracker, in Planner Settings.</span></li>
-            </ul>
-          </section>
+          <p class="qs-hint" id="qs-custom-note"></p>
         </section>
 
         <!-- Review -->
@@ -248,6 +244,7 @@
       <p class="qs-sub">This takes about a minute. You can watch a short tour while you wait.</p>
 
       <div class="qs-build-grid">
+        <div class="qs-build-main">
         <section class="qs-build-card" aria-labelledby="qs-bp-h">
           <div class="qs-progress-head"><span id="qs-bp-h">Setup progress</span><span class="qs-pct" id="qs-build-pct">0%</span></div>
           <div class="qs-bar" role="progressbar" aria-labelledby="qs-bp-h" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qs-build-bar"><span id="qs-build-fill"></span></div>
@@ -257,6 +254,16 @@
             <a class="qs-btn primary" href="beat-list.html" id="qs-launch" aria-disabled="true">Go to Beats <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           </div>
         </section>
+        <section class="qs-included" aria-labelledby="qs-inc-h">
+          <h2 class="qs-inc-h" id="qs-inc-h">Included with Beat Planner</h2>
+          <ul class="qs-credits">
+            <li><i class="ti ti-route" aria-hidden="true"></i><span><b>30 route credits</b> per user each month</span></li>
+            <li><i class="ti ti-map-pin" aria-hidden="true"></i><span><b>1,000 address credits</b>, once <span id="qs-inc-addr"></span></span></li>
+            <li><i class="ti ti-live-photo" aria-hidden="true"></i><span><b>Live Tracking</b> is bought per tracker</span></li>
+          </ul>
+          <p class="qs-inc-foot">Buy more in Planner Settings.</p>
+        </section>
+        </div>
 
         <div class="qs-build-side">
           <button class="qs-video" type="button" data-soon="The tour video">
@@ -267,6 +274,7 @@
           <button class="qs-res" type="button" data-soon="The product walkthrough"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-device-desktop-analytics"></i></span><span class="qs-res-t">Product walkthrough</span><span class="qs-res-a">Start tour <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
           <button class="qs-res" type="button" data-soon="Help resources"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-book-2"></i></span><span class="qs-res-t">Help resources and FAQs</span><span class="qs-res-a">Explore help <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
           <button class="qs-res" type="button" data-soon="Requesting a demo"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-calendar-event"></i></span><span class="qs-res-t">Request a demo</span><span class="qs-res-a">Request demo <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
+
         </div>
       </div>
     </div>
