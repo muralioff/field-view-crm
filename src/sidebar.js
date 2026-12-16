@@ -207,7 +207,7 @@
       window.parent.postMessage({ source: 'bp-sidebar', action }, location.origin);
       return;
     }
-    if (!handled) location.href = action === 'install' ? 'onboarding.html#install' : 'onboarding.html#setup';
+    if (!handled) location.href = action === 'install' ? 'onboarding.html#install' : 'onboarding.html#home';
   }
 
   document.addEventListener('mousedown', e => {
