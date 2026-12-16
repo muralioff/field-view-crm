@@ -476,6 +476,26 @@
   $('qs-launch').addEventListener('click', e => {
     if ($('qs-launch').getAttribute('aria-disabled') === 'true') e.preventDefault();
   });
+  /* The tour video, Beat_planner_Intro.mp4 on WorkDrive.
+     TOUR_EMBED plays it in the card. It must be the file's embed link
+     (workdrive.zohoexternal.in/embed/…, from Share > External Share
+     Links with Embed turned on): the plain share link refuses to show
+     inside another page. Until it is set, the card opens the share
+     link in a new tab. */
+  const TOUR_SHARE = 'https://workdrive.zohoexternal.in/external/e7774f655264bd38b9497cc00c72bca46ddd8b9d27dcd8fe95286ae07d8045be';
+  const TOUR_EMBED = 'https://workdrive.zohoexternal.in/embed/senrq1bd0ed2b5a1145fe821a96771a706baa?toolbar=false&appearance=light&themecolor=green';
+  if (!TOUR_EMBED) $('qs-video').setAttribute('aria-label', 'Play Get to know Beat Planner, 2 minutes 10 seconds (opens in a new tab)');
+  $('qs-video').addEventListener('click', () => {
+    if (!TOUR_EMBED) { window.open(TOUR_SHARE, '_blank', 'noopener'); return; }
+    const frame = document.createElement('iframe');
+    frame.className = 'qs-video-frame';
+    frame.src = TOUR_EMBED;
+    frame.title = 'Get to know Beat Planner (video)';
+    frame.allow = 'autoplay; fullscreen; picture-in-picture';
+    frame.allowFullscreen = true;
+    $('qs-video-wrap').replaceChildren(frame);
+    frame.focus();
+  });
   document.querySelectorAll('[data-soon]').forEach(b => b.addEventListener('click', () =>
     toast(`${b.dataset.soon} is not in this prototype.`)));
 

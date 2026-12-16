@@ -205,11 +205,16 @@
         </div>
 
         <div class="qs-build-side">
-          <button class="qs-video" type="button" data-soon="The tour video">
-            <span class="qs-video-art" aria-hidden="true"><img src="src/onboarding/illustration.png" alt="" /></span>
-            <span class="qs-video-play" aria-hidden="true"><i class="ti ti-player-play-filled"></i></span>
-            <span class="qs-video-cap"><b>Get to know Beat Planner</b><span>2:10</span></span>
-          </button>
+          <!-- The tour: a cover until clicked, then the WorkDrive player in its place -->
+          <div class="qs-video-wrap" id="qs-video-wrap">
+            <button class="qs-video" type="button" id="qs-video" aria-label="Play Get to know Beat Planner, 2 minutes 10 seconds">
+              <span class="qs-video-art" aria-hidden="true"><img src="src/onboarding/tour-cover.webp" alt="" /></span>
+              <span class="qs-video-play" aria-hidden="true">
+                <svg width="22" height="24" viewBox="0 0 22 24" focusable="false"><path d="M3 1.8c0-1.4 1.5-2.2 2.7-1.5l15 9.8c1.1.7 1.1 2.3 0 3l-15 9.8C4.5 23.6 3 22.8 3 21.4V1.8z" fill="#fff"/></svg>
+              </span>
+              <span class="qs-video-cap"><b>Get to know Beat Planner</b><span>2:10</span></span>
+            </button>
+          </div>
           <button class="qs-res" type="button" data-soon="The product walkthrough"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-device-desktop-analytics"></i></span><span class="qs-res-t">Product walkthrough</span><span class="qs-res-a">Start tour <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
           <button class="qs-res" type="button" data-soon="Help resources"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-book-2"></i></span><span class="qs-res-t">Help resources and FAQs</span><span class="qs-res-a">Explore help <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
           <button class="qs-res" type="button" data-soon="Requesting a demo"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-calendar-event"></i></span><span class="qs-res-t">Request a demo</span><span class="qs-res-a">Request demo <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
