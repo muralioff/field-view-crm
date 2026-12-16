@@ -1,21 +1,20 @@
 /* ============================================================
    Quick Setup — full screen, Zia-assisted
-   quick-setup.html. Start → Zia reads the CRM → four questions →
-   Review → Build → Beats list. Set it up myself asks the same four
-   questions with nothing filled in.
+   quick-setup.html. Opens on the first of four questions, each filled
+   in by Zia → Build (setup progress) → Beat Planner Home.
 
    Zia's answers (ZIA below) stand in for what it would read from the
    CRM: roles, modules with addresses, recent meetings, profiles. Every
    step opens filled in, so the admin only checks and confirms; nothing
-   reaches the planner until Set up Beat Planner on Review.
+   reaches the planner until Set up Beat Planner on the last step.
 
    Saves to the wizard state (Planner, src/planner-wizard.js) in the
    same shape as the full Planner Configuration, and the permissions
    to the same store as Planner Settings (bp-permissions).
 
    Each screen has a hash so a review can open straight on it:
-   #start #scan #model #modules #visits #team #review #build
-   #manual opens Set it up myself on its first question
+   #model #modules #visits #team #build
+   #manual asks the same questions with nothing filled in
    ============================================================ */
 (function () {
   const $ = id => document.getElementById(id);
@@ -86,17 +85,14 @@
     { key: 'modules', title: 'Modules',         desc: 'Records reps visit.' },
     { key: 'visits',  title: 'Visits',          desc: 'Visit types and check-in.' },
     { key: 'team',    title: 'Team access',     desc: 'Profiles for each level.' },
-    { key: 'review',  title: 'Review',          desc: 'Check and set up.' },
   ];
-  const SCREENS = ['start', 'scan', ...STEPS.map(s => s.key), 'build'];
-  let screen = 'start';
+  const SCREENS = [...STEPS.map(s => s.key), 'build'];
+  let screen = 'model';
   let furthest = 0;            // the furthest step reached, for the rail
 
   function show(next, { focus = true } = {}) {
     screen = next;
     const stepIndex = STEPS.findIndex(s => s.key === next);
-    $('qs-start').hidden = next !== 'start';
-    $('qs-scan').hidden = next !== 'scan';
     $('qs-build').hidden = next !== 'build';
     $('qs-shell').hidden = stepIndex < 0;
     STEPS.forEach(s => { $('qs-' + s.key).hidden = s.key !== next; });
@@ -104,8 +100,9 @@
       furthest = Math.max(furthest, stepIndex);
       draw[next]();
       drawRail(stepIndex);
-      $('qs-back').textContent = 'Back';
-      $('qs-next').textContent = next === 'review' ? 'Set up Beat Planner' : 'Continue';
+      /* The first question has nothing before it; Exit setup is in the rail */
+      $('qs-back').hidden = stepIndex === 0;
+      $('qs-next').textContent = stepIndex === STEPS.length - 1 ? 'Set up Beat Planner' : 'Continue';
       $('qs-scroll').scrollTop = 0;
     }
     try { history.replaceState(null, '', '#' + next); } catch { /* file:// */ }
@@ -150,30 +147,7 @@
     if (b) show(b.dataset.go);
   });
 
-  /* ── Start ─────────────────────────────────────────── */
-  $('qs-start-go').addEventListener('click', () => {
-    const pick = document.querySelector('input[name="qs-start"]:checked').value;
-    startDraft(pick);
-    if (pick === 'manual') show('model');
-    else scan();
-  });
-
-  /* ── Zia reads the CRM ─────────────────────────────── */
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function scan() {
-    show('scan');
-    const items = [...document.querySelectorAll('#qs-scan-list li')];
-    items.forEach(li => li.className = '');
-    items[0].className = 'busy';
-    let i = 0;
-    const tick = () => {
-      items[i].className = 'done';
-      i += 1;
-      if (i < items.length) { items[i].className = 'busy'; setTimeout(tick, reduced ? 150 : 650); }
-      else setTimeout(() => show('model'), reduced ? 150 : 500);
-    };
-    setTimeout(tick, reduced ? 150 : 650);
-  }
 
   /* ── Shared bits ───────────────────────────────────── */
   function setSwitch(btn, on) { btn.setAttribute('aria-checked', String(on)); }
@@ -393,32 +367,6 @@
     return true;
   }
 
-  /* ── Review ────────────────────────────────────────── */
-  draw.review = () => {
-    const mods = D.modules.filter(m => m.on);
-    const rows = [
-      ['model', 'Operating model', [D.model === 'top-down' ? 'Top-Down: managers plan Beats for reps.' : 'Bottom-Up: reps plan their own Beats.',
-        ...(D.model === 'bottom-up' ? [D.approval ? 'Managers approve Beats within 24 hours.' : 'No approval needed.'] : [])]],
-      ['modules', 'Modules', mods.map(m => `${m.module}, using the ${m.address} address`)],
-      ['visits', 'Visits', [
-        D.visitTypes.map(v => `${v.name.trim()} (${v.duration} min)`).join(', '),
-        `Check in within ${D.radius} m, ${D.auto ? 'automatically' : 'by the rep'}.`,
-        D.adhoc ? `Ad hoc Visits allowed${D.adhocApproval && D.model === 'bottom-up' && D.approval ? ', with approval' : ''}.` : 'No ad hoc Visits.',
-      ]],
-      ['team', 'Team access', LEVELS.map(l => `${l.title}: ${D.perms[l.key].join(', ') || 'no one'}`)],
-    ];
-    $('qs-review-list').innerHTML = rows.map(([key, title, lines]) => `
-      <section class="qs-rv" aria-labelledby="qs-rv-${key}">
-        <div class="qs-rv-head"><h2 class="qs-h2" id="qs-rv-${key}">${esc(title)}</h2>
-          <button class="qs-link" type="button" data-go="${key}" aria-label="Change ${esc(title)}">Change</button></div>
-        <ul>${lines.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      </section>`).join('');
-  };
-  $('qs-review-list').addEventListener('click', e => {
-    const b = e.target.closest('[data-go]');
-    if (b) show(b.dataset.go);
-  });
-
   /* ── Footer ────────────────────────────────────────── */
   const valid = {
     model: () => {
@@ -435,17 +383,16 @@
     },
     visits: validateVisits,
     team: validateTeam,
-    review: () => true,
   };
   $('qs-next').addEventListener('click', () => {
     if (!valid[screen]()) return;
     const i = STEPS.findIndex(s => s.key === screen);
-    if (screen === 'review') build();
+    if (i === STEPS.length - 1) build();
     else show(STEPS[i + 1].key);
   });
   $('qs-back').addEventListener('click', () => {
     const i = STEPS.findIndex(s => s.key === screen);
-    show(i === 0 ? 'start' : STEPS[i - 1].key);
+    if (i > 0) show(STEPS[i - 1].key);
   });
 
   /* ── Save: the draft becomes the planner ───────────── */
@@ -546,8 +493,7 @@
   const start = location.hash.slice(1);
   startDraft(start === 'manual' ? 'manual' : 'zia');
   if (start === 'manual') show('model', { focus: false });
-  else if (start === 'scan') scan();
   else if (start === 'build') build();
   else if (SCREENS.includes(start)) { furthest = Math.max(0, STEPS.findIndex(s => s.key === start)); show(start, { focus: false }); }
-  else show('start', { focus: false });
+  else show('model', { focus: false });
 })();

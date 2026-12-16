@@ -12,69 +12,16 @@
   Quick Setup, full screen. Opens from the Installed card's Go to Setup
   and from Beat Planner Home's Configure Beat Planner (onboarding.html).
 
-  Start (how to set up) → Zia reads the CRM → Operating model → Modules
-  → Visits → Team access → Review → Build (setup progress) → Beats list.
+  Operating model → Modules → Visits → Team access → Build (setup
+  progress) → Beat Planner Home.
   Zia fills every step in from the CRM; the admin checks and confirms.
   Layout and progress follow the Zoho CRM onboarding references
   (industry picker, "How would you like to start?", setup progress).
 -->
 <body>
 
-  <!-- ═══ Start: how to set up ═══ -->
-  <main class="qs-center" id="qs-start" data-screen="start">
-    <div class="qs-center-col">
-      <div class="qs-brand">
-        <img src="src/onboarding/logo-pin.svg" alt="" width="29" height="40" />
-        <span class="qs-brand-text"><span class="qs-brand-name">Beat Planner</span><span class="qs-brand-for">for Zoho CRM</span></span>
-      </div>
-      <h1 class="qs-h1" tabindex="-1">How would you like to set up Beat Planner?</h1>
-      <p class="qs-sub">Pick a starting point. You can change everything later in Planner Settings.</p>
-
-      <fieldset class="qs-choices" aria-label="How to set up">
-        <label class="qs-choice">
-          <input type="radio" name="qs-start" value="zia" checked />
-          <span class="qs-choice-ic zia" aria-hidden="true"><i class="ti ti-sparkles"></i></span>
-          <span class="qs-choice-text">
-            <span class="qs-choice-title">Quick setup with Zia <span class="qs-tag">Recommended</span></span>
-            <span class="qs-choice-desc">Zia reads your CRM and fills in every answer. You check them and confirm. About 2 minutes.</span>
-          </span>
-          <span class="qs-radio" aria-hidden="true"></span>
-        </label>
-        <label class="qs-choice">
-          <input type="radio" name="qs-start" value="manual" />
-          <span class="qs-choice-ic" aria-hidden="true"><i class="ti ti-adjustments-horizontal"></i></span>
-          <span class="qs-choice-text">
-            <span class="qs-choice-title">Set it up myself</span>
-            <span class="qs-choice-desc">Answer the same few questions yourself, without Zia's suggestions.</span>
-          </span>
-          <span class="qs-radio" aria-hidden="true"></span>
-        </label>
-      </fieldset>
-
-      <div class="qs-center-foot">
-        <a class="qs-btn ghost" href="onboarding.html#home">Back</a>
-        <button class="qs-btn primary" type="button" id="qs-start-go">Continue</button>
-      </div>
-    </div>
-  </main>
-
-  <!-- ═══ Zia reads the CRM ═══ -->
-  <main class="qs-center" id="qs-scan" data-screen="scan" hidden>
-    <div class="qs-center-col narrow">
-      <div class="qs-zia-orb" aria-hidden="true"><i class="ti ti-sparkles"></i></div>
-      <h1 class="qs-h1" tabindex="-1">Zia is reading your CRM</h1>
-      <p class="qs-sub">So you only check answers instead of typing them.</p>
-      <ul class="qs-scan-list" id="qs-scan-list" aria-live="polite">
-        <li data-i="0"><span class="qs-scan-mark" aria-hidden="true"></span>Roles and reporting lines <em>3 managers, 18 reps</em></li>
-        <li data-i="1"><span class="qs-scan-mark" aria-hidden="true"></span>Modules with addresses <em>4 modules, 6,480 records</em></li>
-        <li data-i="2"><span class="qs-scan-mark" aria-hidden="true"></span>Meetings and calls from the last 90 days <em>1,126 activities</em></li>
-        <li data-i="3"><span class="qs-scan-mark" aria-hidden="true"></span>Profiles and users <em>5 profiles, 21 users</em></li>
-      </ul>
-    </div>
-  </main>
-
-  <!-- ═══ The four questions and Review ═══ -->
-  <div class="qs-shell" id="qs-shell" hidden>
+  <!-- ═══ The four questions ═══ -->
+  <div class="qs-shell" id="qs-shell">
 
     <!-- Progress rail -->
     <aside class="qs-rail" aria-label="Setup progress">
@@ -99,7 +46,7 @@
       </section>
 
       <div class="qs-rail-foot">
-        <p class="qs-zia-note" id="qs-rail-note"><i class="ti ti-sparkles" aria-hidden="true"></i><span>Zia filled these in from your CRM. Nothing is saved until you set up Beat Planner on Review.</span></p>
+        <p class="qs-zia-note" id="qs-rail-note"><i class="ti ti-sparkles" aria-hidden="true"></i><span>Zia filled these in from your CRM. Nothing is saved until you click Set up Beat Planner.</span></p>
         <a class="qs-exit" href="onboarding.html#home"><i class="ti ti-logout" aria-hidden="true"></i>Exit setup</a>
       </div>
     </aside>
@@ -214,14 +161,6 @@
 
           <p class="qs-hint" id="qs-custom-note"></p>
         </section>
-
-        <!-- Review -->
-        <section class="qs-step-panel" id="qs-review" data-screen="review" hidden aria-labelledby="qs-review-h">
-          <p class="qs-eyebrow">Review</p>
-          <h1 class="qs-h1" id="qs-review-h" tabindex="-1">Ready to set up Beat Planner</h1>
-          <p class="qs-sub">Check your answers. You can change any of them later in Planner Settings.</p>
-          <div class="qs-review" id="qs-review-list"></div>
-        </section>
       </div>
 
       <footer class="qs-foot">
@@ -251,7 +190,7 @@
           <ol class="qs-steps build" id="qs-build-steps"></ol>
           <div class="qs-build-foot">
             <span id="qs-build-note">Available when setup finishes</span>
-            <a class="qs-btn primary" href="beat-list.html" id="qs-launch" aria-disabled="true">Go to Beats <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+            <a class="qs-btn primary" href="home.html" id="qs-launch" aria-disabled="true">Go to Beat Planner <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           </div>
         </section>
         <section class="qs-included" aria-labelledby="qs-inc-h">
