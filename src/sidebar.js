@@ -12,9 +12,9 @@
    the page is the CRM itself: the logo reads Zoho CRM, the Beat Planner
    items leave the navigation, and Beat Planner is listed under Ready to
    install until it is installed (sessionStorage bp-installed). Picking
-   it raises 'bp-app' on window ({ action: 'install' | 'open' }) and, in
-   a frame, posts the same to the parent; with no listener it opens the
-   onboarding or the app.
+   it raises 'bp-app' on window ({ action: 'install' | 'open' }), which
+   src/install-flow.js answers on CRM Home; with no listener it opens
+   the install dialog or Beat Planner.
    ============================================================ */
 (function () {
   /* Content keys (src/strings.js) where the page loads them; the text
@@ -203,11 +203,7 @@
   function announce(action) {
     const evt = new CustomEvent('bp-app', { detail: { action }, cancelable: true });
     const handled = !window.dispatchEvent(evt);
-    if (window.parent !== window) {
-      window.parent.postMessage({ source: 'bp-sidebar', action }, location.origin);
-      return;
-    }
-    if (!handled) location.href = action === 'install' ? 'onboarding.html#install' : 'onboarding.html#home';
+    if (!handled) location.href = action === 'install' ? 'home.html?app=crm&stage=install' : 'onboarding.html#home';
   }
 
   document.addEventListener('mousedown', e => {
