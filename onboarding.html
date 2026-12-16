@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onboarding — Beat Planner</title>
+  <link rel="stylesheet" href="src/fonts.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="src/sidebar.css" />
+  <link rel="stylesheet" href="src/topbar.css" />
+  <link rel="stylesheet" href="src/style-planner-shared.css" />
+  <link rel="stylesheet" href="src/style-planner-wizard.css" />
+  <link rel="stylesheet" href="src/style-planner-config.css" />
+  <link rel="stylesheet" href="src/style-module-modal-b.css" />
+  <link rel="stylesheet" href="src/style-visit-types.css" />
+  <link rel="stylesheet" href="src/style-planner-settings.css" />
+  <link rel="stylesheet" href="src/style-onboarding.css" />
+</head>
+<!--
+  Onboarding — from install to a configured planner
+  Figma BP-Internal 2:39130 (Onboarding): the CRM Home's app switcher
+  (Beat Planner under Ready to install, src/sidebar.js) → install →
+  installing → installed → Beat Planner's first home. Quick Setup and User
+  Permission follow the PM's prototype (install.html), built from the
+  wizard's own components.
+
+  Stages (data-stage on <body>): crm · install · loading · success ·
+  app (empty home) · welcome · quick · perms
+-->
+<body data-stage="crm">
+
+  <!-- ═══ CRM side: the CRM's own Home (home.html?app=crm), with the
+       install dialogs drawn over it on a 1440 × 900 frame scaled to the window ═══ -->
+  <div class="ob-crm" id="ob-crm">
+    <iframe class="ob-crm-page" id="ob-crm-page" src="home.html?app=crm" title="Zoho CRM Home"></iframe>
+    <div class="ob-dim" id="ob-dim" hidden></div>
+    <div class="ob-frame" id="ob-frame">
+
+      <!-- Install (2:39140) -->
+      <section class="ob-install" id="ob-install" role="dialog" aria-modal="true" aria-labelledby="ob-install-title" hidden>
+        <div class="ob-install-bg" aria-hidden="true"><img src="src/onboarding/install-bg.png" alt="" /></div>
+        <button class="ob-close ob-install-close" type="button" data-close aria-label="Close">
+          <img src="src/onboarding/close.svg" alt="" />
+        </button>
+
+        <div class="ob-logo">
+          <img class="ob-logo-pin" src="src/onboarding/logo-pin.svg" alt="" />
+          <h2 class="ob-logo-name" id="ob-install-title">Beat Planner</h2>
+          <img class="ob-logo-for" src="src/onboarding/logo-for-zoho-crm.svg" alt="for Zoho CRM" />
+        </div>
+
+        <div class="ob-install-copy">
+          <p class="ob-install-head">Dive into the <span>Beat Planner</span> and discover a smarter way to plan<br />your field visits!</p>
+          <ul class="ob-bullets">
+            <li><img src="src/onboarding/bullet.svg" alt="" />Plan daily beats for your reps with visits, routes and timings.</li>
+            <li><img src="src/onboarding/bullet.svg" alt="" />See every customer on a map and build routes in a few clicks.</li>
+            <li><img src="src/onboarding/bullet.svg" alt="" />Distribute beat plans across reps and modules in one go.</li>
+            <li><img src="src/onboarding/bullet.svg" alt="" />Track each day live, from Start Day to the last visit completed.</li>
+            <li><img src="src/onboarding/bullet.svg" alt="" />Set visit types and field rules that fit the way your team works.</li>
+          </ul>
+        </div>
+
+        <button class="ob-install-btn" type="button" id="ob-install-btn">
+          <img src="src/onboarding/install-icon.svg" alt="" />Install Beat Planner
+        </button>
+
+        <div class="ob-install-art" aria-hidden="true"><img src="src/onboarding/illustration.png" alt="" /></div>
+      </section>
+
+      <!-- Installing (2:39196) -->
+      <section class="ob-card ob-loading" id="ob-loading" role="dialog" aria-modal="true" aria-labelledby="ob-loading-title" hidden>
+        <div class="ob-card-bg" aria-hidden="true"></div>
+        <img class="ob-route" src="src/onboarding/route-loader.gif" alt="" />
+        <h2 class="ob-card-title ob-loading-title" id="ob-loading-title">Installing Beat Planner App...</h2>
+        <p class="ob-loading-text" role="status">This might take a few minutes. We will notify once installed.</p>
+        <div class="ob-loading-links">
+          <button class="ob-ulink" type="button" id="ob-minimize">Minimize</button>
+          <span class="ob-sep" aria-hidden="true"></span>
+          <button class="ob-ulink" type="button" id="ob-cancel-install">Cancel</button>
+        </div>
+      </section>
+
+      <!-- Installed (2:39268) -->
+      <section class="ob-card ob-success" id="ob-success" role="dialog" aria-modal="true" aria-labelledby="ob-success-title" hidden>
+        <div class="ob-card-bg" aria-hidden="true"></div>
+        <div class="ob-success-glow" aria-hidden="true"></div>
+        <img class="ob-spark s1" src="src/onboarding/spark-1.svg" alt="" />
+        <img class="ob-spark s2" src="src/onboarding/spark-2.svg" alt="" />
+        <img class="ob-spark s3" src="src/onboarding/spark-3.svg" alt="" />
+        <img class="ob-spark s4" src="src/onboarding/spark-4.svg" alt="" />
+        <img class="ob-tick" src="src/onboarding/success-tick.svg" alt="" />
+        <button class="ob-close ob-success-close" type="button" data-close aria-label="Close">
+          <img src="src/onboarding/close.svg" alt="" />
+        </button>
+        <h2 class="ob-card-title ob-success-title" id="ob-success-title">Beat Planner Installed Successfully</h2>
+        <div class="ob-success-links">
+          <button class="ob-link" type="button" id="ob-go-setup">
+            <span class="ob-ic16 ob-ic-settings" aria-hidden="true">
+              <img class="o" src="src/onboarding/icon-settings-outer.svg" alt="" />
+              <img class="i" src="src/onboarding/icon-settings-inner.svg" alt="" />
+            </span>Go to Setup
+          </button>
+          <span class="ob-sep" aria-hidden="true"></span>
+          <button class="ob-link" type="button" id="ob-invite">
+            <span class="ob-ic16 ob-ic-users" aria-hidden="true"><img src="src/onboarding/icon-users.svg" alt="" /></span>Invite Users
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ═══ CRM Setup: Beat Planner › Planner Configuration ═══ -->
+  <div class="pc-app ob-app" id="ob-app">
+    <!-- CRM Setup's own navigation (Figma BP-Internal 2:39361) -->
+    <aside class="ob-setup-nav" aria-label="Setup">
+      <div class="ob-sn-top">
+        <a class="ob-sn-back" href="home.html?app=crm"><i class="ti ti-arrow-left" aria-hidden="true"></i>Setup Home</a>
+        <button class="ob-sn-filter" type="button" aria-label="Filter"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></button>
+      </div>
+      <label class="ob-sn-search"><i class="ti ti-search" aria-hidden="true"></i><input type="text" placeholder="Search" aria-label="Search Setup" /></label>
+      <nav>
+        <ul class="ob-sn-list">
+          <li class="ob-sn-group">
+            <button class="ob-sn-head" type="button" aria-expanded="true"><i class="ti ti-sparkles" aria-hidden="true"></i><span>General</span><i class="ti ti-chevron-up ob-sn-caret" aria-hidden="true"></i></button>
+            <ul class="ob-sn-sub">
+              <li><a class="ob-sn-item" href="#">Personal Settings</a></li>
+              <li><a class="ob-sn-item" href="#">Company Details</a></li>
+              <li><a class="ob-sn-item" href="#">Calendar Booking</a></li>
+              <li><a class="ob-sn-item" href="#">Motivator</a></li>
+            </ul>
+          </li>
+          <li class="ob-sn-group">
+            <button class="ob-sn-head" type="button" aria-expanded="false"><i class="ti ti-shield-check" aria-hidden="true"></i><span>Security Control</span><i class="ti ti-chevron-down ob-sn-caret" aria-hidden="true"></i></button>
+          </li>
+          <li class="ob-sn-group">
+            <button class="ob-sn-head" type="button" aria-expanded="false"><i class="ti ti-messages" aria-hidden="true"></i><span>Channels</span><i class="ti ti-chevron-down ob-sn-caret" aria-hidden="true"></i></button>
+          </li>
+          <li class="ob-sn-group">
+            <button class="ob-sn-head" type="button" aria-expanded="true"><i class="ti ti-settings" aria-hidden="true"></i><span>Customization</span><i class="ti ti-chevron-up ob-sn-caret" aria-hidden="true"></i></button>
+            <ul class="ob-sn-sub">
+              <li><a class="ob-sn-item" href="#">Modules and Fields</a></li>
+              <li><a class="ob-sn-item" href="#">Templates</a></li>
+              <li><a class="ob-sn-item" href="#">Pipelines</a></li>
+              <li><a class="ob-sn-item" href="#">Wizards</a></li>
+              <li><a class="ob-sn-item" href="#">Customize Home Page</a></li>
+              <li><a class="ob-sn-item" href="#">Translations</a></li>
+              <li><a class="ob-sn-item" href="#">Copy Customization</a></li>
+              <li><a class="ob-sn-item" href="#">Canvas</a></li>
+            </ul>
+          </li>
+          <li class="ob-sn-group" id="ob-sn-bp" hidden>
+            <button class="ob-sn-head" type="button" aria-expanded="true"><i class="ti ti-map-pin" aria-hidden="true"></i><span>Beat Planner</span><i class="ti ti-chevron-up ob-sn-caret" aria-hidden="true"></i></button>
+            <ul class="ob-sn-sub">
+              <li><a class="ob-sn-item active" href="#" aria-current="page">Planner Configuration</a></li>
+            </ul>
+          </li>
+          <li class="ob-sn-group">
+            <button class="ob-sn-head" type="button" aria-expanded="false"><i class="ti ti-git-branch" aria-hidden="true"></i><span>Process Management</span><i class="ti ti-chevron-down ob-sn-caret" aria-hidden="true"></i></button>
+          </li>
+          <li class="ob-sn-group">
+            <button class="ob-sn-head" type="button" aria-expanded="false"><i class="ti ti-database" aria-hidden="true"></i><span>Data Administration</span><i class="ti ti-chevron-down ob-sn-caret" aria-hidden="true"></i></button>
+          </li>
+          <li class="ob-sn-group">
+            <button class="ob-sn-head" type="button" aria-expanded="false"><i class="ti ti-brain" aria-hidden="true"></i><span>Zia</span><i class="ti ti-chevron-down ob-sn-caret" aria-hidden="true"></i></button>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="pc-main" id="ob-setup-main">
+      <header class="bp-topbar">
+        <h1 class="bp-topbar-title">Setup</h1>
+        <div class="bp-search">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input type="text" placeholder="Search records" aria-label="Search records" />
+        </div>
+        <div class="bp-topbar-icons">
+          <button class="bp-tb-btn plus" aria-label="Add"><i class="ti ti-plus"></i></button>
+          <button class="bp-tb-btn" aria-label="Zia"><i class="ti ti-sparkles"></i></button>
+          <button class="bp-tb-btn" aria-label="Notifications"><i class="ti ti-bell"></i><span class="bp-tb-badge">5</span></button>
+          <button class="bp-tb-btn" aria-label="Calendar"><i class="ti ti-calendar"></i></button>
+          <button class="bp-tb-btn" aria-label="Help"><i class="ti ti-help-circle"></i></button>
+          <button class="bp-tb-btn" aria-label="Settings"><i class="ti ti-settings"></i></button>
+          <div class="bp-avatar-photo">M</div>
+          <button class="bp-tb-btn" aria-label="Apps"><i class="ti ti-grid-dots"></i></button>
+        </div>
+      </header>
+
+      <!-- Before Quick Setup is done (2:39361) -->
+      <section class="ob-empty" id="ob-empty" aria-labelledby="ob-empty-text" hidden>
+        <div class="ob-empty-col">
+          <div class="ob-empty-art" aria-hidden="true"><img src="src/onboarding/illustration.png" alt="" /></div>
+          <p class="ob-empty-text" id="ob-empty-text">Plan and create Beats for your Field Sales Representatives. Generate optimized route for efficient coverage and timely visits of your contacts</p>
+          <button class="pc-btn primary" type="button" id="ob-configure">Configure Beat Planner</button>
+        </div>
+      </section>
+
+      <!-- After Quick Setup: the planner card from Planner Settings -->
+      <div class="pc-content" id="ob-configured" hidden>
+        <div class="pc-body">
+          <div class="pst-card" id="ob-card">
+            <div class="pst-card-head">
+              <span class="pst-name" id="ob-card-name"></span>
+              <span class="pst-tag">Active</span>
+            </div>
+            <div>
+              <div class="pst-label">Modules</div>
+              <div class="pst-modules" id="ob-card-modules"></div>
+            </div>
+            <dl class="pst-stats" id="ob-card-stats"></dl>
+            <a class="pst-edit" href="planner-config.html" aria-label="Edit planner" title="Edit">
+              <i class="ti ti-pencil" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══ Popups over Setup ═══ -->
+  <div class="ob-pop" id="ob-pop-welcome" hidden>
+    <div class="ob-pop-box ob-welcome-box" role="dialog" aria-modal="true" aria-labelledby="ob-welcome-title">
+      <!-- Welcome: what a Visit and a Beat are (PM prototype) -->
+      <section class="ob-welcome" id="ob-welcome">
+        <div class="ob-welcome-art" aria-hidden="true"><div class="ob-welcome-crop"><img src="src/onboarding/illustration.png" alt="" /></div></div>
+        <div class="ob-welcome-copy">
+          <h2 class="ob-welcome-title" id="ob-welcome-title">Welcome to Beat Planner</h2>
+          <p class="ob-welcome-tag">Plan, visit, and track.</p>
+          <p class="ob-welcome-body">Use Visits and Beats to plan and manage your team's field activities.</p>
+          <div class="ob-welcome-cards">
+            <div class="ob-wcard">
+              <span class="ob-wcard-ic" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
+              <div><h3>Visit</h3><p>A planned stop at a customer's location.</p></div>
+            </div>
+            <div class="ob-wcard">
+              <span class="ob-wcard-ic" aria-hidden="true"><i class="ti ti-route"></i></span>
+              <div><h3>Beat</h3><p>A group of Visits. Beat Planner uses them to build your reps' route.</p></div>
+            </div>
+          </div>
+          <button class="pc-btn primary" type="button" id="ob-get-started">Get Started</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="ob-pop" id="ob-pop-wizard" hidden>
+    <div class="ob-pop-box ob-wizard-box" role="dialog" aria-modal="true" aria-label="Quick Setup">
+      <!-- Quick Setup · User Permission -->
+      <div class="pc-content ob-wizard" id="ob-wizard">
+        <div class="pc-body">
+          <div class="ob-wz-head">
+            <nav class="pc-stepper" aria-label="Setup steps">
+              <div class="pc-step active" id="ob-step-1" aria-current="step"><span class="pc-marker" aria-hidden="true"></span><span>Quick Setup</span></div>
+              <div class="pc-step idle" id="ob-step-2"><span class="pc-marker" aria-hidden="true"></span><span>User Permission</span></div>
+            </nav>
+            <button class="pc-btn default" type="button" id="ob-skip">Skip</button>
+          </div>
+
+          <!-- Step 1: Quick Setup -->
+          <div class="ob-panel" id="ob-quick">
+            <p class="ob-intro">
+              Set up your Beat Planner so that your team can plan and execute Beats. You can change all of this later in Planner Settings.
+              <a class="pc-link-btn ob-full" href="planner-config.html" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i>Full Configuration</a>
+            </p>
+
+            <section class="ob-qcard" aria-labelledby="ob-om-title">
+              <h2 class="ob-qh" id="ob-om-title">Operating Model</h2>
+              <div class="pc-models" role="group" aria-labelledby="ob-om-title" id="ob-models">
+                <button class="pc-model" type="button" data-model="top-down" aria-pressed="true">
+                  <img src="src/model-topdown.svg" class="pc-model-icon flip" width="34" height="36" alt="" aria-hidden="true" />
+                  <span class="pc-model-text">
+                    <span class="pc-model-title">Top-Down</span>
+                    <span class="pc-model-desc">Managers create Beats and assign them to reps.</span>
+                  </span>
+                  <img src="src/icon-selected-tick.svg" class="pc-model-check" width="20" height="20" alt="" aria-hidden="true" />
+                </button>
+                <button class="pc-model" type="button" data-model="bottom-up" aria-pressed="false">
+                  <img src="src/model-bottomup.svg" class="pc-model-icon" width="36" height="36" alt="" aria-hidden="true" />
+                  <span class="pc-model-text">
+                    <span class="pc-model-title">Bottom-Up</span>
+                    <span class="pc-model-desc">Reps create their own Beats, with or without manager approval.</span>
+                  </span>
+                  <img src="src/icon-selected-tick.svg" class="pc-model-check" width="20" height="20" alt="" aria-hidden="true" />
+                </button>
+              </div>
+
+              <!-- Bottom-Up only -->
+              <div class="ob-sub" id="ob-approval-wrap" hidden>
+                <div class="ob-line">
+                  <span class="ob-tl" id="ob-approval-label">Require Approval</span>
+                  <button class="pw-info" type="button" aria-label="About Require Approval" aria-describedby="ob-tip-approval">
+                    <img src="src/info-circle.svg" alt="" />
+                    <span class="pw-tip" role="tooltip" id="ob-tip-approval">Beats created by reps need the manager's approval</span>
+                  </button>
+                  <button class="pw-switch" type="button" role="switch" aria-checked="false" aria-labelledby="ob-approval-label" id="ob-approval"></button>
+                </div>
+                <div class="ob-sum" id="ob-approval-sum" hidden>
+                  <span class="ob-sum-txt" id="ob-approval-txt"></span>
+                  <button class="pc-link-btn" type="button" id="ob-approval-edit">Edit</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="ob-qcard" aria-labelledby="ob-mod-title">
+              <div class="ob-qh-row">
+                <h2 class="ob-qh" id="ob-mod-title">Modules</h2>
+                <button class="pc-link-btn" type="button" id="pc-add-module-link">Add Module</button>
+              </div>
+              <p class="ob-qsh">Select modules and map the Address Fields for plotting the records on map.</p>
+              <button class="pc-btn outline-blue" type="button" id="pc-add-module-btn" hidden>Add Module</button>
+              <div class="pc-modules" id="pc-modules" hidden>
+                <div class="pc-mod-tr pc-mod-thead">
+                  <span></span><span>Module</span><span>Address Field</span><span>Record Inclusion</span>
+                </div>
+                <div id="pc-mod-rows"></div>
+              </div>
+            </section>
+
+            <section class="ob-qcard" aria-labelledby="ob-vt-title">
+              <h2 class="ob-qh" id="ob-vt-title">Visit Types</h2>
+              <p class="ob-qsh">Add the Visit types your reps perform, with a maximum duration for each.</p>
+              <div class="ob-chips" id="ob-vt-chips"></div>
+
+              <div class="ob-line ob-adhoc">
+                <span class="ob-tl" id="ob-adhoc-label">Allow Ad hoc Visits</span>
+                <button class="pw-switch" type="button" role="switch" aria-checked="false" aria-labelledby="ob-adhoc-label" id="ob-adhoc"></button>
+              </div>
+              <!-- Bottom-Up with Require Approval only -->
+              <div class="ob-sub ob-nest" id="ob-adhoc-ap-wrap" hidden>
+                <div class="ob-line">
+                  <span class="ob-tl" id="ob-adhoc-ap-label">Ad hoc Approval</span>
+                  <button class="pw-switch" type="button" role="switch" aria-checked="false" aria-labelledby="ob-adhoc-ap-label" aria-describedby="ob-adhoc-ap-help" id="ob-adhoc-ap"></button>
+                  <span class="ob-help" id="ob-adhoc-ap-help">Ad hoc Visits added by reps need the manager's approval.</span>
+                </div>
+                <div class="ob-sum" id="ob-adhoc-sum" hidden>
+                  <span class="ob-sum-txt" id="ob-adhoc-txt"></span>
+                  <button class="pc-link-btn" type="button" id="ob-adhoc-edit">Edit</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="ob-qcard" aria-labelledby="ob-ci-title">
+              <h2 class="ob-qh" id="ob-ci-title">Check-In and Check-Out</h2>
+              <div class="ob-row">
+                <span class="ob-rl">
+                  <label for="ob-radius">Check-In and Check-Out Radius</label>
+                  <button class="pw-info" type="button" aria-label="About Check-In and Check-Out Radius" aria-describedby="ob-tip-radius">
+                    <img src="src/info-circle.svg" alt="" />
+                    <span class="pw-tip" role="tooltip" id="ob-tip-radius">Reps can check in and check out only within this geofence radius. Enter a radius from 25 to 200 meters.</span>
+                  </button>
+                </span>
+                <div class="pc-field-cell">
+                  <span class="pw-affix ob-radius">
+                    <input id="ob-radius" type="text" inputmode="numeric" autocomplete="off" value="25" aria-describedby="ob-radius-unit" />
+                    <span class="pw-affix-post" id="ob-radius-unit">m</span>
+                  </span>
+                </div>
+              </div>
+              <div class="ob-row">
+                <span class="ob-rl">
+                  <span id="ob-auto-label">Automatic Check-In</span>
+                  <button class="pw-info" type="button" aria-label="About Automatic Check-In" aria-describedby="ob-tip-auto">
+                    <img src="src/info-circle.svg" alt="" />
+                    <span class="pw-tip" role="tooltip" id="ob-tip-auto">Beat Planner checks reps in when they enter the geofence. When off, reps check in manually for every Visit.</span>
+                  </button>
+                </span>
+                <button class="pw-switch" type="button" role="switch" aria-checked="false" aria-labelledby="ob-auto-label" id="ob-auto"></button>
+              </div>
+              <p class="pw-note ob-note"><img src="src/info-circle-outline.svg" alt="" />Check-out is always manual. Reps fill in Visit details before ending each Visit.</p>
+            </section>
+          </div>
+
+          <!-- Step 2: User Permission -->
+          <div class="ob-panel" id="ob-perms" hidden>
+            <p class="pst-perm-intro">Assign Permissions for the associated User Profiles.</p>
+            <div id="ob-perm-rows"></div>
+
+            <section class="ob-qcard ob-credits" aria-labelledby="ob-cr-title">
+              <h2 class="ob-qh" id="ob-cr-title">Credits and add-ons</h2>
+              <table class="ob-cr-table">
+                <thead><tr><th scope="col">Credit or Add-on</th><th scope="col">What You Get</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Route credits</b><span>Create Beat routes.</span></td><td>Each user gets 30 credits every month.</td></tr>
+                  <tr><td><b>Address conversion credits</b><span>Convert record addresses into map locations.</span></td><td>You get 1,000 credits free at first sign-up. After that, purchase more as you create Visits.</td></tr>
+                  <tr><td><b>Live Tracking</b><span>Track reps live on the map.</span></td><td>Purchase only, per tracker.</td></tr>
+                </tbody>
+              </table>
+              <p class="ob-qsh">Purchase more route credits, address conversion credits, and live trackers from Planner Settings.</p>
+            </section>
+          </div>
+        </div>
+
+        <div class="pc-footer">
+          <span class="ob-step-label" id="ob-step-label">Step 1 of 2: Quick Setup</span>
+          <div class="pc-footer-right">
+            <button class="pc-btn default" type="button" id="ob-back">Back</button>
+            <button class="pc-btn primary" type="button" id="ob-next">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Module & Address Mapping (src/module-modal-b.js) -->
+  <div class="pc-overlay" id="mb-overlay" aria-hidden="true">
+    <div class="mb-modal" role="dialog" aria-modal="true" aria-labelledby="mb-title">
+      <header class="mb-head"><h2 class="mb-title" id="mb-title">Add Module</h2></header>
+      <div class="mb-body">
+        <p class="mb-sub">Choose the module which contains the address and other information your sales rep need to visit</p>
+        <div class="mb-form" id="mb-body"></div>
+      </div>
+      <footer class="mb-foot">
+        <button class="pc-btn default" type="button" id="mb-cancel">Cancel</button>
+        <button class="pc-btn primary" type="button" id="mb-save">Done</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Visit Types: the step's own table, in a dialog -->
+  <div class="pc-overlay" id="ob-vt-overlay" aria-hidden="true">
+    <div class="mb-modal pw-modal wide" role="dialog" aria-modal="true" aria-labelledby="ob-vt-dlg-title">
+      <header class="mb-head">
+        <h2 class="mb-title" id="ob-vt-dlg-title">Visit Types</h2>
+      </header>
+      <div class="mb-body">
+        <p class="pc-desc">Add the Visit types your reps perform, with a maximum duration for each.</p>
+        <div class="pc-table">
+          <div class="pc-tr pc-thead">
+            <span>Visit Type Name</span><span>Duration <span class="pc-unit">(min)</span></span>
+            <span>Image Upload</span><span>File Upload</span><span>Comments</span><span></span>
+          </div>
+          <div id="ob-vt-rows"></div>
+        </div>
+      </div>
+      <footer class="mb-foot">
+        <button class="pc-btn default" type="button" id="ob-vt-cancel">Cancel</button>
+        <button class="pc-btn primary" type="button" id="ob-vt-save">Save</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Approval settings: Beat approval and Ad hoc approval -->
+  <div class="pc-overlay" id="ob-ap-overlay" aria-hidden="true">
+    <div class="mb-modal pw-modal narrow" role="dialog" aria-modal="true" aria-labelledby="ob-ap-title">
+      <header class="mb-head"><h2 class="mb-title" id="ob-ap-title">Approval Settings</h2></header>
+      <div class="mb-body">
+        <div class="ob-ap-form">
+          <div class="pw-row">
+            <label class="pw-label" for="ob-ap-sla">SLA for Approval</label>
+            <div class="pc-field-cell">
+              <span class="pw-group">
+                <input class="pc-field" id="ob-ap-sla" type="text" inputmode="numeric" autocomplete="off" />
+                <select class="pw-unit" id="ob-ap-sla-unit" aria-label="Unit for SLA for Approval">
+                  <option value="hr">hr</option><option value="min">min</option><option value="day">day</option>
+                </select>
+              </span>
+            </div>
+          </div>
+          <div class="pw-row" data-beat-only>
+            <label class="pw-label" for="ob-ap-rem">Reminders</label>
+            <div class="pc-field-cell"><input class="pc-field ob-ap-short" id="ob-ap-rem" type="text" inputmode="numeric" autocomplete="off" aria-describedby="ob-ap-rem-help" /></div>
+            <span class="ob-help" id="ob-ap-rem-help">1 to 4</span>
+          </div>
+          <div class="pw-row" data-beat-only>
+            <label class="pw-label" for="ob-ap-int">Interval</label>
+            <div class="pc-field-cell">
+              <span class="pw-group">
+                <input class="pc-field" id="ob-ap-int" type="text" inputmode="numeric" autocomplete="off" />
+                <select class="pw-unit" id="ob-ap-int-unit" aria-label="Unit for Interval">
+                  <option value="min">min</option><option value="hr">hr</option>
+                </select>
+              </span>
+            </div>
+          </div>
+          <div class="pw-row">
+            <span class="pw-label" id="ob-ap-exp-label">On SLA Expiry</span>
+            <div class="ob-radios" role="radiogroup" aria-labelledby="ob-ap-exp-label">
+              <label><input type="radio" name="ob-ap-exp" value="approve" /> Auto-Approve</label>
+              <label><input type="radio" name="ob-ap-exp" value="reject" /> Auto-Reject</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="mb-foot">
+        <button class="pc-btn default" type="button" id="ob-ap-cancel">Cancel</button>
+        <button class="pc-btn primary" type="button" id="ob-ap-save">Done</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="pc-toast" id="pc-toast" role="status" aria-live="polite"></div>
+  <div class="pc-tip" id="pc-tip" role="tooltip" aria-hidden="true"></div>
+
+  <script src="src/sidebar.js"></script>
+  <script src="src/field-errors.js"></script>
+  <script src="src/planner-wizard.js"></script>
+  <script src="src/user-permissions.js"></script>
+  <script src="src/onboarding.js"></script>
+  <script src="src/module-modal-b.js"></script>
+</body>
+</html>

@@ -3257,7 +3257,7 @@ Strings.ready.then(() => {
   let rwSel = [];        // ticked visit indexes, in day order
   let rwCur = 0;         // position in rwSel shown in step 2
   let rwData = {};       // visit index → { vi, in, out, reason, notes, image: [], file: [] }
-  let rwTried = false;   // Revise pressed once: problems now show
+  let rwTried = new Set(); // visits checked by Next or Revise: their problems now show
   let rwSingle = false;  // opened from one visit's ⋯ → Revise Visit: its form only
 
   function showRwStep(step) {
@@ -3282,7 +3282,7 @@ Strings.ready.then(() => {
     rwDay = i;
     rwSel = [];
     rwData = {};
-    rwTried = false;
+    rwTried = new Set();
     const day = DAYS[i];
     $('rw-title').textContent = t('reviseDay.titleWithDate', { day: day.label, date: day.date });
     const problem = dayNum(i) !== SIM.day ? t('reviseDay.error.notToday')
@@ -3349,7 +3349,7 @@ Strings.ready.then(() => {
   /* Same checks as a table row */
   const rwValid = vi => !Object.keys(rdErrors(rwData[vi], rwDay)).length;
   /* Only a visit still wrong after Revise is pressed is marked */
-  const rwHasError = vi => rwTried && !rwValid(vi);
+  const rwHasError = vi => rwTried.has(vi) && !rwValid(vi);
 
   function renderRwRail() {
     rw.rail.hidden = rwSel.length < 2;
@@ -3393,7 +3393,7 @@ Strings.ready.then(() => {
 
   function renderRwForm() {
     const vi = rwSel[rwCur], v = DAYS[rwDay].visits[vi], d = rwData[vi], f = typeFields(v.type);
-    const err = rwTried ? rdErrors(d, rwDay) : {};
+    const err = rwTried.has(rwSel[rwCur]) ? rdErrors(d, rwDay) : {};
     const msg = key => `<p class="bd-msg rd-msg" data-for="${key}" ${err[key] ? '' : 'hidden'}>${escape(err[key] || '')}</p>`;
     rw.form.innerHTML = `
       <div class="rw-form-head">
@@ -3442,9 +3442,9 @@ Strings.ready.then(() => {
     });
     renderRwRail();
     const last = rwCur === rwSel.length - 1;
-    /* Revise is there on every visit, so the rep can submit from wherever
-       they finish; Next steps on until the last */
+    /* Next on every visit but the last, which has Revise */
     rw.next.hidden = last;
+    rw.go.hidden = !last;
     $('rw-back-select').hidden = rwSingle;
     $('rw-cancel').hidden = !rwSingle;
     rw.form.scrollTop = 0;
@@ -3453,7 +3453,7 @@ Strings.ready.then(() => {
 
   /* Typing clears a field's own error once it is fixed; the rail follows */
   function rwFieldChanged(key) {
-    if (rwTried) {
+    if (rwTried.has(rwSel[rwCur])) {
       const err = rdErrors(rwData[rwSel[rwCur]], rwDay);
       const m = rw.form.querySelector(`.rd-msg[data-for="${key}"]`);
       const field = rw.form.querySelector(`[data-key="${key}"]`);
@@ -3503,21 +3503,43 @@ Strings.ready.then(() => {
     const item = e.target.closest('.rw-rail-item');
     if (item) rwGoTo(Number(item.dataset.pos));
   });
-  rw.next.addEventListener('click', () => rwGoTo(rwCur + 1));
+  /* Show the current visit's problems and stay on it; true when it is fine */
+  function rwCheckCurrent() {
+    const vi = rwSel[rwCur];
+    rwTried.add(vi);
+    if (rwValid(vi)) return true;
+    renderRwForm();
+    const first = rw.form.querySelector('.invalid');
+    if (first) { first.scrollIntoView({ block: 'nearest' }); (first.querySelector('input') || first).focus(); }
+    return false;
+  }
+  /* Next checks the visit in hand before moving on */
+  rw.next.addEventListener('click', () => { if (rwCheckCurrent()) rwGoTo(rwCur + 1); });
 
-  /* Every visit is checked only when Revise is pressed; the first with a
-     problem opens, else they are revised at once (no confirmation, as in
+  /* Revise checks every visit; the first with a problem opens, else a
+     confirmation comes up before anything is saved (was: no confirmation, as in
      the table) */
   rw.go.addEventListener('click', () => {
-    rwTried = true;
+    if (!rwCheckCurrent()) return;
+    /* A visit skipped via the rail is checked too; the first with a problem opens */
+    rwSel.forEach(vi => rwTried.add(vi));
     const bad = rwSel.findIndex(vi => !rwValid(vi));
-    if (bad !== -1) {
-      rwCur = bad;
-      renderRwForm();
-      const first = rw.form.querySelector('.invalid');
-      if (first) { first.scrollIntoView({ block: 'nearest' }); (first.querySelector('input') || first).focus(); }
-      return;
-    }
+    if (bad !== -1) { rwCur = bad; rwCheckCurrent(); return; }
+    /* All fine: a one-time action, so it is confirmed before it is done */
+    rwConfirm.hidden = false;
+    $('rw-confirm-go').focus();
+  });
+
+  const rwConfirm = $('rw-confirm-overlay');
+  const closeRwConfirm = () => { rwConfirm.hidden = true; rw.go.focus(); };
+  $('rw-confirm-cancel').addEventListener('click', closeRwConfirm);
+  rwConfirm.addEventListener('click', e => { if (e.target === rwConfirm) closeRwConfirm(); });
+  /* Escape closes only the confirmation, not the wizard under it */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !rwConfirm.hidden) { e.stopImmediatePropagation(); closeRwConfirm(); }
+  }, true);
+  $('rw-confirm-go').addEventListener('click', () => {
+    rwConfirm.hidden = true;
     applyRevise(rwDay, rwSel.map(vi => rwData[vi]));
   });
 

@@ -340,8 +340,17 @@ Strings.ready.then(() => {
     toastEl.classList.remove('show');
   });
 
+  /* ?app=crm: the CRM's own Home before Beat Planner is installed — no
+     Beat Planner homes to switch to, so it opens on Classic View */
+  const CRM = new URLSearchParams(location.search).get('app') === 'crm';
+  if (CRM) {
+    menu.querySelectorAll('[data-home="manager"], [data-home="rep"]').forEach(b => b.remove());
+    document.querySelector('.hm-empty-hint').hidden = true;
+  }
+
   drawManager();
   drawRep();
   const start = location.hash.slice(1);
-  setHome(NAMES[start] ? start : 'manager');
+  const allowed = h => NAMES[h] && !(CRM && (h === 'manager' || h === 'rep'));
+  setHome(allowed(start) ? start : (CRM ? 'classic' : 'manager'));
 });

@@ -562,11 +562,11 @@
         <div class="rw-form" id="rw-form"></div>
       </div>
       <footer class="bd-modal-foot rd-foot" id="rw-form-foot" hidden>
-        <!-- Back to the list sits apart on the left; Next (to the last visit) and Revise, always there, on the right -->
+        <!-- Back to the list sits apart on the left; Next on each visit, Revise on the last -->
         <button class="bp-btn default rw-back" type="button" id="rw-back-select" data-t="reviseDay.back">Back</button>
         <!-- Opened from one visit's ⋯ → Revise Visit: Cancel instead of Back -->
         <button class="bp-btn default" type="button" id="rw-cancel" data-va-close hidden data-t="common.button.cancel">Cancel</button>
-        <button class="bp-btn default" type="button" id="rw-next" data-t="reviseDay.next">Next</button>
+        <button class="bp-btn primary bd-btn-primary" type="button" id="rw-next" data-t="reviseDay.next">Next</button>
         <button class="bp-btn primary bd-btn-primary" type="button" id="rw-go" data-t="reviseDay.submit">Revise</button>
       </footer>
     </div>
@@ -753,6 +753,23 @@
       <footer class="bd-alert-foot">
         <button class="bp-btn default" type="button" data-va-close data-t="common.button.cancel">Cancel</button>
         <button class="bp-btn primary bd-btn-primary" type="button" id="bu-discard-go" data-t="bottomUp.discard.proceed">Proceed</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Revise confirmation: over the wizard, once every visit checks out.
+       Revising is one-time, so it is confirmed before it is saved. -->
+  <div class="bd-overlay bd-overlay-top rw-confirm-overlay" id="rw-confirm-overlay" hidden>
+    <div class="bd-modal bd-modal-add bd-modal-alert" role="alertdialog" aria-modal="true"
+         aria-labelledby="rw-confirm-title" aria-describedby="rw-confirm-text">
+      <div class="bd-alert-head">
+        <img class="bd-alert-icon" src="src/alert-warn-orange.svg" alt="" width="25" height="25" />
+        <h2 class="bd-modal-title" id="rw-confirm-title" data-t="reviseDay.confirm.title">Are you sure you want to revise the visits ?</h2>
+      </div>
+      <p class="bd-alert-text" id="rw-confirm-text" data-t="reviseDay.confirm.body">This is an one time action and can not be done again. Once confirmed, the visits will be updated as completed.</p>
+      <footer class="bd-alert-foot">
+        <button class="bp-btn default" type="button" id="rw-confirm-cancel" data-t="reviseDay.confirm.cancel">Cancel</button>
+        <button class="bp-btn primary bd-btn-primary" type="button" id="rw-confirm-go" data-t="reviseDay.confirm.go">Confirm</button>
       </footer>
     </div>
   </div>

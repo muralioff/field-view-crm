@@ -2808,6 +2808,8 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 
 /* The Revise dialog swaps its list and its confirmation; both set a
    display that would outrank the hidden attribute */
+/* The Revise confirmation sits over the wizard */
+.rw-confirm-overlay { z-index: 92; }
 .bd-revise-wiz .bd-modal-body[hidden],
 .bd-revise-wiz .bd-modal-foot[hidden] { display: none; }
 .bd-revise-wiz .bp-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
