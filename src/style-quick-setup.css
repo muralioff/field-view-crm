@@ -228,6 +228,8 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 
 /* Good to know: Visit and Beat, in the rail on every step */
 .qs-terms { margin-top: 28px; padding: 14px; border-radius: 10px; background: #f5f7fd; }
+.qs-terms:not([hidden]) { animation: qs-up 0.4s ease both; }
+.qs-terms[hidden] { display: none; }
 .qs-terms-h { margin: 0 0 10px; font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--qs-label); }
 .qs-terms dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .qs-term dt { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; line-height: 18px; color: var(--qs-heading); }
@@ -266,6 +268,8 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 .qs-step-panel.is-active, .qs-step-panel:focus-within { opacity: 1; }
 .qs-step-actions { display: flex; justify-content: flex-end; margin-top: 28px; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s; }
 /* Continue appears once the step has an answer */
+/* Answered questions: Continue lives on the furthest question only */
+.qs-step-actions.is-past { display: none; }
 .qs-step-actions:not(.is-ready) { opacity: 0; transform: translateY(8px); visibility: hidden; pointer-events: none; }
 .qs-step-actions .qs-btn { min-width: 140px; }
 

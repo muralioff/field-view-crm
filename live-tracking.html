@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Tracking</title>
+  <link rel="stylesheet" href="src/fonts.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="src/sidebar.css" />
+  <link rel="stylesheet" href="src/topbar.css" />
+  <!-- The detail page's sheets: the shell, and the day timeline, visit
+       tags and tooltip the rep's Beat Details are drawn with -->
+  <link rel="stylesheet" href="src/style-bottom-up.css" />
+  <link rel="stylesheet" href="src/map-controls.css" />
+  <link rel="stylesheet" href="src/style-beat-detail.css" />
+  <link rel="stylesheet" href="src/style-live-tracking.css" />
+  <link rel="preload" as="image" href="src/maps/beat-map.webp" type="image/webp" />
+  <!-- First, so the copy is in before anything renders -->
+  <script src="src/strings.js"></script>
+</head>
+<body>
+  <div class="bp-app">
+    <aside id="app-sidebar" class="app-sidebar" data-active="tracking"></aside>
+    <main class="bp-main">
+
+      <header class="bp-topbar">
+        <h1 class="bp-topbar-title" data-t="liveTracking.title">Live Tracking</h1>
+        <div class="bp-search"><i class="ti ti-search" aria-hidden="true"></i><span data-t="topbar.search.placeholder">Search records</span></div>
+        <div class="bp-topbar-icons">
+          <button class="bp-tb-btn plus" aria-label="Add" data-t="topbar.add.ariaLabel" data-t-attr="aria-label"><i class="ti ti-plus"></i></button>
+          <button class="bp-tb-btn" aria-label="Zia" data-t="topbar.zia.ariaLabel" data-t-attr="aria-label"><i class="ti ti-sparkles"></i></button>
+          <button class="bp-tb-btn" aria-label="Notifications" data-t="topbar.notifications.ariaLabel" data-t-attr="aria-label"><i class="ti ti-bell"></i><span class="bp-tb-badge">5</span></button>
+          <button class="bp-tb-btn" aria-label="Calendar" data-t="topbar.calendar.ariaLabel" data-t-attr="aria-label"><i class="ti ti-calendar"></i></button>
+          <button class="bp-tb-btn" aria-label="Help" data-t="topbar.help.ariaLabel" data-t-attr="aria-label"><i class="ti ti-help-circle"></i></button>
+          <button class="bp-tb-btn" aria-label="Settings" data-t="topbar.settings.ariaLabel" data-t-attr="aria-label"><i class="ti ti-settings"></i></button>
+          <div class="bp-avatar-photo">M</div>
+          <button class="bp-tb-btn" aria-label="Apps" data-t="topbar.apps.ariaLabel" data-t-attr="aria-label"><i class="ti ti-grid-dots"></i></button>
+        </div>
+      </header>
+
+      <div class="lt-page" id="lt-page">
+
+        <!-- The street image and the routes pan and zoom; the pins ride
+             over them at a constant size. All filled by live-tracking.js. -->
+        <div class="lt-map lt-loading" id="lt-map">
+          <img class="lt-img" id="lt-img" alt="" draggable="false" />
+          <svg class="lt-routes" aria-hidden="true"><g id="lt-routes"></g></svg>
+          <div class="lt-pins" id="lt-stops"></div>
+          <div class="lt-pins" id="lt-reps"></div>
+        </div>
+
+        <!-- All Reps, and the search inside it -->
+        <div class="lt-bar">
+          <button class="lt-bar-btn" type="button" id="lt-all" aria-expanded="true" aria-controls="lt-list-panel">
+            <i class="ti ti-users" aria-hidden="true"></i>
+            <span data-t="liveTracking.allReps">All Reps</span>
+            <i class="ti ti-chevron-down lt-bar-caret" aria-hidden="true"></i>
+          </button>
+          <button class="lt-bar-btn icon" type="button" id="lt-search-btn" aria-expanded="false" aria-controls="lt-search"
+                  aria-label="Search reps" data-t="liveTracking.search" data-t-attr="aria-label data-tip"><i class="ti ti-search" aria-hidden="true"></i></button>
+        </div>
+
+        <section class="lt-panel lt-list-panel" id="lt-list-panel" aria-label="All Reps" data-t="liveTracking.allReps" data-t-attr="aria-label">
+          <div class="lt-search" id="lt-search" hidden>
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input id="lt-search-in" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="Search by rep or status" aria-label="Search by rep or status"
+                   data-t="liveTracking.search.placeholder" data-t-attr="placeholder aria-label" />
+            <button class="lt-icon-btn" type="button" id="lt-search-x" aria-label="Clear search"
+                    data-t="liveTracking.search.clear" data-t-attr="aria-label data-tip" hidden><i class="ti ti-x" aria-hidden="true"></i></button>
+          </div>
+          <div class="lt-scroll" id="lt-list"></div>
+        </section>
+
+        <!-- A rep's Beat Details -->
+        <section class="lt-panel lt-detail" id="lt-detail" aria-labelledby="lt-detail-title" hidden></section>
+
+        <div class="cb-map-controls">
+          <button class="cb-ctrl-btn" type="button" id="lt-locate"
+                  aria-label="Show all" data-t="liveTracking.map.locate" data-t-attr="aria-label data-tip"><i class="ti ti-current-location" aria-hidden="true"></i></button>
+          <div class="cb-zoom">
+            <button type="button" id="lt-zoom-in" aria-label="Zoom in" data-t="beatDetail.map.zoomIn" data-t-attr="aria-label"><i class="ti ti-plus" aria-hidden="true"></i></button>
+            <button type="button" id="lt-zoom-out" aria-label="Zoom out" data-t="beatDetail.map.zoomOut" data-t-attr="aria-label"><i class="ti ti-minus" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="src/sidebar.js"></script>
+  <script src="src/beat-routes.js"></script>
+  <script src="src/live-tracking.js"></script>
+</body>
+</html>

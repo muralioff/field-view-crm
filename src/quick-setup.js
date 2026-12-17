@@ -141,6 +141,7 @@
     const opening = !reached.has(next);
     reached.add(next);
     syncPanels();
+    syncActions();
     if (opening) enterStep(panel(next));
     setActive(next);
     scroller.scrollTo({ top: panel(next).offsetTop, behavior: smooth && !reduced ? 'smooth' : 'instant' });
@@ -163,6 +164,8 @@
     STEPS.forEach(s => panel(s.key).classList.toggle('is-active', s.key === key));
     if (screen === key && $('qs-route').children.length) return;
     screen = key;
+    /* The welcome already says what a Visit and a Beat are */
+    root.querySelector('.qs-terms').hidden = key === 'welcome';
     drawRail();
     if (!EMBED) { try { history.replaceState(null, '', '#' + key); } catch { /* file:// */ } }
   }
@@ -282,10 +285,17 @@
   }
 
   /* Continue shows once a question has an answer to go on with */
+  /* Continue shows only on the furthest question reached. Questions
+     already answered have none: scrolling back to change one keeps the
+     change, and the setup carries on from the furthest question */
   function syncActions() {
     const ready = { modules: D.modules.some(m => m.on) };
+    const open = flow().filter(s => reached.has(s.key));
+    const front = open.length ? open[open.length - 1].key : null;
     document.querySelectorAll('.qs-step-panel .qs-step-actions').forEach(act => {
-      act.classList.toggle('is-ready', ready[act.closest('.qs-step-panel').dataset.screen] !== false);
+      const key = act.closest('.qs-step-panel').dataset.screen;
+      act.classList.toggle('is-past', key !== front);
+      act.classList.toggle('is-ready', ready[key] !== false);
     });
   }
 
@@ -611,10 +621,11 @@
     if (key in SINGLE) decided.add(key);
     const steps = flow();
     const i = steps.findIndex(s => s.key === key);
-    if (i < steps.length - 1) { show(steps[i + 1].key); return; }
+    /* An answer changed further up may have left a question incomplete */
     for (const s of steps.slice(0, i)) {
       if (valid[s.key] && !valid[s.key]()) { show(s.key, { focus: false }); return; }
     }
+    if (i < steps.length - 1) { show(steps[i + 1].key); return; }
     build();
   }
 

@@ -1,0 +1,35 @@
+liveTracking.title,Live Tracking,Live Tracking · page title in the top bar,
+liveTracking.allReps,All Reps,Live Tracking · button over the map that opens the list of reps (also the list's screen reader name),
+liveTracking.search,Search reps,Live Tracking · search button beside All Reps (tooltip and screen reader),
+liveTracking.search.placeholder,Search by rep or status,Live Tracking · hint inside the search box,
+liveTracking.search.clear,Clear search,Live Tracking · × inside the search box (tooltip and screen reader),
+liveTracking.search.none,No reps match “{query}”.,"Live Tracking · list, when a search finds nobody",Keep {query} (filled in by the page). {query} = what was typed.
+liveTracking.group.visit,Visit in progress,Live Tracking · list · group of reps who are at a visit,Also what the search matches for status
+liveTracking.group.travelling,Travelling,Live Tracking · list · group of reps driving between visits,Also what the search matches for status
+liveTracking.group.idle,Idle,Live Tracking · list · group of reps in one place for over 5 minutes,Also what the search matches for status
+liveTracking.group.notStarted,Not yet started,Live Tracking · list · group of reps whose day has not started,Also what the search matches for status
+liveTracking.group.completed,Completed,Live Tracking · list · group of reps who finished their day,Also what the search matches for status
+liveTracking.group.heading,{group} ({count}),Live Tracking · list · group heading with its number of reps,"Keep {group}, {count} (filled in by the page). {group} = the group's name; {count} = how many reps are in it."
+liveTracking.group.empty,No reps,Live Tracking · list · inside a group with nobody in it,
+liveTracking.group.viewMore,View more,Live Tracking · list · under a group with more than 5 reps,
+liveTracking.rep.updatedNow,Updated now,Live Tracking · list · under a rep whose location just came in,
+liveTracking.rep.updatedAgo,Updated {duration} ago,"Live Tracking · list · under a rep, how old their location is","Keep {duration} (filled in by the page). {duration} = a length of time, e.g. ""5 min""."
+liveTracking.rep.idleFor,Idle for {duration},Live Tracking · list · under an idle rep; also the tooltip of an idle stop on the map,"Keep {duration} (filled in by the page). {duration} = a length of time, e.g. ""20 min""."
+liveTracking.rep.startsAt,Starts at {time},Live Tracking · list · under a rep whose day has not started,"Keep {time} (filled in by the page). {time} = a clock time, e.g. ""10:45 AM""."
+liveTracking.rep.endedAt,Ended at {time},Live Tracking · list · under a rep who finished their day,"Keep {time} (filled in by the page). {time} = a clock time, e.g. ""09:45 AM""."
+liveTracking.rep.noLive,Live location unavailable. Showing last known location.,Live Tracking · list and Beat Details · a rep whose phone has stopped reporting,
+liveTracking.metric.travel,Travel time,Live Tracking · list · tooltip of the car figure,
+liveTracking.metric.visitTime,Visit time,Live Tracking · list · tooltip of the pin figure,
+liveTracking.metric.idle,Idle time,Live Tracking · list · tooltip of the clock figure,
+liveTracking.metric.distance,Distance travelled,Live Tracking · list · tooltip of the route figure,
+liveTracking.metric.visits,Visits completed,Live Tracking · list · tooltip of the tick figure,
+liveTracking.metric.visitsValue,{done}/{total} visits,Live Tracking · list · visits a rep has completed out of those planned,"Keep {done}, {total} (filled in by the page). {done} = how many are done; {total} = how many are planned."
+liveTracking.detail.title,{name}’s Beat Details,Live Tracking · title of the panel a rep opens,Keep {name} (filled in by the page). {name} = the rep's name.
+liveTracking.detail.viewBeat,View Beat,"Live Tracking · link under the title, opens the beat in a new tab",
+liveTracking.detail.back,Back to All Reps,Live Tracking · ← in the panel (tooltip and screen reader),
+liveTracking.detail.close,Close,Live Tracking · × in the panel (tooltip and screen reader),
+liveTracking.leg.drive,{duration} ({km} km),Live Tracking · Beat Details · drive between two stops,"Keep {duration}, {km} (filled in by the page). {duration} = a length of time, e.g. ""4 min""; {km} = kilometres, e.g. ""0.5""."
+liveTracking.visit.time,{from} to {to},Live Tracking · Beat Details · when a visit runs,"Keep {from}, {to} (filled in by the page). {from} = start time; {to} = end time."
+liveTracking.visit.tag.upcoming,Upcoming,Live Tracking · Beat Details · tag on a visit not started yet,
+liveTracking.map.locate,Recenter the map,Live Tracking · locate button on the map (tooltip and screen reader),
+liveTracking.map.pin.ariaLabel,"{name}, {status}",Live Tracking · a rep's pin on the map (screen reader),"Keep {name}, {status} (filled in by the page). {name} = the rep's name; {status} = the group they are in."

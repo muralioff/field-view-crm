@@ -33,7 +33,7 @@
 
   const MODULE_ITEMS = [
     { key: 'beats',        tkey: 'beats',        label: 'Beats',         icon: 'beats',         href: 'beat-list.html' },
-    { key: 'tracking',     tkey: 'liveTracking', label: 'Live Tracking', icon: 'live-tracking', href: '#' },
+    { key: 'tracking',     tkey: 'liveTracking', label: 'Live Tracking', icon: 'live-tracking', href: 'live-tracking.html' },
     { key: 'field-view',   tkey: 'fieldView',    label: 'Field View',    icon: 'field-view',    href: 'non-map.html' },
     { key: 'visits',       tkey: 'visits',       label: 'Beat Visits',   icon: 'beat-visits',   href: '#' },
     { key: 'expenses',     tkey: 'expenses',     label: 'Beat Expenses', icon: 'beat-expenses', href: 'beat-expenses.html' },

@@ -1,0 +1,403 @@
+/* ============================================================
+   Live Tracking
+   Colours and type are the Beat pages' own (style-bottom-up.css,
+   style-beat-detail.css); the day timeline inside a rep's Beat Details is
+   Beat Detail's, with only the differences set here.
+   ============================================================ */
+:root {
+  --lt-live: #12aa67;      /* working: at a visit or on the road */
+  --lt-idle: #d48714;
+  --lt-lost: #e5484d;      /* no live location */
+  --lt-off:  #979faf;      /* not started, or finished */
+}
+
+.lt-page { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.lt-page [hidden] { display: none; }
+.lt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── Map ─────────────────────────────────────────────── */
+.lt-map {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f8f5ec;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.lt-map.dragging,
+.lt-map.dragging * { cursor: grabbing; }
+
+/* 0.375 of its 5992 × 2670: one CSS pixel to a world unit */
+.lt-img { position: absolute; left: 0; top: 0; width: 2247px; height: 1001.25px; max-width: none; transform-origin: 0 0; }
+.lt-loading .lt-img { visibility: hidden; }
+.lt-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 70%) -150% 0 / 60% 100% no-repeat,
+    repeating-linear-gradient(32deg, transparent 0 46px, #e3e8ef 46px 54px);
+  animation: bd-map-sweep 1.4s ease-in-out infinite;
+}
+
+.lt-routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lt-routes polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Every pin is a zero-size anchor on its point; its parts hang off it */
+.lt-pins { position: absolute; inset: 0; pointer-events: none; }
+.lt-pins > * { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: none; background: none; font-family: inherit; pointer-events: auto; }
+.lt-pins > button { cursor: pointer; outline: none; }
+
+/* Bottom to top: the other reps, the open route's stops, the open rep */
+#lt-stops > * { z-index: 2; }
+#lt-stops > .lt-stop:is(:hover, .picked) { z-index: 3; }
+
+/* ── Rep pin ─────────────────────────────────────────── */
+.lt-pin { --ring: var(--lt-live); z-index: 1; transition: opacity 0.2s; }
+.lt-pin.idle { --ring: var(--lt-idle); }
+.lt-pin.nolive { --ring: var(--lt-lost); }
+.lt-pin.picked { z-index: 4; }
+.lt-pin:hover { z-index: 5; }
+.has-picked .lt-pin:not(.picked):not(:hover):not(:focus-visible) { opacity: 0.5; }
+
+.lt-pin-head {
+  position: absolute;
+  left: -23px;
+  bottom: 15px;
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  background: #fff;
+  border: 3px solid var(--ring);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.28);
+  transform-origin: 50% calc(100% + 15px);
+  transition: transform 0.2s ease;
+}
+.lt-pin-head::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  border: 7px solid transparent;
+  border-top: 9px solid var(--ring);
+  border-bottom: none;
+  transform: translateX(-50%);
+}
+.lt-pin:hover .lt-pin-head { transform: scale(1.06); }
+.lt-pin.picked .lt-pin-head { transform: scale(1.15); }
+.lt-pin:focus-visible .lt-pin-head { outline: 2px solid var(--bd-link); outline-offset: 2px; }
+
+.lt-pin-dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--ring);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.35);
+}
+.lt-pin.nolive .lt-pin-head { border-style: dashed; border-width: 2px; padding: 4px; }
+.lt-pin.nolive .lt-avatar { filter: grayscale(0.7); opacity: 0.75; }
+
+/* Standing on a stop of the open route: clear of the stop's disc */
+.lt-pin.picked:is(.visit, .idle) .lt-pin-head { bottom: 24px; }
+.lt-pin.picked:is(.visit, .idle) .lt-pin-dot { display: none; }
+
+.lt-pulse {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  background: var(--ring);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: lt-pulse 1.8s ease-out infinite;
+}
+@keyframes lt-pulse {
+  from { transform: scale(0.2); opacity: 0.45; }
+  to   { transform: scale(1); opacity: 0; }
+}
+
+.lt-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ── The open route's stops (Beat Detail's markers) ──── */
+.lt-stop-body {
+  position: absolute;
+  left: -14px;
+  bottom: 0;
+  width: 28px;
+  height: 39px;
+  filter: drop-shadow(0 1px 1px rgba(16, 24, 40, 0.2));
+  transform-origin: 50% 100%;
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+.lt-stop-body svg { display: block; width: 28px; height: 39px; overflow: visible; }
+.lt-stop-body path { fill: var(--bd-link); stroke: #fff; stroke-width: 3.5; paint-order: stroke; }
+.lt-stop.done path { fill: var(--lt-live); }
+.lt-stop-face {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+.lt-stop.done .lt-stop-face { border: none; font-size: 15px; }
+.lt-stop:hover .lt-stop-body,
+.lt-stop.picked .lt-stop-body { transform: scale(1.3); filter: drop-shadow(0 3px 5px rgba(16, 24, 40, 0.35)); }
+.lt-stop:focus-visible .lt-stop-face { outline: 2px solid var(--bd-link); outline-offset: 5px; }
+
+/* Where the rep is standing: a disc centred on the point */
+.lt-stop.here .lt-stop-body { left: -12px; bottom: -12px; width: 24px; height: 24px; transform-origin: center; }
+.lt-stop.here .lt-stop-face {
+  left: 0; top: 0; width: 24px; height: 24px;
+  background: var(--bd-link);
+  border: 2px solid #fff;
+}
+.lt-stop.here.done .lt-stop-face { background: var(--lt-live); }
+.lt-stop.here:hover .lt-stop-body,
+.lt-stop.here.picked .lt-stop-body { transform: scale(1.1); }
+
+.lt-home::before,
+.lt-home::after { content: ''; position: absolute; border-radius: 50%; }
+.lt-home::before { left: -12px; top: -12px; width: 24px; height: 24px; background: #fff; border: 2px solid var(--lt-live); }
+.lt-home::after { left: -5px; top: -5px; width: 10px; height: 10px; background: var(--lt-live); }
+
+.lt-idle-stop i {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lt-idle);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.3);
+  font-size: 13px;
+  color: #fff;
+}
+
+.cb-zoom button:disabled { color: #bbbdc6; cursor: default; background: #fff; }
+.cb-ctrl-btn:focus-visible,
+.cb-zoom button:focus-visible { outline: 2px solid var(--bd-link); outline-offset: -2px; }
+
+/* ── All Reps and search buttons ─────────────────────── */
+.lt-bar { position: absolute; left: 16px; top: 16px; z-index: 21; display: flex; gap: 8px; }
+.lt-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #d5d8e9;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--base);
+  cursor: pointer;
+}
+.lt-bar-btn i { font-size: 16px; color: var(--label); }
+.lt-bar-btn.icon { width: 32px; padding: 0; }
+.lt-bar-btn:hover { background: #f7f8fc; }
+.lt-bar-btn:focus-visible { outline: 2px solid var(--bd-link); outline-offset: 2px; }
+.lt-bar-btn[aria-expanded="true"] { border-color: var(--bd-link); }
+.lt-bar-btn.icon[aria-expanded="true"] i { color: var(--bd-link); }
+.lt-bar-caret { transition: transform 0.18s ease; }
+[aria-expanded="true"] > .lt-bar-caret { transform: rotate(180deg); }
+
+/* ── Panels ──────────────────────────────────────────── */
+.lt-panel {
+  position: absolute;
+  left: 16px;
+  top: 56px;
+  width: 350px;
+  max-width: calc(100% - 32px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #dcdbee;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(17, 20, 30, 0.12);
+  overflow: hidden;
+}
+.lt-list-panel { z-index: 20; max-height: calc(100% - 72px); }
+.lt-detail { z-index: 19; bottom: 16px; }
+.lt-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d5d8e9 transparent; }
+
+.lt-icon-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  font-size: 18px;
+  color: var(--label);
+  cursor: pointer;
+}
+.lt-icon-btn:hover { background: #f1f0f7; color: var(--base); }
+.lt-icon-btn:focus-visible { outline: 2px solid var(--bd-link); outline-offset: -2px; }
+
+.lt-search { position: relative; flex-shrink: 0; padding: 10px 12px; border-bottom: 1px solid var(--divider); }
+.lt-search > i { position: absolute; left: 22px; top: 18px; font-size: 16px; color: var(--muted); }
+.lt-search input {
+  width: 100%;
+  height: 32px;
+  padding: 0 32px;
+  border: 1px solid #d5d8e9;
+  border-radius: 6px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--base);
+}
+.lt-search input:focus { border-color: var(--bd-link); }
+.lt-search input::placeholder { color: var(--muted); }
+.lt-search .lt-icon-btn { position: absolute; right: 16px; top: 14px; width: 24px; height: 24px; font-size: 15px; }
+.lt-empty { padding: 20px 16px; font-size: 14px; line-height: 20px; color: var(--label); overflow-wrap: anywhere; }
+
+/* ── All Reps list ───────────────────────────────────── */
+.lt-group + .lt-group { border-top: 1px solid var(--divider); }
+.lt-group-h { font-size: inherit; }
+.lt-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  color: var(--heading);
+  cursor: pointer;
+}
+.lt-group-btn:disabled { cursor: default; }
+.lt-group-btn:hover:not(:disabled) { background: #f8faff; }
+.lt-group-btn:focus-visible { outline: 2px solid var(--bd-link); outline-offset: -2px; }
+.lt-group-btn img { width: 12px; height: 6px; transform: rotate(-90deg); transition: transform 0.18s ease; }
+.lt-group.open .lt-group-btn img { transform: none; }
+
+.lt-reps { list-style: none; padding-bottom: 6px; }
+.lt-rep { display: flex; gap: 12px; padding: 8px 16px; }
+.lt-rep.can-open { cursor: pointer; }
+.lt-rep.can-open:hover { background: #eff1f5; }
+.lt-rep.can-open:hover .lt-rep-name { color: var(--bd-link); }
+.lt-rep:focus-visible { outline: 2px solid var(--bd-link); outline-offset: -2px; }
+
+.lt-ring { width: 36px; height: 36px; flex-shrink: 0; padding: 2px; border: 2px solid var(--lt-live); border-radius: 50%; }
+.lt-ring.idle { border-color: var(--lt-idle); }
+.lt-ring.nolive { border-color: var(--lt-lost); border-style: dashed; }
+.lt-ring:is(.notStarted, .completed) { border-color: var(--lt-off); }
+.lt-ring .lt-avatar { font-size: 11px; }
+
+.lt-rep-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lt-rep-name { font-size: 14px; font-weight: 500; line-height: 20px; color: var(--base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-rep-sub { font-size: 13px; line-height: 18px; color: var(--label); }
+.lt-metrics { display: flex; gap: 14px; font-size: 13px; line-height: 18px; color: var(--para); white-space: nowrap; }
+.lt-metric { display: inline-flex; align-items: center; gap: 5px; }
+.lt-metric i { font-size: 15px; color: var(--lt-off); }
+
+.lt-nolive { display: flex; gap: 6px; font-size: 13px; line-height: 18px; color: #c0373b; }
+.lt-nolive i { flex-shrink: 0; font-size: 15px; line-height: 18px; }
+
+.lt-none { padding: 4px 16px 10px 38px; font-size: 13px; line-height: 18px; color: var(--label); }
+.lt-more {
+  margin: 2px 0 8px 64px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--bd-link);
+  cursor: pointer;
+}
+.lt-more:hover { text-decoration: underline; }
+.lt-more:focus-visible { outline: 2px solid var(--bd-link); outline-offset: 2px; border-radius: 3px; }
+
+/* ── A rep's Beat Details ────────────────────────────── */
+.lt-detail-head { display: flex; align-items: flex-start; gap: 8px; padding: 12px 12px 12px 10px; border-bottom: 1px solid var(--divider); flex-shrink: 0; }
+.lt-detail-title { flex: 1; min-width: 0; padding-top: 4px; }
+.lt-detail-title h2 { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--heading); overflow-wrap: anywhere; }
+.lt-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--bd-link); text-decoration: none; }
+.lt-link i { font-size: 15px; }
+.lt-link:hover { text-decoration: underline; }
+.lt-link:focus-visible { outline: 2px solid var(--bd-link); outline-offset: 2px; border-radius: 3px; }
+
+/* .bd-day for the timeline's own rules; it is not a card in here */
+.bd-day.lt-day { flex: 1; padding: 14px 14px 20px; border: none; border-radius: 0; }
+.lt-day > .lt-nolive { margin-bottom: 14px; padding: 8px 10px; background: #fff6f6; border: 1px solid #fbd5d5; border-radius: 6px; }
+.lt-visits-h { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--heading); }
+.lt-date { display: flex; gap: 6px; margin: 4px 0 10px; font-size: 14px; line-height: 20px; color: var(--label); }
+.lt-date b { font-weight: 600; color: var(--heading); }
+.lt-date .dot { color: var(--muted); }
+
+.lt-day .bd-timeline { list-style: none; }
+.lt-day .bd-row:focus { outline: none; }
+.lt-day .bd-row:focus-visible .bd-text { outline: 2px solid var(--bd-link); outline-offset: -2px; border-radius: 6px; }
+.lt-day .bd-text { padding-right: 4px; }
+/* The last visit closes the rail: no line below its circle */
+.lt-day .bd-visit.last::before { height: 14px; }
+.lt-day .bp-visit-tag.lt-tag-upcoming { background: var(--badge-bg); color: var(--badge-tx); }
+
+/* On the road: blue to the middle of the leg, a dot where the rep is */
+.lt-leg-live::before { background: linear-gradient(var(--bd-link) 50%, var(--bd-rail-idle) 50%); width: 1.5px; left: 13.25px; }
+.lt-leg-live::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  background: var(--lt-live);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--lt-live);
+}
+.lt-leg-live.nolive::after { background: var(--lt-lost); box-shadow: 0 0 0 1px var(--lt-lost); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-loading::before { animation: none; }
+  .lt-pulse { animation: none; opacity: 0.2; }
+  .lt-pin, .lt-pin-head, .lt-stop-body, .lt-bar-caret, .lt-group-btn img { transition: none; }
+}

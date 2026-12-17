@@ -4128,5 +4128,180 @@
     "text": "Select a visit.",
     "where": "Revise dialog · error under the Visit cell when no visit is picked",
     "notes": ""
+  },
+  "liveTracking.title": {
+    "text": "Live Tracking",
+    "where": "Live Tracking · page title in the top bar",
+    "notes": ""
+  },
+  "liveTracking.allReps": {
+    "text": "All Reps",
+    "where": "Live Tracking · button over the map that opens the list of reps (also the list's screen reader name)",
+    "notes": ""
+  },
+  "liveTracking.search": {
+    "text": "Search reps",
+    "where": "Live Tracking · search button beside All Reps (tooltip and screen reader)",
+    "notes": ""
+  },
+  "liveTracking.search.placeholder": {
+    "text": "Search by rep or status",
+    "where": "Live Tracking · hint inside the search box",
+    "notes": ""
+  },
+  "liveTracking.search.clear": {
+    "text": "Clear search",
+    "where": "Live Tracking · × inside the search box (tooltip and screen reader)",
+    "notes": ""
+  },
+  "liveTracking.search.none": {
+    "text": "No reps match “{query}”.",
+    "where": "Live Tracking · list, when a search finds nobody",
+    "notes": "Keep {query} (filled in by the page). {query} = what was typed."
+  },
+  "liveTracking.group.visit": {
+    "text": "Visit in progress",
+    "where": "Live Tracking · list · group of reps who are at a visit",
+    "notes": "Also what the search matches for status"
+  },
+  "liveTracking.group.travelling": {
+    "text": "Travelling",
+    "where": "Live Tracking · list · group of reps driving between visits",
+    "notes": "Also what the search matches for status"
+  },
+  "liveTracking.group.idle": {
+    "text": "Idle",
+    "where": "Live Tracking · list · group of reps in one place for over 5 minutes",
+    "notes": "Also what the search matches for status"
+  },
+  "liveTracking.group.notStarted": {
+    "text": "Not yet started",
+    "where": "Live Tracking · list · group of reps whose day has not started",
+    "notes": "Also what the search matches for status"
+  },
+  "liveTracking.group.completed": {
+    "text": "Completed",
+    "where": "Live Tracking · list · group of reps who finished their day",
+    "notes": "Also what the search matches for status"
+  },
+  "liveTracking.group.heading": {
+    "text": "{group} ({count})",
+    "where": "Live Tracking · list · group heading with its number of reps",
+    "notes": "Keep {group}, {count} (filled in by the page). {group} = the group's name; {count} = how many reps are in it."
+  },
+  "liveTracking.group.empty": {
+    "text": "No reps",
+    "where": "Live Tracking · list · inside a group with nobody in it",
+    "notes": ""
+  },
+  "liveTracking.group.viewMore": {
+    "text": "View more",
+    "where": "Live Tracking · list · under a group with more than 5 reps",
+    "notes": ""
+  },
+  "liveTracking.rep.updatedNow": {
+    "text": "Updated now",
+    "where": "Live Tracking · list · under a rep whose location just came in",
+    "notes": ""
+  },
+  "liveTracking.rep.updatedAgo": {
+    "text": "Updated {duration} ago",
+    "where": "Live Tracking · list · under a rep, how old their location is",
+    "notes": "Keep {duration} (filled in by the page). {duration} = a length of time, e.g. \"5 min\"."
+  },
+  "liveTracking.rep.idleFor": {
+    "text": "Idle for {duration}",
+    "where": "Live Tracking · list · under an idle rep; also the tooltip of an idle stop on the map",
+    "notes": "Keep {duration} (filled in by the page). {duration} = a length of time, e.g. \"20 min\"."
+  },
+  "liveTracking.rep.startsAt": {
+    "text": "Starts at {time}",
+    "where": "Live Tracking · list · under a rep whose day has not started",
+    "notes": "Keep {time} (filled in by the page). {time} = a clock time, e.g. \"10:45 AM\"."
+  },
+  "liveTracking.rep.endedAt": {
+    "text": "Ended at {time}",
+    "where": "Live Tracking · list · under a rep who finished their day",
+    "notes": "Keep {time} (filled in by the page). {time} = a clock time, e.g. \"09:45 AM\"."
+  },
+  "liveTracking.rep.noLive": {
+    "text": "Live location unavailable. Showing last known location.",
+    "where": "Live Tracking · list and Beat Details · a rep whose phone has stopped reporting",
+    "notes": ""
+  },
+  "liveTracking.metric.travel": {
+    "text": "Travel time",
+    "where": "Live Tracking · list · tooltip of the car figure",
+    "notes": ""
+  },
+  "liveTracking.metric.visitTime": {
+    "text": "Visit time",
+    "where": "Live Tracking · list · tooltip of the pin figure",
+    "notes": ""
+  },
+  "liveTracking.metric.idle": {
+    "text": "Idle time",
+    "where": "Live Tracking · list · tooltip of the clock figure",
+    "notes": ""
+  },
+  "liveTracking.metric.distance": {
+    "text": "Distance travelled",
+    "where": "Live Tracking · list · tooltip of the route figure",
+    "notes": ""
+  },
+  "liveTracking.metric.visits": {
+    "text": "Visits completed",
+    "where": "Live Tracking · list · tooltip of the tick figure",
+    "notes": ""
+  },
+  "liveTracking.metric.visitsValue": {
+    "text": "{done}/{total} visits",
+    "where": "Live Tracking · list · visits a rep has completed out of those planned",
+    "notes": "Keep {done}, {total} (filled in by the page). {done} = how many are done; {total} = how many are planned."
+  },
+  "liveTracking.detail.title": {
+    "text": "{name}’s Beat Details",
+    "where": "Live Tracking · title of the panel a rep opens",
+    "notes": "Keep {name} (filled in by the page). {name} = the rep's name."
+  },
+  "liveTracking.detail.viewBeat": {
+    "text": "View Beat",
+    "where": "Live Tracking · link under the title, opens the beat in a new tab",
+    "notes": ""
+  },
+  "liveTracking.detail.back": {
+    "text": "Back to All Reps",
+    "where": "Live Tracking · ← in the panel (tooltip and screen reader)",
+    "notes": ""
+  },
+  "liveTracking.detail.close": {
+    "text": "Close",
+    "where": "Live Tracking · × in the panel (tooltip and screen reader)",
+    "notes": ""
+  },
+  "liveTracking.leg.drive": {
+    "text": "{duration} ({km} km)",
+    "where": "Live Tracking · Beat Details · drive between two stops",
+    "notes": "Keep {duration}, {km} (filled in by the page). {duration} = a length of time, e.g. \"4 min\"; {km} = kilometres, e.g. \"0.5\"."
+  },
+  "liveTracking.visit.time": {
+    "text": "{from} to {to}",
+    "where": "Live Tracking · Beat Details · when a visit runs",
+    "notes": "Keep {from}, {to} (filled in by the page). {from} = start time; {to} = end time."
+  },
+  "liveTracking.visit.tag.upcoming": {
+    "text": "Upcoming",
+    "where": "Live Tracking · Beat Details · tag on a visit not started yet",
+    "notes": ""
+  },
+  "liveTracking.map.locate": {
+    "text": "Recenter the map",
+    "where": "Live Tracking · locate button on the map (tooltip and screen reader)",
+    "notes": ""
+  },
+  "liveTracking.map.pin.ariaLabel": {
+    "text": "{name}, {status}",
+    "where": "Live Tracking · a rep's pin on the map (screen reader)",
+    "notes": "Keep {name}, {status} (filled in by the page). {name} = the rep's name; {status} = the group they are in."
   }
 }
