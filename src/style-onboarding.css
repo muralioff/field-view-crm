@@ -271,3 +271,28 @@ body { margin: 0; font-family: 'Zoho Puvi', system-ui, sans-serif; }
 .ob-empty-art img { position: absolute; left: -9.72%; top: 0; width: 118.62%; height: 145.02%; max-width: none; }
 .ob-empty-text { margin: 0; padding-bottom: 10px; font-size: 14px; line-height: 20px; color: #434d5e; text-align: center; }
 
+
+/* ── Type 2: popups over Beat Planner Home ───────────────────────────── */
+.ob-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;               /* under the wizard's own dialogs (60) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(49, 57, 73, 0.45);
+}
+.ob-pop[hidden] { display: none; }
+.ob-pop-box {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(23, 31, 54, 0.22);
+}
+
+/* Quick Setup in a popup: the full-screen setup's screens, fitted in */
+.ob-qs-box { width: min(1320px, 100%); height: min(860px, 100%); padding: 0; }
+.ob-qs-error { margin: auto; padding: 40px; font-size: 14px; color: #434d5e; }

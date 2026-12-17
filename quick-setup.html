@@ -18,7 +18,7 @@
   Layout and progress follow the Zoho CRM onboarding references
   (industry picker, "How would you like to start?", setup progress).
 -->
-<body>
+<body class="qs-root">
 
   <!-- ═══ The four questions ═══ -->
   <div class="qs-shell" id="qs-shell">
@@ -30,11 +30,12 @@
         <span class="qs-brand-text"><span class="qs-brand-name">Beat Planner</span><span class="qs-brand-for">for Zoho CRM</span></span>
       </div>
 
-      <div class="qs-progress">
-        <div class="qs-progress-head"><span>Setup progress</span><span class="qs-pct" id="qs-pct">0%</span></div>
-        <div class="qs-bar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qs-bar"><span id="qs-bar-fill"></span></div>
-        <ol class="qs-steps" id="qs-steps"></ol>
-      </div>
+      <!-- Progress down the rail: a dot per part of the setup; the current
+           one follows the question in view as the column scrolls -->
+      <nav class="qs-vroute" aria-label="Setup steps">
+        <div class="qs-vroute-track" aria-hidden="true"><span class="qs-vroute-done" id="qs-route-done"></span></div>
+        <ol class="qs-vroute-stops" id="qs-route"></ol>
+      </nav>
 
       <!-- The two words the setup leans on, for admins new to them -->
       <section class="qs-terms" aria-labelledby="qs-terms-h">
@@ -53,10 +54,34 @@
 
     <main class="qs-main">
       <div class="qs-scroll" id="qs-scroll">
+       <!-- The four questions in one column, scrolled through in order;
+            each opens when the one before it is answered -->
+       <div class="qs-stage">
 
-        <!-- Step 1: Operating model -->
-        <section class="qs-step-panel" id="qs-model" data-screen="model" hidden aria-labelledby="qs-model-h">
-          <p class="qs-eyebrow">Step 1 of 4</p>
+        <!-- Welcome: opens the setup inside Type 2's popup only. What a Visit
+             and a Beat are; Get started moves on to the first question and
+             the welcome leaves the column -->
+        <section class="qs-step-panel qs-welcome" id="qs-welcome" data-screen="welcome" hidden aria-labelledby="qs-welcome-h">
+          <div class="qs-welcome-art" aria-hidden="true"><div class="qs-welcome-crop"><img src="src/onboarding/illustration.png" alt="" /></div></div>
+          <p class="qs-eyebrow">Plan, visit, and track</p>
+          <h1 class="qs-h1" id="qs-welcome-h" tabindex="-1">Welcome to Beat Planner</h1>
+          <p class="qs-sub">Use Visits and Beats to plan and manage your team's field activities. Zia has read your CRM, so setting up takes about two minutes.</p>
+          <dl class="qs-wterms">
+            <div class="qs-wterm">
+              <dt><i class="ti ti-map-pin" aria-hidden="true"></i>Visit</dt>
+              <dd>A planned stop at a customer's location.</dd>
+            </div>
+            <div class="qs-wterm">
+              <dt><i class="ti ti-route" aria-hidden="true"></i>Beat</dt>
+              <dd>A group of Visits. Beat Planner uses them to build your reps' route.</dd>
+            </div>
+          </dl>
+          <div class="qs-step-actions qs-welcome-go"><button class="qs-btn primary" type="button" data-next>Get started</button></div>
+        </section>
+
+        <!-- Operating model: single choice, moves on when picked -->
+        <section class="qs-step-panel" id="qs-model" data-screen="model" data-kind="single" hidden aria-labelledby="qs-model-h">
+          <p class="qs-eyebrow">Operating model</p>
           <h1 class="qs-h1" id="qs-model-h" tabindex="-1">Who plans the Beats?</h1>
           <p class="qs-sub">A Beat is a day's route of customer Visits for one rep.</p>
           <p class="qs-why"><span class="qs-zia-chip"><i class="ti ti-sparkles" aria-hidden="true"></i>Zia</span>Your 3 managers scheduled most of last quarter's meetings for their reps, so Zia picked Top-Down.</p>
@@ -80,18 +105,38 @@
 
           <p class="qs-err" id="qs-model-err" role="alert"></p>
 
-          <div class="qs-row-card" id="qs-approval-row" hidden>
-            <div class="qs-row-text">
-              <span class="qs-row-title" id="qs-approval-l">Managers approve Beats before they start</span>
-              <span class="qs-row-desc" id="qs-approval-d">Approve within 24 hours. If no one acts, the Beat is approved. Change these times in Planner Settings.</span>
-            </div>
-            <button class="qs-switch" type="button" role="switch" aria-checked="true" id="qs-approval" aria-labelledby="qs-approval-l" aria-describedby="qs-approval-d"><span></span></button>
-          </div>
+          <p class="qs-pick-hint" data-hint><i class="ti ti-pointer" aria-hidden="true"></i>Pick one to continue</p>
         </section>
 
-        <!-- Step 2: Modules -->
+
+        <!-- Bottom-Up only -->
+        <section class="qs-step-panel" id="qs-approval" data-screen="approval" data-kind="single" hidden aria-labelledby="qs-approval-h">
+          <p class="qs-eyebrow">Operating model</p>
+          <h1 class="qs-h1" id="qs-approval-h" tabindex="-1">Do managers approve Beats before reps start?</h1>
+          <p class="qs-sub">Reps plan their own Beats. Approval gives managers a say first.</p>
+
+          <fieldset class="qs-cards two" aria-labelledby="qs-approval-h">
+            <label class="qs-card">
+              <input type="radio" name="qs-approval" value="yes" />
+              <span class="qs-card-ic" aria-hidden="true"><i class="ti ti-user-check"></i></span>
+              <span class="qs-card-title">Yes, managers approve</span>
+              <span class="qs-card-desc">Approve within 24 hours. If no one acts, the Beat is approved. Change these times in Planner Settings.</span>
+              <span class="qs-check" aria-hidden="true"><i class="ti ti-check"></i></span>
+            </label>
+            <label class="qs-card">
+              <input type="radio" name="qs-approval" value="no" />
+              <span class="qs-card-ic" aria-hidden="true"><i class="ti ti-bolt"></i></span>
+              <span class="qs-card-title">No, reps start right away</span>
+              <span class="qs-card-desc">Beats start as soon as reps plan them.</span>
+              <span class="qs-check" aria-hidden="true"><i class="ti ti-check"></i></span>
+            </label>
+          </fieldset>
+          <p class="qs-pick-hint" data-hint><i class="ti ti-pointer" aria-hidden="true"></i>Pick one to continue</p>
+        </section>
+
+        <!-- Modules: several values, Continue -->
         <section class="qs-step-panel" id="qs-modules" data-screen="modules" hidden aria-labelledby="qs-modules-h">
-          <p class="qs-eyebrow">Step 2 of 4</p>
+          <p class="qs-eyebrow">Modules</p>
           <h1 class="qs-h1" id="qs-modules-h" tabindex="-1">Which records do reps visit?</h1>
           <p class="qs-sub">Beat Planner puts these records on the map using their address.</p>
           <p class="qs-why"><span class="qs-zia-chip"><i class="ti ti-sparkles" aria-hidden="true"></i>Zia</span>Zia chose the modules where most records have an address, and the address field that is filled in most often.</p>
@@ -100,11 +145,12 @@
           <p class="qs-err" id="qs-mods-err" role="alert"></p>
           <p class="qs-credit-line" id="qs-mod-credits" aria-live="polite"></p>
           <p class="qs-hint"><i class="ti ti-info-circle" aria-hidden="true"></i>All records of each module are included. Filter them, or add other modules, in Planner Settings.</p>
+          <div class="qs-step-actions"><button class="qs-btn primary" type="button" data-next>Continue</button></div>
         </section>
 
-        <!-- Step 3: Visits -->
+        <!-- Visits: visit types, check-in and ad hoc on one screen, Continue -->
         <section class="qs-step-panel" id="qs-visits" data-screen="visits" hidden aria-labelledby="qs-visits-h">
-          <p class="qs-eyebrow">Step 3 of 4</p>
+          <p class="qs-eyebrow">Visits</p>
           <h1 class="qs-h1" id="qs-visits-h" tabindex="-1">What happens on a Visit?</h1>
           <p class="qs-sub">A Visit is one stop at a customer's location.</p>
 
@@ -113,7 +159,7 @@
               <h2 class="qs-h2" id="qs-vt-h">Visit types</h2>
               <span class="qs-zia-chip"><i class="ti ti-sparkles" aria-hidden="true"></i>From your last 90 days of meetings</span>
             </div>
-            <p class="qs-block-sub">The longest each Visit can take. Reps pick one when they plan a Visit.</p>
+            <p class="qs-block-sub">Name each type and the longest it can take. Reps pick one when they plan a Visit.</p>
             <div class="qs-vt" id="qs-vt"></div>
             <p class="qs-err" id="qs-vt-err" role="alert"></p>
             <button class="qs-link" type="button" id="qs-vt-add"><i class="ti ti-plus" aria-hidden="true"></i>Add visit type</button>
@@ -121,106 +167,80 @@
 
           <section class="qs-block" aria-labelledby="qs-ci-h">
             <h2 class="qs-h2" id="qs-ci-h">Check-in</h2>
-            <p class="qs-block-sub" id="qs-radius-d">Reps can check in only this close to the customer. <span class="qs-zia-inline"><i class="ti ti-sparkles" aria-hidden="true"></i>Zia suggests 50 m: most of your addresses are in city centres.</span></p>
-            <div class="qs-seg" role="radiogroup" aria-label="Check-in distance" aria-describedby="qs-radius-d" id="qs-radius"></div>
-
-            <div class="qs-row">
-              <div class="qs-row-text">
-                <span class="qs-row-title" id="qs-auto-l">Check in automatically</span>
-                <span class="qs-row-desc" id="qs-auto-d">Reps are checked in when they reach the customer. Check-out is always done by the rep.</span>
-              </div>
-              <button class="qs-switch" type="button" role="switch" aria-checked="false" id="qs-auto" aria-labelledby="qs-auto-l" aria-describedby="qs-auto-d"><span></span></button>
-            </div>
+            <p class="qs-q" id="qs-radius-l">How close must reps be to check in? <span class="qs-zia-inline"><i class="ti ti-sparkles" aria-hidden="true"></i>Most of your addresses are in city centres.</span></p>
+            <div class="qs-choices" role="radiogroup" aria-labelledby="qs-radius-l" data-choice="radius"></div>
+            <p class="qs-q" id="qs-auto-l">How do reps check in? <span class="qs-q-note">Check-out is always done by the rep.</span></p>
+            <div class="qs-choices" role="radiogroup" aria-labelledby="qs-auto-l" data-choice="auto"></div>
+            <p class="qs-err" id="qs-ci-err" role="alert"></p>
           </section>
 
-          <section class="qs-block" aria-labelledby="qs-adhoc-l">
-            <div class="qs-row first">
-              <div class="qs-row-text">
-                <span class="qs-row-title" id="qs-adhoc-l">Allow ad hoc Visits</span>
-                <span class="qs-row-desc" id="qs-adhoc-d">Reps can add a Visit that was not planned. <span class="qs-zia-inline"><i class="ti ti-sparkles" aria-hidden="true"></i>Your reps logged 41 unplanned meetings last month.</span></span>
-              </div>
-              <button class="qs-switch" type="button" role="switch" aria-checked="true" id="qs-adhoc" aria-labelledby="qs-adhoc-l" aria-describedby="qs-adhoc-d"><span></span></button>
+          <section class="qs-block" aria-labelledby="qs-ah-h">
+            <h2 class="qs-h2" id="qs-ah-h">Ad hoc Visits</h2>
+            <p class="qs-q" id="qs-adhoc-l">Can reps add a Visit that was not planned? <span class="qs-zia-inline"><i class="ti ti-sparkles" aria-hidden="true"></i>Your reps logged 41 unplanned meetings last month.</span></p>
+            <div class="qs-choices" role="radiogroup" aria-labelledby="qs-adhoc-l" data-choice="adhoc"></div>
+            <!-- Only when Beats need approval and ad hoc Visits are on -->
+            <div id="qs-adhocap-wrap" hidden>
+              <p class="qs-q" id="qs-adhocap-l">Do managers approve ad hoc Visits? <span class="qs-q-note">Approve within 24 hours. If no one acts, the Visit is approved.</span></p>
+              <div class="qs-choices" role="radiogroup" aria-labelledby="qs-adhocap-l" data-choice="adhocap"></div>
             </div>
-            <div class="qs-row" id="qs-adhoc-ap-row" hidden>
-              <div class="qs-row-text">
-                <span class="qs-row-title" id="qs-adhoc-ap-l">Managers approve ad hoc Visits</span>
-                <span class="qs-row-desc">Approve within 24 hours. If no one acts, the Visit is approved.</span>
-              </div>
-              <button class="qs-switch" type="button" role="switch" aria-checked="false" id="qs-adhoc-ap" aria-labelledby="qs-adhoc-ap-l"><span></span></button>
-            </div>
+            <p class="qs-err" id="qs-ah-err" role="alert"></p>
           </section>
+          <div class="qs-step-actions"><button class="qs-btn primary" type="button" data-next>Continue</button></div>
         </section>
 
-        <!-- Step 4: Team access -->
+        <!-- Team access: several values, Set up -->
         <section class="qs-step-panel" id="qs-team" data-screen="team" hidden aria-labelledby="qs-team-h">
-          <p class="qs-eyebrow">Step 4 of 4</p>
+          <p class="qs-eyebrow">Team access</p>
           <h1 class="qs-h1" id="qs-team-h" tabindex="-1">Who can do what?</h1>
           <p class="qs-sub">Choose the CRM profiles for each level. Users get access through their profile.</p>
           <p class="qs-why"><span class="qs-zia-chip"><i class="ti ti-sparkles" aria-hidden="true"></i>Zia</span>Zia matched profiles to levels from your roles: managers manage, field users execute.</p>
           <div class="qs-levels" id="qs-levels"></div>
 
           <p class="qs-hint" id="qs-custom-note"></p>
+          <div class="qs-step-actions"><button class="qs-btn primary" type="button" data-next>Set up Beat Planner</button></div>
         </section>
+
+       </div>
       </div>
 
-      <footer class="qs-foot">
-        <button class="qs-btn ghost" type="button" id="qs-back">Back</button>
-        <button class="qs-btn primary" type="button" id="qs-next">Continue</button>
-      </footer>
     </main>
   </div>
 
-  <!-- ═══ Build: setup progress ═══ -->
+  <!-- ═══ Build: a calm loading screen. What comes with Beat Planner sits
+       in the middle while the setup runs underneath ═══ -->
   <main class="qs-build" id="qs-build" data-screen="build" hidden>
-    <div class="qs-build-col">
-      <div class="qs-build-top">
-        <div class="qs-brand small">
-          <img src="src/onboarding/logo-pin.svg" alt="" width="23" height="32" />
-          <span class="qs-brand-text"><span class="qs-brand-name">Beat Planner</span><span class="qs-brand-for">for Zoho CRM</span></span>
-        </div>
-      </div>
-      <h1 class="qs-h1" tabindex="-1">Setting up Beat Planner</h1>
-      <p class="qs-sub">This takes about a minute. You can watch a short tour while you wait.</p>
+    <div class="qs-load">
+      <img class="qs-load-logo" src="src/onboarding/logo-pin.svg" alt="" width="34" height="47" />
 
-      <div class="qs-build-grid">
-        <div class="qs-build-main">
-        <section class="qs-build-card" aria-labelledby="qs-bp-h">
-          <div class="qs-progress-head"><span id="qs-bp-h">Setup progress</span><span class="qs-pct" id="qs-build-pct">0%</span></div>
-          <div class="qs-bar" role="progressbar" aria-labelledby="qs-bp-h" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qs-build-bar"><span id="qs-build-fill"></span></div>
-          <ol class="qs-steps build" id="qs-build-steps"></ol>
-          <div class="qs-build-foot">
-            <span id="qs-build-note">Available when setup finishes</span>
-            <a class="qs-btn primary" href="home.html" id="qs-launch" aria-disabled="true">Go to Beat Planner <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
-          </div>
-        </section>
-        <section class="qs-included" aria-labelledby="qs-inc-h">
-          <h2 class="qs-inc-h" id="qs-inc-h">Included with Beat Planner</h2>
-          <ul class="qs-credits">
-            <li><i class="ti ti-route" aria-hidden="true"></i><span><b>30 route credits</b> per user each month</span></li>
-            <li><i class="ti ti-map-pin" aria-hidden="true"></i><span><b>1,000 address credits</b>, once <span id="qs-inc-addr"></span></span></li>
-            <li><i class="ti ti-live-photo" aria-hidden="true"></i><span><b>Live Tracking</b> is bought per tracker</span></li>
-          </ul>
-          <p class="qs-inc-foot">Buy more in Planner Settings.</p>
-        </section>
+      <section class="qs-perks-card" aria-labelledby="qs-inc-h">
+        <div class="qs-perks-head">
+          <h2 id="qs-inc-h">Included with Beat Planner</h2>
         </div>
+        <ul class="qs-perks">
+          <li class="qs-perk route">
+            <span class="qs-perk-ic" aria-hidden="true"><i class="ti ti-route"></i></span>
+            <span class="qs-perk-n">30</span>
+            <span class="qs-perk-l">route credits per user, every month</span>
+          </li>
+          <li class="qs-perk addr">
+            <span class="qs-perk-ic" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
+            <span class="qs-perk-n">1,000</span>
+            <span class="qs-perk-l">address credits, once</span>
+            <span class="qs-perk-note" id="qs-inc-addr"></span>
+          </li>
+          <li class="qs-perk live">
+            <span class="qs-perk-ic" aria-hidden="true"><i class="ti ti-live-photo"></i></span>
+            <span class="qs-perk-n">Live Tracking</span>
+            <span class="qs-perk-l">bought per tracker</span>
+          </li>
+        </ul>
+        <p class="qs-perks-foot"><i class="ti ti-settings" aria-hidden="true"></i>Buy more in Planner Settings.</p>
+      </section>
 
-        <div class="qs-build-side">
-          <!-- The tour: a cover until clicked, then the WorkDrive player in its place -->
-          <div class="qs-video-wrap" id="qs-video-wrap">
-            <button class="qs-video" type="button" id="qs-video" aria-label="Play Get to know Beat Planner, 2 minutes 10 seconds">
-              <span class="qs-video-art" aria-hidden="true"><img src="src/onboarding/tour-cover.webp" alt="" /></span>
-              <span class="qs-video-play" aria-hidden="true">
-                <svg width="22" height="24" viewBox="0 0 22 24" focusable="false"><path d="M3 1.8c0-1.4 1.5-2.2 2.7-1.5l15 9.8c1.1.7 1.1 2.3 0 3l-15 9.8C4.5 23.6 3 22.8 3 21.4V1.8z" fill="#fff"/></svg>
-              </span>
-              <span class="qs-video-cap"><b>Get to know Beat Planner</b><span>2:10</span></span>
-            </button>
-          </div>
-          <button class="qs-res" type="button" data-soon="The product walkthrough"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-device-desktop-analytics"></i></span><span class="qs-res-t">Product walkthrough</span><span class="qs-res-a">Start tour <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
-          <button class="qs-res" type="button" data-soon="Help resources"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-book-2"></i></span><span class="qs-res-t">Help resources and FAQs</span><span class="qs-res-a">Explore help <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
-          <button class="qs-res" type="button" data-soon="Requesting a demo"><span class="qs-res-ic" aria-hidden="true"><i class="ti ti-calendar-event"></i></span><span class="qs-res-t">Request a demo</span><span class="qs-res-a">Request demo <i class="ti ti-external-link" aria-hidden="true"></i></span></button>
-
-        </div>
-      </div>
+      <h1 class="qs-load-h" id="qs-load-h" tabindex="-1">Setting up Beat Planner</h1>
+      <div class="qs-load-bar" role="progressbar" aria-labelledby="qs-load-h" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qs-build-bar"><span id="qs-build-fill"></span></div>
+      <p class="qs-load-status" id="qs-load-status" aria-live="polite">Saving your setup…</p>
+      <a class="qs-btn primary qs-load-go" href="home.html" id="qs-launch" hidden>Go to Beat Planner <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
     </div>
   </main>
 

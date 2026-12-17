@@ -4,7 +4,9 @@
    focus blue), cards and progress after the Zoho CRM onboarding
    references.
    ============================================================ */
-:root {
+/* Everything is scoped to .qs-root: the page's <body>, or the popup box
+   that Type 2 of the onboarding draws over Beat Planner Home */
+.qs-root {
   --qs-bg:        #f7f8fc;
   --qs-card:      #ffffff;
   --qs-ring:      #e3e6f0;
@@ -27,8 +29,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
+html:has(> body.qs-root), body.qs-root { height: 100%; margin: 0; }
+.qs-root {
   font-family: 'Zoho Puvi', 'Puvi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--qs-base);
   background:
@@ -38,9 +40,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 [hidden] { display: none !important; }
-button, input, select { font: inherit; }
+.qs-root :is(button, input, select) { font: inherit; }
 .qs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-:focus-visible { outline: 2px solid var(--qs-blue); outline-offset: 2px; }
+.qs-root :focus-visible { outline: 2px solid var(--qs-blue); outline-offset: 2px; }
 .qs-h1:focus { outline: none; }
 
 /* ── Type ────────────────────────────────────────── */
@@ -245,18 +247,53 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 .qs-exit:hover { color: var(--qs-base); }
 
 .qs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.qs-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 56px 48px 32px; }
-.qs-step-panel { width: min(760px, 100%); margin: 0 auto; }
-.qs-foot {
+/* One column of steps, scrolled through smoothly; each step fills the
+   view (100cqh of the scroller) with its question centred in it */
+.qs-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0 48px; container-type: size; }
+.qs-stage { display: block; }
+.qs-step-panel {
+  width: min(760px, 100%);
+  min-height: 100cqh;
+  margin: 0 auto;
+  padding: 56px 0;
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  /* Lined up with the 760 question column */
-  padding: 16px max(48px, calc((100% - 760px) / 2));
-  border-top: 1px solid var(--qs-ring-soft);
-  background: rgba(255, 255, 255, 0.9);
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0.38;
+  transition: opacity 0.35s ease;
 }
-.qs-foot > * { min-width: 110px; }
+/* The step in view is full strength; the others recede while you work */
+.qs-step-panel.is-active, .qs-step-panel:focus-within { opacity: 1; }
+.qs-step-actions { display: flex; justify-content: flex-end; margin-top: 28px; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s; }
+/* Continue appears once the step has an answer */
+.qs-step-actions:not(.is-ready) { opacity: 0; transform: translateY(8px); visibility: hidden; pointer-events: none; }
+.qs-step-actions .qs-btn { min-width: 140px; }
+
+/* ── Route progress, down the rail ───────────────── */
+.qs-vroute { position: relative; margin-top: 4px; }
+/* The line sits above the rows' hover background, under the dots */
+.qs-vroute-track { position: absolute; left: 12px; width: 3px; border-radius: 3px; background: #dfe3ee; z-index: 1; pointer-events: none; }
+.qs-vroute-done { position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: inherit; background: var(--qs-blue); transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.qs-vroute-stops { position: relative; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.qs-vstop-btn { position: relative; display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 8px 8px 8px 0; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; color: inherit; }
+button.qs-vstop-btn { cursor: pointer; }
+button.qs-vstop-btn:hover { background: #f5f7fd; }
+button.qs-vstop-btn:hover .qs-vstop-name { color: var(--qs-link); }
+.qs-vstop-pin { flex-shrink: 0; width: 14px; height: 14px; margin: 3px 0 0 7px; border-radius: 50%; background: #fff; border: 2px solid #c7cde0; position: relative; z-index: 2;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease; }
+.qs-vstop.done .qs-vstop-pin { border-color: var(--qs-blue); background: var(--qs-blue); }
+.qs-vstop.open .qs-vstop-pin { border-color: var(--qs-blue); }
+/* The current part: a filled dot with a soft ring around it */
+.qs-vstop.active .qs-vstop-pin { border-color: var(--qs-blue); background: var(--qs-blue); transform: scale(1.15);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 7px rgba(84, 100, 242, 0.22); animation: qs-dot 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes qs-dot { 0% { transform: scale(0.6); box-shadow: 0 0 0 4px #fff, 0 0 0 4px rgba(84, 100, 242, 0.4); } 100% { transform: scale(1.15); } }
+.qs-vstop-flag { flex-shrink: 0; width: 24px; height: 24px; margin-left: 2px; border-radius: 50%; background: #eef0f6; color: var(--qs-muted); display: flex; align-items: center; justify-content: center; font-size: 13px; position: relative; z-index: 2; }
+.qs-vstop-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 1px; }
+.qs-vstop-name { font-size: 14px; line-height: 18px; color: var(--qs-muted); }
+.qs-vstop.done .qs-vstop-name, .qs-vstop.open .qs-vstop-name { color: var(--qs-para); }
+.qs-vstop.active .qs-vstop-name { color: var(--qs-link); font-weight: 600; }
+.qs-vstop-ans { font-size: 12px; line-height: 16px; color: var(--qs-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-vstop.finish .qs-vstop-text { padding-top: 3px; }
 
 /* Option cards (model) */
 .qs-cards { display: grid; gap: 16px; margin: 24px 0 0; padding: 0; border: 0; }
@@ -274,6 +311,9 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 }
 .qs-card:has(input:checked) { background: var(--qs-sel-bg); box-shadow: 0 0 0 1.5px var(--qs-blue), 0 12px 32px -18px rgba(84, 100, 242, 0.5); }
 .qs-card-art { margin-bottom: 10px; }
+.qs-card-ic { width: 38px; height: 38px; margin-bottom: 8px; border-radius: 10px; background: #f1f3f9; color: var(--qs-para); display: flex; align-items: center; justify-content: center; font-size: 20px; transition: background 0.2s, color 0.2s; }
+.qs-card:has(input:checked) .qs-card-ic { background: #fff; color: var(--qs-blue); }
+.qs-card-title .qs-tag { margin-left: 6px; vertical-align: 2px; }
 .qs-card-art.flip { transform: scaleY(-1); }
 .qs-card-title { font-size: 16px; font-weight: 600; color: var(--qs-heading); }
 .qs-card-desc { font-size: 14px; line-height: 20px; color: var(--qs-para); }
@@ -362,6 +402,36 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 .qs-seg button i { color: var(--qs-zia); font-size: 13px; }
 .qs-seg button[aria-checked="true"] { background: #fff; color: var(--qs-link); box-shadow: 0 1px 3px rgba(20, 30, 80, 0.12); }
 
+/* Welcome (Type 2's popup): the illustration, then what a Visit and a Beat are */
+.qs-welcome-art { margin-bottom: 22px; border-radius: 16px; background: linear-gradient(135deg, #eef1ff, #f6f9ff); overflow: hidden; }
+.qs-welcome-crop { position: relative; width: 50%; margin: 0 auto; aspect-ratio: 607 / 331; overflow: hidden; }
+.qs-welcome-crop img { position: absolute; left: -9.72%; top: 0; width: 118.62%; height: 145.02%; max-width: none; }
+/* Visit and Beat as plain definitions, side by side: read only */
+.qs-wterms { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--qs-ring-soft); }
+.qs-wterm dt { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--qs-heading); }
+.qs-wterm dt i { font-size: 18px; color: var(--qs-blue); }
+.qs-wterm dd { margin: 6px 0 0 26px; font-size: 14px; line-height: 20px; color: var(--qs-para); }
+/* Get started: the welcome fades as the setup moves on */
+.qs-welcome { transition: opacity 0.28s ease, transform 0.28s ease; }
+.qs-welcome.is-leaving { opacity: 0; transform: translateY(-16px); }
+
+/* Choices on the Visits screen: unpicked until the admin picks one */
+.qs-q { margin: 6px 0 10px; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--qs-heading); }
+.qs-choices + .qs-q { margin-top: 20px; }
+.qs-q .qs-zia-inline, .qs-q-note { font-weight: 400; }
+.qs-q-note { font-size: 13px; color: var(--qs-label); }
+.qs-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.qs-choice {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px;
+  border: 1px solid var(--qs-ring); border-radius: 10px; background: #fff; color: var(--qs-para);
+  font-size: 14px; cursor: pointer; transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.qs-choice:hover { border-color: #c0c8e2; }
+.qs-choice[aria-checked="true"] { border-color: var(--qs-blue); background: var(--qs-sel-bg); color: var(--qs-link); font-weight: 500; box-shadow: 0 0 0 0.5px var(--qs-blue); }
+.qs-choice .qs-tag { margin-left: 2px; }
+#qs-adhocap-wrap { margin-top: 20px; }
+#qs-adhocap-wrap .qs-q { margin-top: 0; }
+
 /* Team */
 .qs-levels { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
 .qs-level { display: flex; align-items: center; gap: 24px; padding: 16px 20px; border-radius: 12px; background: #fff; box-shadow: var(--qs-shadow); }
@@ -391,70 +461,84 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 .qs-credit-line + .qs-hint { margin-top: 10px; }
 #qs-custom-note { margin-top: 14px; }
 
-/* Build screen: what comes with Beat Planner */
-.qs-included { padding: 18px 24px; border-radius: 12px; background: #fff; box-shadow: var(--qs-shadow); }
-.qs-inc-h { margin: 0; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--qs-heading); }
-.qs-inc-foot { margin: 10px 0 0; font-size: 12px; line-height: 16px; color: var(--qs-label); }
-.qs-included .qs-credits { gap: 8px; }
-.qs-credits { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.qs-credits li { display: flex; gap: 10px; font-size: 13px; line-height: 19px; color: var(--qs-para); }
-.qs-credits i { font-size: 17px; color: var(--qs-blue); margin-top: 1px; }
-.qs-credits b { font-weight: 600; color: var(--qs-base); }
 
-/* ═══ Build ═══ */
-.qs-build { min-height: 100%; padding: 48px 24px; display: flex; justify-content: center; }
-.qs-build-col { width: min(1100px, 100%); }
-.qs-build-top { margin-bottom: 32px; }
-.qs-build-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; align-items: start; }
-.qs-build-card { padding: 24px; border-radius: 12px; background: #fff; box-shadow: var(--qs-shadow); }
-.qs-steps.build .qs-step { padding-bottom: 22px; }
-.qs-steps.build .qs-step:last-child { padding-bottom: 0; }
-.qs-build-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--qs-ring-soft); font-size: 14px; color: var(--qs-label); }
-.qs-build-main { display: flex; flex-direction: column; gap: 12px; }
-.qs-build-side { display: flex; flex-direction: column; gap: 12px; }
-.qs-video {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 16px;
-  padding: 0;
-  border: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  cursor: pointer;
-  background: linear-gradient(160deg, #a7b0ff, #6c7bf5 70%, #5464f2);
-}
-.qs-video-wrap { margin-bottom: 16px; }
-.qs-video-wrap .qs-video { margin-bottom: 0; }
-.qs-video-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000; }
-.qs-video-art { position: absolute; inset: 0; overflow: hidden; }
-/* The video's opening frame, under a light wash so the play button and caption read */
-.qs-video-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.qs-video-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20, 24, 40, 0.35), rgba(20, 24, 40, 0) 45%); }
-.qs-video-play { position: absolute; left: 50%; top: 45%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: var(--qs-blue); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.25); }
-/* Nudged right so the triangle looks centred */
-.qs-video-play svg { margin-left: 4px; }
-.qs-video:hover .qs-video-play { filter: brightness(1.08); }
-.qs-video-cap { position: absolute; left: 14px; bottom: 14px; display: inline-flex; gap: 10px; align-items: baseline; padding: 8px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.95); font-size: 14px; color: var(--qs-heading); }
-.qs-video-cap span { font-size: 13px; color: var(--qs-label); }
-.qs-res {
+/* ═══ Build: the loading screen ═══ */
+.qs-build {
+  min-height: 100%;
+  padding: 56px 24px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--qs-ring), 0 6px 16px -12px rgba(32, 40, 90, 0.25);
-  text-align: left;
-  cursor: pointer;
+  justify-content: center;
+  background:
+    radial-gradient(60% 50% at 12% 8%, rgba(176, 160, 255, 0.22), transparent 70%),
+    radial-gradient(55% 45% at 92% 18%, rgba(140, 200, 255, 0.24), transparent 70%),
+    radial-gradient(60% 55% at 70% 95%, rgba(150, 235, 220, 0.22), transparent 70%),
+    radial-gradient(50% 50% at 5% 90%, rgba(150, 190, 255, 0.2), transparent 70%),
+    #fbfcff;
 }
-.qs-res:hover { box-shadow: 0 0 0 1px #c0c8e2, 0 6px 16px -12px rgba(32, 40, 90, 0.35); }
-.qs-res-ic { width: 32px; height: 32px; border-radius: 8px; background: #f1f3f9; color: var(--qs-para); display: flex; align-items: center; justify-content: center; font-size: 17px; }
-.qs-res-t { flex: 1; font-size: 14px; font-weight: 500; color: var(--qs-heading); }
-.qs-res-a { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--qs-link); }
+.qs-load { width: min(760px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.qs-load-logo { margin-bottom: 36px; animation: qs-up 0.5s ease both; }
+
+/* The card: three perks side by side */
+.qs-perks-card {
+  width: 100%;
+  padding: 26px 28px 22px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 0 1px rgba(227, 230, 240, 0.9), 0 30px 60px -30px rgba(40, 50, 120, 0.3);
+  text-align: left;
+  animation: qs-up 0.6s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.qs-perks-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.qs-perks-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--qs-heading); }
+.qs-perks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.qs-perk {
+  --tint: #5464f2;
+  --wash: #f1f3ff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--wash), #fff 75%);
+  box-shadow: inset 0 0 0 1px rgba(227, 230, 240, 0.8);
+  animation: qs-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.qs-perk.route { animation-delay: 0.22s; }
+.qs-perk.addr  { --tint: #0f8fd6; --wash: #ecf7fe; animation-delay: 0.32s; }
+.qs-perk.live  { --tint: #12a37a; --wash: #ebfaf4; animation-delay: 0.42s; }
+.qs-perk-ic {
+  width: 40px; height: 40px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff;
+  color: var(--tint);
+  font-size: 21px;
+  box-shadow: 0 6px 14px -8px var(--tint), 0 0 0 1px rgba(227, 230, 240, 0.9);
+}
+.qs-perk-n { font-size: 26px; line-height: 32px; font-weight: 700; color: var(--qs-heading); letter-spacing: -0.01em; }
+.qs-perk.live .qs-perk-n { font-size: 20px; }
+.qs-perk-l { font-size: 13px; line-height: 18px; color: var(--qs-para); }
+.qs-perk-note { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--tint); font-weight: 500; }
+.qs-perks-foot { display: flex; align-items: center; gap: 6px; margin: 18px 0 0; font-size: 13px; color: var(--qs-label); }
+.qs-perks-foot i { font-size: 15px; }
+
+/* Title, bar and status */
+.qs-load-h { margin: 44px 0 0; font-size: 34px; line-height: 42px; font-weight: 700; letter-spacing: -0.02em; color: #1b2240; outline: none; animation: qs-up 0.5s 0.5s ease both; }
+.qs-load-bar { position: relative; width: min(360px, 80%); height: 4px; margin-top: 22px; border-radius: 4px; background: #e6e9f3; overflow: hidden; }
+.qs-load-bar span {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4f5cf5, #8a3ffc 70%, #d03ff0);
+  transition: width 0.9s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.qs-load-status { min-height: 22px; margin: 18px 0 0; font-size: 15px; line-height: 22px; color: var(--qs-label); }
+.qs-load-status.is-in { animation: qs-up 0.35s ease both; }
+.qs-load-go { margin-top: 24px; animation: qs-up 0.4s ease both; }
+.qs-build.is-ready .qs-load-bar span { background: linear-gradient(90deg, #12aa67, #3dc48a); }
+@keyframes qs-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Toast */
 .qs-toast {
@@ -484,12 +568,58 @@ button.qs-step-btn:hover .qs-step-title { color: var(--qs-link); }
 @media (max-width: 960px) {
   .qs-shell { flex-direction: column; height: auto; min-height: 100%; }
   .qs-rail { width: auto; border-right: 0; border-bottom: 1px solid var(--qs-ring-soft); }
-  .qs-cards.two, .qs-build-grid { grid-template-columns: 1fr; }
+  .qs-cards.two, .qs-perks { grid-template-columns: 1fr; }
   .qs-level { flex-direction: column; align-items: flex-start; }
   .qs-level-text { width: auto; }
-  .qs-scroll { padding: 32px 20px; }
-  .qs-foot { padding: 14px 20px; }
+  .qs-shell { height: 100%; }
+  .qs-rail { padding: 14px 20px; flex-direction: row; align-items: center; gap: 16px; }
+  .qs-terms, .qs-zia-note { display: none; }
+  .qs-rail-foot { margin: 0 0 0 auto; }
+  /* The route turns into a row of stops; only the current name shows */
+  .qs-vroute { margin: 0; }
+  .qs-vroute-track { display: none; }
+  .qs-vroute-stops { flex-direction: row; gap: 4px; }
+  .qs-vstop-ans, .qs-vstop-name { display: none; }
+  .qs-vstop.active .qs-vstop-name { display: block; }
+  .qs-scroll { padding: 0 20px; }
+}
 }
 
-/* Continue stays on the right when Back is hidden on the first step */
-#qs-next { margin-left: auto; }
+
+/* ═══ Inside the Type 2 popup (src/onboarding-popup.js) ═══ */
+.qs-root.qs-in-modal { position: relative; overflow: hidden; }
+.qs-in-modal .qs-shell { height: 100%; }
+.qs-in-modal .qs-rail { width: 272px; }
+.qs-in-modal .qs-scroll { padding: 0 40px; }
+.qs-in-modal .qs-step-panel { padding: 40px 0; }
+.qs-in-modal .qs-build { height: 100%; min-height: 0; overflow-y: auto; padding: 32px 36px; }
+
+/* ═══ Motion, after the reference onboarding ═══ */
+/* Pick: a ring rings out around the card while it gives a small press */
+.qs-mod, .qs-pill { position: relative; }
+.qs-pop { animation: qs-press 0.32s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.qs-pop::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--qs-blue);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: qs-ring 0.55s ease-out forwards;
+}
+@keyframes qs-press { 0% { transform: scale(1); } 35% { transform: scale(0.975); } 100% { transform: scale(1); } }
+@keyframes qs-ring { 0% { inset: -2px; opacity: 0.9; } 100% { inset: -9px; opacity: 0; } }
+
+.qs-card { transition: box-shadow 0.2s ease, background 0.2s ease; }
+
+/* Single choices have no Continue: picking moves on */
+.qs-pick-hint { display: flex; align-items: center; gap: 6px; margin: 18px 0 0; font-size: 13px; color: var(--qs-muted); }
+.qs-pick-hint i { font-size: 15px; }
+
+/* A step opening: the question rises in, its parts arrive scattered */
+.qs-enter .qs-eyebrow, .qs-enter .qs-h1, .qs-enter .qs-sub { animation: qs-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.qs-enter .qs-h1 { animation-delay: 40ms; }
+.qs-enter .qs-sub { animation-delay: 80ms; }
+.qs-in { animation: qs-arrive 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--qs-d, 0ms); }
+@keyframes qs-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes qs-arrive { from { opacity: 0; transform: translateY(12px) scale(0.97); } }

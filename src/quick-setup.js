@@ -1,7 +1,7 @@
 /* ============================================================
    Quick Setup — full screen, Zia-assisted
-   quick-setup.html. Opens on the first of four questions, each filled
-   in by Zia → Build (setup progress) → Beat Planner Home.
+   quick-setup.html. One question per screen in a scrolling column, each
+   filled in by Zia → Build (setup progress) → Beat Planner Home.
 
    Zia's answers (ZIA below) stand in for what it would read from the
    CRM: roles, modules with addresses, recent meetings, profiles. Every
@@ -12,8 +12,8 @@
    same shape as the full Planner Configuration, and the permissions
    to the same store as Planner Settings (bp-permissions).
 
-   Each screen has a hash so a review can open straight on it:
-   #model #modules #visits #team #build
+   Each question has a hash so a review can open straight on it:
+   #model #approval #modules #visits #team #build
    #manual asks the same questions with nothing filled in
    ============================================================ */
 (function () {
@@ -21,6 +21,12 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const S = Planner.state;
   const { LIMITS } = Planner;
+
+  /* Inside Type 2's popup (src/onboarding-popup.js sets QS_EMBED): the
+     address bar belongs to Beat Planner Home, and Exit setup closes the
+     popup instead of leaving the page */
+  const EMBED = window.QS_EMBED || null;
+  const root = document.querySelector('.qs-root');
 
   /* ── What Zia read from the CRM (demo data) ────────── */
   const FIELDS = {
@@ -44,7 +50,7 @@
     ],
     radius: '50',
     adhoc: true,
-    perms: { beat_admin: ['Administrator'], manage_beats: ['Sales Manager'], execute_beats: ['Field Executive', 'Standard'] },
+    perms: { beat_admin: ['Administrator'], manage_beats: ['Standard'], execute_beats: ['Standard', 'Field Executive'] },
   };
   const PROFILES = ['Administrator', 'Standard', 'Area Manager', 'Sales Manager', 'Field Executive'];
   const LEVELS = [
@@ -53,7 +59,6 @@
     { key: 'execute_beats', title: 'Execute Beats', desc: { 'top-down': 'Runs the Beats assigned to them.', 'bottom-up': 'Plans their own Beats, sends them for approval and runs them.' } },
   ];
   const CUSTOM = { title: 'Custom', profiles: ['Area Manager'] };
-  const RADII = ['25', '50', '100', '200'];
 
   /* ── The draft ─────────────────────────────────────── */
   /* With Zia, every answer starts as Zia's. Set it up myself asks the
@@ -63,61 +68,139 @@
   function startDraft(next) {
     mode = next;
     const zia = mode === 'zia';
-    document.body.classList.toggle('qs-manual', !zia);
+    root.classList.toggle('qs-manual', !zia);
     Object.assign(D, {
-      model: zia ? ZIA.model : null,
-      approval: true,
+      /* Operating model and approval start unpicked: Zia's pick is only
+         marked Suggested. The Visits choices start on their defaults */
+      model: null,
+      approval: null,
       modules: ZIA.modules.map(m => ({ ...m, on: zia ? m.on : false, address: zia ? m.address : m.options[0] })),
       visitTypes: zia ? ZIA.visitTypes.map(v => ({ name: v.name, duration: v.duration })) : [{ name: '', duration: '15' }],
-      radius: zia ? ZIA.radius : '50',
-      auto: false,
-      adhoc: zia ? ZIA.adhoc : false,
-      adhocApproval: false,
+      radius: zia ? '50' : null,
+      auto: zia ? false : null,
+      adhoc: zia ? true : null,
+      adhocApproval: zia ? true : null,
       perms: zia ? JSON.parse(JSON.stringify(ZIA.perms)) : { beat_admin: [], manage_beats: [], execute_beats: [] },
     });
     $('qs-rail-note').hidden = !zia;
-    furthest = 0;
+    reached.clear();
+    decided.clear();
   }
 
-  /* ── Screens ───────────────────────────────────────── */
-  const STEPS = [
-    { key: 'model',   title: 'Operating model', desc: 'Who plans the Beats.' },
-    { key: 'modules', title: 'Modules',         desc: 'Records reps visit.' },
-    { key: 'visits',  title: 'Visits',          desc: 'Visit types and check-in.' },
-    { key: 'team',    title: 'Team access',     desc: 'Profiles for each level.' },
+  /* ── Questions ─────────────────────────────────────── */
+  /* One question per screen, after the reference onboarding: a single
+     choice moves on as soon as it is picked; a question with several
+     values (modules, visit types, team) has Continue. Some questions
+     only apply after an earlier answer (when). The rail groups them */
+  const GROUPS = [
+    { key: 'model',   title: 'Operating model' },
+    { key: 'modules', title: 'Modules' },
+    { key: 'visits',  title: 'Visits' },
+    { key: 'team',    title: 'Team access' },
   ];
+  const STEPS = [
+    /* Inside Type 2's popup the column opens on a welcome, shown until
+       Get started */
+    { key: 'welcome',  group: null, when: () => Boolean(EMBED) && !welcomeDone },
+    { key: 'model',    group: 'model' },
+    { key: 'approval', group: 'model',  when: () => D.model === 'bottom-up' },
+    { key: 'modules',  group: 'modules' },
+    { key: 'visits',   group: 'visits' },
+    { key: 'team',     group: 'team' },
+  ];
+  /* Single choices: how each reads and writes the draft */
+  const yesNo = (get, set) => ({ get: () => (get() == null ? null : get() ? 'yes' : 'no'), set: v => set(v === 'yes') });
+  const SINGLE = {
+    model:    { get: () => D.model, set: v => { D.model = v; } },
+    approval: yesNo(() => D.approval, v => { D.approval = v; }),
+  };
   const SCREENS = [...STEPS.map(s => s.key), 'build'];
+  const flow = () => STEPS.filter(s => !s.when || s.when());
   let screen = 'model';
-  let furthest = 0;            // the furthest step reached, for the rail
+  let welcomeDone = false;
+  const reached = new Set();   // questions opened so far
+  const decided = new Set();   // single choices folded to their pick
 
-  function show(next, { focus = true } = {}) {
-    screen = next;
-    const stepIndex = STEPS.findIndex(s => s.key === next);
+  const scroller = $('qs-scroll');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const panel = key => $('qs-' + key);
+  const isOpen = key => reached.has(key) && flow().some(s => s.key === key);
+
+  /* The questions sit in one column: those reached (and still applying)
+     are open; show() opens one and scrolls to it, and the question in
+     view is the current one (setActive) */
+  function show(next, { focus = true, smooth = true } = {}) {
+    const isStep = STEPS.some(s => s.key === next);
     $('qs-build').hidden = next !== 'build';
-    $('qs-shell').hidden = stepIndex < 0;
-    STEPS.forEach(s => { $('qs-' + s.key).hidden = s.key !== next; });
-    if (stepIndex >= 0) {
-      furthest = Math.max(furthest, stepIndex);
-      draw[next]();
-      drawRail(stepIndex);
-      /* The first question has nothing before it; Exit setup is in the rail */
-      $('qs-back').hidden = stepIndex === 0;
-      $('qs-next').textContent = stepIndex === STEPS.length - 1 ? 'Set up Beat Planner' : 'Continue';
-      $('qs-scroll').scrollTop = 0;
+    $('qs-shell').hidden = !isStep;
+    if (!isStep) {
+      screen = next;
+      if (!EMBED) { try { history.replaceState(null, '', '#' + next); } catch { /* file:// */ } }
+      return;
     }
-    try { history.replaceState(null, '', '#' + next); } catch { /* file:// */ }
+    const opening = !reached.has(next);
+    reached.add(next);
+    syncPanels();
+    if (opening) enterStep(panel(next));
+    setActive(next);
+    scroller.scrollTo({ top: panel(next).offsetTop, behavior: smooth && !reduced ? 'smooth' : 'instant' });
     if (focus) {
-      const h = document.querySelector(`[data-screen="${next}"] .qs-h1`);
-      if (h) requestAnimationFrame(() => h.focus({ preventScroll: true }));
+      const h = panel(next).querySelector('.qs-h1');
+      if (h) h.focus({ preventScroll: true });
     }
   }
+
+  /* Opens and closes panels as answers change which questions apply */
+  function syncPanels() {
+    STEPS.forEach(s => {
+      const open = isOpen(s.key);
+      if (open && panel(s.key).hidden) draw[s.key]();
+      panel(s.key).hidden = !open;
+    });
+  }
+
+  function setActive(key) {
+    STEPS.forEach(s => panel(s.key).classList.toggle('is-active', s.key === key));
+    if (screen === key && $('qs-route').children.length) return;
+    screen = key;
+    drawRail();
+    if (!EMBED) { try { history.replaceState(null, '', '#' + key); } catch { /* file:// */ } }
+  }
+
+  /* The question whose top has passed 40% of the view is the current one */
+  let ticking = false;
+  scroller.addEventListener('scroll', () => {
+    if (ticking || $('qs-shell').hidden) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      if ($('qs-shell').hidden) return;
+      const open = flow().filter(s => isOpen(s.key));
+      const line = scroller.scrollTop + scroller.clientHeight * 0.4;
+      let at = open[0].key;
+      open.forEach(s => { if (panel(s.key).offsetTop <= line) at = s.key; });
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) at = open[open.length - 1].key;
+      setActive(at);
+    });
+  }, { passive: true });
+
+  /* Clicking into a question makes it the current one */
+  scroller.addEventListener('focusin', e => {
+    const p = e.target.closest('.qs-step-panel');
+    if (p) setActive(p.dataset.screen);
+  });
 
   /* ── Progress rail ─────────────────────────────────── */
-  function answer(key) {
-    switch (key) {
-      case 'model': return !D.model ? 'Not chosen' : D.model === 'top-down' ? 'Top-Down' : `Bottom-Up${D.approval ? ', with approval' : ''}`;
+  function answer(group) {
+    switch (group) {
+      case 'model': return !D.model ? 'Not chosen' : D.model === 'top-down' ? 'Top-Down' : `Bottom-Up${D.approval == null ? '' : D.approval ? ', with approval' : ', no approval'}`;
       case 'modules': return D.modules.filter(m => m.on).map(m => m.module).join(', ') || 'None yet';
-      case 'visits': return `${D.visitTypes.length} visit type${D.visitTypes.length === 1 ? '' : 's'}, ${D.radius} m check-in`;
+      case 'visits': {
+        const parts = [`${D.visitTypes.length} visit type${D.visitTypes.length === 1 ? '' : 's'}`];
+        if (D.radius) parts.push(`${D.radius} m check-in`);
+        if (D.adhoc != null) parts.push(D.adhoc ? 'ad hoc on' : 'no ad hoc');
+        return parts.join(', ');
+      }
       case 'team': {
         const n = new Set(LEVELS.flatMap(l => D.perms[l.key])).size;
         return `${n} profile${n === 1 ? '' : 's'}`;
@@ -126,51 +209,132 @@
     }
   }
 
-  function drawRail(at) {
-    const pct = Math.round((at / STEPS.length) * 100);
-    $('qs-pct').textContent = pct + '%';
-    $('qs-bar').setAttribute('aria-valuenow', pct);
-    $('qs-bar-fill').style.width = pct + '%';
-    $('qs-steps').innerHTML = STEPS.map((s, i) => {
-      const state = i < at ? 'done' : i === at ? 'active' : 'idle';
-      const reachable = i <= furthest && i !== at;
-      const body = `<span class="qs-mark" aria-hidden="true">${state === 'done' ? '<i class="ti ti-check"></i>' : ''}</span>
-        <span class="qs-step-text"><span class="qs-step-title">${esc(s.title)}</span>
-        <span class="qs-step-desc">${esc(state === 'done' ? answer(s.key) : s.desc)}</span></span>`;
-      return `<li class="qs-step ${state}"${state === 'active' ? ' aria-current="step"' : ''}>
-        ${reachable ? `<button type="button" class="qs-step-btn" data-go="${s.key}">${body}<span class="qs-sr"> (${state === 'done' ? 'done, change' : 'go back'})</span></button>` : `<div class="qs-step-btn">${body}</div>`}
+  /* Progress down the rail: a dot per part of the setup, with its answer
+     once it is passed, and a finish flag. The current part's dot is
+     filled and ringed; the line fills down to it. Parts reached can be
+     revisited */
+  function drawRail() {
+    /* On the welcome no part is current yet */
+    const at = GROUPS.findIndex(g => g.key === STEPS.find(s => s.key === screen).group);
+    const groupReached = g => STEPS.some(s => s.group === g.key && reached.has(s.key));
+    $('qs-route').innerHTML = GROUPS.map((g, i) => {
+      const r = groupReached(g);
+      const state = i === at ? 'active' : i < at ? 'done' : r ? 'open' : 'idle';
+      const ans = r && i !== at ? `<span class="qs-vstop-ans">${esc(answer(g.key))}</span>` : '';
+      const label = `<span class="qs-vstop-pin" aria-hidden="true"></span><span class="qs-vstop-text"><span class="qs-vstop-name">${esc(g.title)}</span>${ans}</span>`;
+      return `<li class="qs-vstop ${state}"${state === 'active' ? ' aria-current="step"' : ''}>
+        ${r && i !== at
+          ? `<button type="button" class="qs-vstop-btn" data-go="${g.key}">${label}</button>`
+          : `<span class="qs-vstop-btn">${label}<span class="qs-sr">${state === 'active' ? ', current step' : ''}</span></span>`}
       </li>`;
-    }).join('');
+    }).join('') + `<li class="qs-vstop finish"><span class="qs-vstop-btn"><span class="qs-vstop-flag" aria-hidden="true"><i class="ti ti-flag"></i></span><span class="qs-vstop-text"><span class="qs-vstop-name">Set up</span></span></span></li>`;
+    /* The line runs between the first and last dots and fills to the current one */
+    const pins = [...$('qs-route').querySelectorAll('.qs-vstop-pin, .qs-vstop-flag')];
+    const centre = el => el.offsetTop + el.offsetHeight / 2 + el.closest('.qs-vstop').offsetTop;
+    const first = centre(pins[0]);
+    const track = $('qs-route-done').parentElement;
+    track.style.top = first + 'px';
+    track.style.height = (centre(pins[pins.length - 1]) - first) + 'px';
+    $('qs-route-done').style.height = (at < 0 ? 0 : centre(pins[at]) - first) + 'px';
   }
-  $('qs-steps').addEventListener('click', e => {
+  $('qs-route').addEventListener('click', e => {
     const b = e.target.closest('[data-go]');
-    if (b) show(b.dataset.go);
+    if (!b) return;
+    /* The group's first open question */
+    const s = flow().find(x => x.group === b.dataset.go && isOpen(x.key));
+    if (s) show(s.key);
   });
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   /* ── Shared bits ───────────────────────────────────── */
-  function setSwitch(btn, on) { btn.setAttribute('aria-checked', String(on)); }
-  function bindSwitch(btn, get, set) {
-    btn.addEventListener('click', () => { set(!get()); setSwitch(btn, get()); afterChange(); });
-  }
-  function afterChange() { drawRail(STEPS.findIndex(s => s.key === screen)); }
+  function afterChange() { if (STEPS.some(s => s.key === screen)) drawRail(); }
 
   const draw = {};
 
-  /* ── Step 1: Operating model ───────────────────────── */
-  draw.model = () => {
-    document.querySelectorAll('input[name="qs-model"]').forEach(r => { r.checked = r.value === D.model; });
-    $('qs-approval-row').hidden = D.model !== 'bottom-up';
-    setSwitch($('qs-approval'), D.approval);
-  };
-  document.querySelectorAll('input[name="qs-model"]').forEach(r => r.addEventListener('change', () => {
-    D.model = r.value;
-    $('qs-model-err').textContent = '';
-    draw.model();
-    afterChange();
-  }));
-  bindSwitch($('qs-approval'), () => D.approval, v => { D.approval = v; });
+  /* ── Motion, after the reference onboarding ────────── */
+  /* A pick rings out from the card and the card gives a small press */
+  function pop(el) {
+    if (!el || reduced) return;
+    el.classList.remove('qs-pop');
+    void el.offsetWidth;
+    el.classList.add('qs-pop');
+    el.addEventListener('animationend', () => el.classList.remove('qs-pop'), { once: true });
+  }
+
+  /* A question's parts arrive in a scattered stagger when it opens */
+  const ENTER_ITEMS = '.qs-welcome-art, .qs-wterms, .qs-why, .qs-card, .qs-mod, .qs-block, .qs-level, .qs-hint, .qs-credit-line, .qs-pick-hint, .qs-step-actions';
+  function enterItems(items) {
+    if (reduced) return;
+    items.forEach((el, i) => {
+      el.style.setProperty('--qs-d', `${Math.round(60 + Math.random() * 260 + i * 25)}ms`);
+      el.classList.remove('qs-in');
+      void el.offsetWidth;
+      el.classList.add('qs-in');
+      el.addEventListener('animationend', () => el.classList.remove('qs-in'), { once: true });
+    });
+  }
+  function enterStep(p) {
+    if (reduced) return;
+    p.classList.remove('qs-enter');
+    void p.offsetWidth;
+    p.classList.add('qs-enter');
+    setTimeout(() => p.classList.remove('qs-enter'), 900);
+    enterItems([...p.querySelectorAll(ENTER_ITEMS)]);
+  }
+
+  /* Continue shows once a question has an answer to go on with */
+  function syncActions() {
+    const ready = { modules: D.modules.some(m => m.on) };
+    document.querySelectorAll('.qs-step-panel .qs-step-actions').forEach(act => {
+      act.classList.toggle('is-ready', ready[act.closest('.qs-step-panel').dataset.screen] !== false);
+    });
+  }
+
+  /* ── Single choices: pick and move on ──────────────── */
+  /* Clicking a card picks it: it rings and the setup scrolls on to the
+     next question. All options stay in view, so a pick can be changed
+     by scrolling back and clicking another. Space or Enter on a card
+     does the same; arrow keys only select */
+  const cardsOf = key => [...panel(key).querySelectorAll('.qs-card')];
+  Object.keys(SINGLE).forEach(key => {
+    const q = SINGLE[key];
+    draw[key] = () => {
+      const value = q.get();
+      cardsOf(key).forEach(c => {
+        const input = c.querySelector('input');
+        input.checked = input.value === value;
+        c.classList.toggle('is-picked', input.checked);
+      });
+      /* Every option stays in view; the hint goes once one is picked */
+      panel(key).querySelector('[data-hint]').hidden = value != null;
+    };
+    let lastKey = '';
+    panel(key).addEventListener('keydown', e => {
+      lastKey = e.key;
+      if (e.key === 'Enter' && e.target.matches('input[type="radio"]')) { e.preventDefault(); e.target.click(); lastKey = 'Enter'; }
+    });
+    panel(key).querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener('click', e => {
+      if (q.get() !== input.value) {
+        q.set(input.value);
+        draw[key]();
+        syncPanels();
+        afterChange();
+        if (key === 'model' && reached.has('team')) draw.team();
+        if (reached.has('visits')) drawChoices();
+      }
+      const chosen = e.detail > 0 || lastKey === ' ' || lastKey === 'Enter';
+      lastKey = '';
+      if (chosen) pick(key);
+    }));
+  });
+
+  /* The pick rings and the setup moves on; the other options stay */
+  function pick(key) {
+    const picked = cardsOf(key).find(c => c.querySelector('input').checked);
+    pop(picked);
+    decided.add(key);
+    setTimeout(() => advance(key), reduced ? 0 : 560);
+  }
+
 
   /* ── Step 2: Modules ───────────────────────────────── */
   /* Address credits: one per record with an address; 1,000 come with
@@ -193,6 +357,7 @@
 
   draw.modules = () => {
     drawCredits();
+    syncActions();
     $('qs-mods').innerHTML = D.modules.map((m, i) => {
       const low = m.filled < 50;
       return `<div class="qs-mod${m.on ? ' on' : ''}">
@@ -221,22 +386,69 @@
       D.modules[box.dataset.mod].on = box.checked;
       $('qs-mods-err').textContent = '';
       draw.modules();
-      $('qs-mods').querySelector(`[data-mod="${box.dataset.mod}"]`).focus();
+      const again = $('qs-mods').querySelector(`[data-mod="${box.dataset.mod}"]`);
+      again.focus();
+      if (box.checked) pop(again.closest('.qs-mod'));
     }
     if (sel) D.modules[sel.dataset.addr].address = sel.value;
     afterChange();
   });
 
-  /* ── Step 3: Visits ────────────────────────────────── */
-  draw.visits = () => {
-    drawVisitTypes();
-    $('qs-radius').innerHTML = RADII.map(r => `<button type="button" role="radio" aria-checked="${r === D.radius}" tabindex="${r === D.radius ? 0 : -1}" data-r="${r}">${r} m${mode === 'zia' && r === ZIA.radius ? ' <i class="ti ti-sparkles" aria-label="Suggested by Zia"></i>' : ''}</button>`).join('');
-    setSwitch($('qs-auto'), D.auto);
-    setSwitch($('qs-adhoc'), D.adhoc);
-    const apShown = D.adhoc && D.model === 'bottom-up' && D.approval;
-    $('qs-adhoc-ap-row').hidden = !apShown;
-    setSwitch($('qs-adhoc-ap'), D.adhocApproval);
+  /* Nothing to answer: Get started is always shown */
+  draw.welcome = () => { syncActions(); };
+
+  /* ── Visits: visit types, check-in, ad hoc ─────────── */
+  /* The choices on this screen start unpicked too; Zia's pick is
+     marked Suggested. Continue checks that each one is answered */
+  const adhocApShown = () => D.adhoc === true && D.model === 'bottom-up' && D.approval === true;
+  const CHOICES = {
+    radius:  { get: () => D.radius, set: v => { D.radius = v; }, zia: '50', err: 'qs-ci-err',
+               opts: [['25', '25 m'], ['50', '50 m'], ['100', '100 m'], ['200', '200 m']] },
+    auto:    { get: () => (D.auto == null ? null : D.auto ? 'auto' : 'manual'), set: v => { D.auto = v === 'auto'; }, err: 'qs-ci-err',
+               opts: [['manual', 'Reps tap Check in'], ['auto', 'Automatically on arrival']] },
+    adhoc:   { ...yesNo(() => D.adhoc, v => { D.adhoc = v; }), zia: 'yes', err: 'qs-ah-err',
+               opts: [['yes', 'Yes, allow ad hoc Visits'], ['no', 'No, planned Visits only']] },
+    adhocap: { ...yesNo(() => D.adhocApproval, v => { D.adhocApproval = v; }), err: 'qs-ah-err',
+               opts: [['yes', 'Yes, managers approve'], ['no', 'No, they start right away']] },
   };
+  const choiceEl = key => panel('visits').querySelector(`[data-choice="${key}"]`);
+
+  function drawChoices() {
+    Object.entries(CHOICES).forEach(([key, c]) => {
+      const value = c.get();
+      choiceEl(key).innerHTML = c.opts.map(([v, label], i) => {
+        const on = v === value;
+        const tab = on || (value == null && i === 0) ? 0 : -1;
+        return `<button type="button" class="qs-choice" role="radio" aria-checked="${on}" tabindex="${tab}" data-v="${v}">${on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}${esc(label)}${c.zia === v && mode === 'zia' ? ' <span class="qs-tag zia">Suggested</span>' : ''}</button>`;
+      }).join('');
+    });
+    $('qs-adhocap-wrap').hidden = !adhocApShown();
+  }
+  draw.visits = () => { drawVisitTypes(); drawChoices(); syncActions(); };
+
+  function choose(key, v) {
+    CHOICES[key].set(v);
+    $(CHOICES[key].err).textContent = '';
+    drawChoices();
+    const btn = choiceEl(key).querySelector(`[data-v="${v}"]`);
+    btn.focus();
+    pop(btn);
+    if (key === 'adhoc' && adhocApShown() && D.adhocApproval == null) enterItems([$('qs-adhocap-wrap')]);
+    afterChange();
+  }
+  Object.keys(CHOICES).forEach(key => {
+    const el = choiceEl(key);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) choose(key, b.dataset.v); });
+    el.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const vals = CHOICES[key].opts.map(o => o[0]);
+      const n = vals.length;
+      const at = vals.indexOf(CHOICES[key].get());
+      choose(key, vals[at < 0 ? (step > 0 ? 0 : n - 1) : (at + step + n) % n]);
+    });
+  });
 
   function drawVisitTypes() {
     $('qs-vt').innerHTML = D.visitTypes.map((v, i) => {
@@ -284,27 +496,6 @@
   }
   $('qs-vt-add').addEventListener('click', addVisitType);
 
-  $('qs-radius').addEventListener('click', e => {
-    const b = e.target.closest('[data-r]');
-    if (!b) return;
-    D.radius = b.dataset.r;
-    draw.visits();
-    $('qs-radius').querySelector(`[data-r="${D.radius}"]`).focus();
-    afterChange();
-  });
-  $('qs-radius').addEventListener('keydown', e => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    D.radius = RADII[(RADII.indexOf(D.radius) + step + RADII.length) % RADII.length];
-    draw.visits();
-    $('qs-radius').querySelector(`[data-r="${D.radius}"]`).focus();
-    afterChange();
-  });
-  bindSwitch($('qs-auto'), () => D.auto, v => { D.auto = v; });
-  bindSwitch($('qs-adhoc'), () => D.adhoc, v => { D.adhoc = v; draw.visits(); });
-  bindSwitch($('qs-adhoc-ap'), () => D.adhocApproval, v => { D.adhocApproval = v; });
-
   function validateVisits() {
     const err = (input, msg) => { input.setAttribute('aria-invalid', 'true'); $('qs-vt-err').textContent = msg; input.focus(); return false; };
     const seen = new Set();
@@ -316,6 +507,18 @@
       seen.add(name.toLowerCase());
       const d = Number(v.duration);
       if (!d || d > LIMITS.durationMax) return err($('qs-vt-d' + i), `Enter a duration from 1 to ${LIMITS.durationMax} minutes for ${name}.`);
+    }
+    const ask = [
+      ['radius', 'Choose how close reps must be to check in.'],
+      ['auto', 'Choose how reps check in.'],
+      ['adhoc', 'Choose whether reps can add ad hoc Visits.'],
+      ...(adhocApShown() ? [['adhocap', 'Choose whether managers approve ad hoc Visits.']] : []),
+    ];
+    for (const [key, msg] of ask) {
+      if (CHOICES[key].get() != null) continue;
+      $(CHOICES[key].err).textContent = msg;
+      choiceEl(key).querySelector('[data-v]').focus();
+      return false;
     }
     return true;
   }
@@ -341,7 +544,9 @@
     const at = list.indexOf(b.dataset.p);
     if (at >= 0) list.splice(at, 1); else list.push(b.dataset.p);
     draw.team();
-    $('qs-levels').querySelector(`[data-l="${b.dataset.l}"][data-p="${b.dataset.p}"]`).focus();
+    const again = $('qs-levels').querySelector(`[data-l="${b.dataset.l}"][data-p="${b.dataset.p}"]`);
+    again.focus();
+    if (at < 0) pop(again);
     afterChange();
   });
 
@@ -367,14 +572,10 @@
     return true;
   }
 
-  /* ── Footer ────────────────────────────────────────── */
+  /* ── Moving on ─────────────────────────────────────── */
   const valid = {
-    model: () => {
-      if (D.model) return true;
-      $('qs-model-err').textContent = 'Choose who plans the Beats.';
-      document.querySelector('input[name="qs-model"]').focus();
-      return false;
-    },
+    model: () => Boolean(D.model),
+    approval: () => D.approval != null,
     modules: () => {
       if (D.modules.some(m => m.on)) return true;
       $('qs-mods-err').textContent = 'Choose at least one module.';
@@ -384,16 +585,38 @@
     visits: validateVisits,
     team: validateTeam,
   };
-  $('qs-next').addEventListener('click', () => {
-    if (!valid[screen]()) return;
-    const i = STEPS.findIndex(s => s.key === screen);
-    if (i === STEPS.length - 1) build();
-    else show(STEPS[i + 1].key);
+  /* Continue on the questions with several values */
+  scroller.addEventListener('click', e => {
+    const btn = e.target.closest('[data-next]');
+    if (btn) advance(btn.closest('.qs-step-panel').dataset.screen);
   });
-  $('qs-back').addEventListener('click', () => {
-    const i = STEPS.findIndex(s => s.key === screen);
-    if (i > 0) show(STEPS[i - 1].key);
-  });
+
+  /* On to the next question that applies; the last one checks every
+     question before setting up */
+  function advance(key) {
+    /* Get started: the welcome fades and leaves the column for good, and
+       the first question takes its place at the top */
+    if (key === 'welcome') {
+      const w = panel('welcome');
+      w.classList.add('is-leaving');
+      setTimeout(() => {
+        welcomeDone = true;
+        w.classList.remove('is-leaving');
+        show(flow()[0].key, { smooth: false });
+      }, reduced ? 0 : 280);
+      return;
+    }
+    setActive(key);
+    if (valid[key] && !valid[key]()) return;
+    if (key in SINGLE) decided.add(key);
+    const steps = flow();
+    const i = steps.findIndex(s => s.key === key);
+    if (i < steps.length - 1) { show(steps[i + 1].key); return; }
+    for (const s of steps.slice(0, i)) {
+      if (valid[s.key] && !valid[s.key]()) { show(s.key, { focus: false }); return; }
+    }
+    build();
+  }
 
   /* ── Save: the draft becomes the planner ───────────── */
   function save() {
@@ -404,7 +627,7 @@
       approval: bu && D.approval,
       /* Not in the wizard state yet: kept for the backend contract */
       approvalSettings: { sla: '24', slaUnit: 'hr', reminders: '4', interval: '30', intervalUnit: 'min', expiry: 'approve' },
-      adhocApprovalSettings: D.adhoc && bu && D.approval && D.adhocApproval ? { sla: '24', slaUnit: 'hr', expiry: 'approve' } : null,
+      adhocApprovalSettings: adhocApShown() && D.adhocApproval ? { sla: '24', slaUnit: 'hr', expiry: 'approve' } : null,
       modules: D.modules.filter(m => m.on).map(m => ({
         module: m.module, addressType: 'structured', fields: { ...FIELDS[m.address] }, scope: 'all', criteria: [], pattern: '',
       })),
@@ -421,83 +644,61 @@
     } catch { /* private mode */ }
   }
 
-  /* ── Build: setup progress ─────────────────────────── */
+  /* ── Build: a loading screen ───────────────────────── */
+  /* What comes with Beat Planner sits in the middle; the title, a bar and
+     one line of status say how the setup is going. When it is done the
+     title changes and Go to Beat Planner appears */
   function build() {
     save();
     const mods = D.modules.filter(m => m.on);
     const total = addressCount();
     $('qs-inc-addr').textContent = total > ADDRESS_INCLUDED
-      ? `(your modules need about ${fmt(total)})`
-      : `(covers your ${fmt(total)} records)`;
-    const tasks = [
-      { title: 'Saving your setup', desc: 'Operating model, visit types and check-in rules.', subs: ['Saving the operating model…', 'Adding visit types…'] },
-      { title: 'Putting records on the map', desc: `Finding map locations for ${total.toLocaleString('en-IN')} records.`, subs: mods.map(m => `Mapping ${m.module}…`) },
-      { title: 'Giving your team access', desc: 'Profiles for Beat Admin, Manage Beats and Execute Beats.', subs: ['Applying permissions…'] },
-      { title: 'Finishing up', desc: 'Final checks before you start.', subs: ['Checking everything…'] },
+      ? `Your modules need about ${fmt(total)}`
+      : `Covers your ${fmt(total)} records`;
+    const lines = [
+      'Saving your operating model…',
+      'Adding your visit types and check-in rules…',
+      ...mods.map(m => `Putting ${m.module} on the map…`),
+      'Giving your team access…',
+      'Running final checks…',
     ];
     show('build');
-    const list = $('qs-build-steps');
+    const status = $('qs-load-status');
     const launch = $('qs-launch');
-    const units = tasks.reduce((n, t) => n + t.subs.length, 0);
-    let done = 0;
+    launch.hidden = true;
+    $('qs-build').classList.remove('is-ready');
+    $('qs-load-h').textContent = 'Setting up Beat Planner';
 
-    const render = (ti, si) => {
-      list.innerHTML = tasks.map((t, i) => {
-        const state = i < ti ? 'done' : i === ti ? 'active' : 'idle';
-        return `<li class="qs-step ${state}"><div class="qs-step-btn">
-          <span class="qs-mark" aria-hidden="true">${state === 'done' ? '<i class="ti ti-check"></i>' : ''}</span>
-          <span class="qs-step-text"><span class="qs-step-title">${esc(t.title)}</span><span class="qs-step-desc">${esc(t.desc)}</span>
-          ${state === 'active' ? `<span class="qs-step-now">${esc(t.subs[si])}</span>` : ''}</span></div></li>`;
-      }).join('');
-      const pct = Math.round(done / units * 100);
-      $('qs-build-pct').textContent = pct + '%';
+    const set = i => {
+      const pct = Math.round(i / lines.length * 100);
       $('qs-build-bar').setAttribute('aria-valuenow', pct);
       $('qs-build-fill').style.width = pct + '%';
+      if (i < lines.length) {
+        status.classList.remove('is-in');
+        void status.offsetWidth;
+        status.textContent = lines[i];
+        status.classList.add('is-in');
+      }
     };
-
-    let ti = 0, si = 0;
-    render(0, 0);
+    let i = 0;
+    set(0);
     const step = () => {
-      done += 1;
-      si += 1;
-      if (si >= tasks[ti].subs.length) { ti += 1; si = 0; }
-      if (ti >= tasks.length) {
-        render(tasks.length, 0);
-        launch.removeAttribute('aria-disabled');
-        $('qs-build-note').textContent = 'Beat Planner is ready.';
-        launch.focus();
+      i += 1;
+      set(i);
+      if (i >= lines.length) {
+        setTimeout(() => {
+          $('qs-build').classList.add('is-ready');
+          $('qs-load-h').textContent = 'Beat Planner is ready';
+          status.textContent = 'Your setup is saved. You can change any of it later in Planner Settings.';
+          launch.hidden = false;
+          launch.focus();
+        }, reduced ? 0 : 500);
         return;
       }
-      render(ti, si);
-      setTimeout(step, reduced ? 200 : 900);
+      setTimeout(step, reduced ? 200 : 1100);
     };
-    setTimeout(step, reduced ? 200 : 900);
+    setTimeout(step, reduced ? 200 : 1100);
   }
-  $('qs-launch').addEventListener('click', e => {
-    if ($('qs-launch').getAttribute('aria-disabled') === 'true') e.preventDefault();
-  });
-  /* The tour video, Beat_planner_Intro.mp4 on WorkDrive.
-     TOUR_EMBED plays it in the card. It must be the file's embed link
-     (workdrive.zohoexternal.in/embed/…, from Share > External Share
-     Links with Embed turned on): the plain share link refuses to show
-     inside another page. Until it is set, the card opens the share
-     link in a new tab. */
-  const TOUR_SHARE = 'https://workdrive.zohoexternal.in/external/e7774f655264bd38b9497cc00c72bca46ddd8b9d27dcd8fe95286ae07d8045be';
-  const TOUR_EMBED = 'https://workdrive.zohoexternal.in/embed/senrq1bd0ed2b5a1145fe821a96771a706baa?toolbar=false&appearance=light&themecolor=green';
-  if (!TOUR_EMBED) $('qs-video').setAttribute('aria-label', 'Play Get to know Beat Planner, 2 minutes 10 seconds (opens in a new tab)');
-  $('qs-video').addEventListener('click', () => {
-    if (!TOUR_EMBED) { window.open(TOUR_SHARE, '_blank', 'noopener'); return; }
-    const frame = document.createElement('iframe');
-    frame.className = 'qs-video-frame';
-    frame.src = TOUR_EMBED;
-    frame.title = 'Get to know Beat Planner (video)';
-    frame.allow = 'autoplay; fullscreen; picture-in-picture';
-    frame.allowFullscreen = true;
-    $('qs-video-wrap').replaceChildren(frame);
-    frame.focus();
-  });
-  document.querySelectorAll('[data-soon]').forEach(b => b.addEventListener('click', () =>
-    toast(`${b.dataset.soon} is not in this prototype.`)));
 
   /* ── Toast ─────────────────────────────────────────── */
   let toastTimer = null;
@@ -509,11 +710,18 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
   }
 
+  if (EMBED) {
+    root.querySelector('.qs-exit').addEventListener('click', e => { e.preventDefault(); EMBED.onExit(); });
+  }
+
   /* ── Open ──────────────────────────────────────────── */
-  const start = location.hash.slice(1);
+  const start = EMBED ? '' : location.hash.slice(1);
   startDraft(start === 'manual' ? 'manual' : 'zia');
-  if (start === 'manual') show('model', { focus: false });
-  else if (start === 'build') build();
-  else if (SCREENS.includes(start)) { furthest = Math.max(0, STEPS.findIndex(s => s.key === start)); show(start, { focus: false }); }
-  else show('model', { focus: false });
+  if (start === 'build') build();
+  else if (STEPS.some(s => s.key === start) && flow().some(s => s.key === start)) {
+    /* A review link opens every question up to that one */
+    const steps = flow();
+    steps.slice(0, steps.findIndex(s => s.key === start)).forEach(s => { reached.add(s.key); if (s.key in SINGLE) decided.add(s.key); });
+    show(start, { focus: false, smooth: false });
+  } else show(EMBED ? 'welcome' : 'model', { focus: false, smooth: false });
 })();

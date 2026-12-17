@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="src/topbar.css" />
   <link rel="stylesheet" href="src/style-planner-shared.css" />
   <link rel="stylesheet" href="src/style-planner-wizard.css" />
+  <link rel="stylesheet" href="src/style-quick-setup.css" />
   <link rel="stylesheet" href="src/style-onboarding.css" />
 </head>
 <!--
@@ -58,10 +59,18 @@
     </main>
   </div>
 
+  <!-- ═══ Type 2: the onboarding in popups over Beat Planner Home ═══ -->
+  <!-- The full-screen Quick Setup (quick-setup.html), drawn inside this box -->
+  <div class="ob-pop" id="ob-pop-setup" hidden>
+    <div class="ob-pop-box ob-qs-box qs-root qs-in-modal" id="ob-qs-box" role="dialog" aria-modal="true" aria-label="Set up Beat Planner"></div>
+  </div>
+
   <div class="pc-toast" id="pc-toast" role="status" aria-live="polite"></div>
 
   <script src="src/sidebar.js"></script>
   <script src="src/planner-wizard.js"></script>
+  <script src="src/onboarding-type.js"></script>
   <script src="src/onboarding.js"></script>
+  <script src="src/onboarding-popup.js"></script>
 </body>
 </html>

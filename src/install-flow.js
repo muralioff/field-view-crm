@@ -10,7 +10,8 @@
 
    ?fresh=1 starts a new run (Beat Planner not installed, not set up).
    ?stage=install|loading|success opens straight on that dialog.
-   Go to Setup opens Quick Setup on its start choice.
+   Go to Setup opens the onboarding type picked on index.html
+   (src/onboarding-type.js): full-screen Quick Setup or the popups.
    ============================================================ */
 (function () {
   const params = new URLSearchParams(location.search);
@@ -187,8 +188,8 @@
   });
   root.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => setStage('crm')));
 
-  /* Go to Setup opens Quick Setup on its start choice */
-  $('ob-go-setup').addEventListener('click', () => { location.href = 'quick-setup.html'; });
+  /* Go to Setup opens the onboarding type picked on index.html */
+  $('ob-go-setup').addEventListener('click', () => { location.href = BPOnboarding.setupUrl(); });
   /* Invite Users: no action yet */
 
   document.addEventListener('keydown', e => {
