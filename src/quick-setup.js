@@ -1,7 +1,7 @@
 /* ============================================================
    Quick Setup — full screen, Zia-assisted
-   quick-setup.html. One question per screen in a scrolling column, each
-   filled in by Zia → Build (setup progress) → Beat Planner Home.
+   quick-setup.html. One question per screen, moved through with Back and
+   Continue, each filled in by Zia → Build (setup progress) → Beat Planner Home.
 
    Zia's answers (ZIA below) stand in for what it would read from the
    CRM: roles, modules with addresses, recent meetings, profiles. Every
@@ -18,6 +18,8 @@
    ============================================================ */
 (function () {
   const $ = id => document.getElementById(id);
+  /* Zia's suggestion: an AI mark in place of a Suggested tag */
+  const AI = '<i class="ti ti-sparkles qs-ai" role="img" aria-label="Suggested by Zia" title="Suggested by Zia"></i>';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const S = Planner.state;
   const { LIMITS } = Planner;
@@ -43,15 +45,19 @@
       { module: 'Deals',    icon: 'ti-coin',     records: 1830, options: ['Billing', 'Shipping'], address: 'Billing',  filled: 64, on: true },
       { module: 'Leads',    icon: 'ti-user-plus', records: 2960, options: ['Address'],            address: 'Address',  filled: 12, on: false },
     ],
+    /* Seen in the last 90 days of meetings: these are suggested */
     visitTypes: [
-      { name: 'Sales Call', duration: '15', seen: 612 },
-      { name: 'Follow-up',  duration: '15', seen: 384 },
-      { name: 'Product Demo', duration: '30', seen: 130 },
+      { name: 'Sales Call', seen: 612 },
+      { name: 'Follow-up', seen: 384 },
+      { name: 'Product Demo', seen: 130 },
     ],
     radius: '50',
     adhoc: true,
     perms: { beat_admin: ['Administrator'], manage_beats: ['Standard'], execute_beats: ['Standard', 'Field Executive'] },
   };
+  /* Common visit types offered alongside Zia's */
+  const VISIT_TYPES = ['Collection', 'Delivery', 'Service Visit', 'Site Survey', 'Order Booking', 'Merchandising'];
+  const VT_MINUTES = '15';
   const PROFILES = ['Administrator', 'Standard', 'Area Manager', 'Sales Manager', 'Field Executive'];
   const LEVELS = [
     { key: 'beat_admin', title: 'Beat Admin', desc: 'Sets up Beat Planner and uses all of it.' },
@@ -75,7 +81,8 @@
       model: null,
       approval: null,
       modules: ZIA.modules.map(m => ({ ...m, on: zia ? m.on : false, address: zia ? m.address : m.options[0] })),
-      visitTypes: zia ? ZIA.visitTypes.map(v => ({ name: v.name, duration: v.duration })) : [{ name: '', duration: '15' }],
+      /* Visit types are chips: Zia's are suggested and start picked */
+      vtOptions: [...ZIA.visitTypes.map(v => ({ name: v.name, seen: v.seen, zia: zia, on: zia })), ...VISIT_TYPES.map(name => ({ name, on: false }))],
       radius: zia ? '50' : null,
       auto: zia ? false : null,
       adhoc: zia ? true : null,
@@ -126,10 +133,10 @@
   const panel = key => $('qs-' + key);
   const isOpen = key => reached.has(key) && flow().some(s => s.key === key);
 
-  /* The questions sit in one column: those reached (and still applying)
-     are open; show() opens one and scrolls to it, and the question in
-     view is the current one (setActive) */
-  function show(next, { focus = true, smooth = true } = {}) {
+  /* One question on screen at a time: show() swaps to it. The column
+     does not scroll from one question to the next; it only scrolls
+     inside a question taller than the view */
+  function show(next, { focus = true } = {}) {
     const isStep = STEPS.some(s => s.key === next);
     $('qs-build').hidden = next !== 'build';
     $('qs-shell').hidden = !isStep;
@@ -138,25 +145,24 @@
       if (!EMBED) { try { history.replaceState(null, '', '#' + next); } catch { /* file:// */ } }
       return;
     }
-    const opening = !reached.has(next);
     reached.add(next);
-    syncPanels();
-    syncActions();
-    if (opening) enterStep(panel(next));
     setActive(next);
-    scroller.scrollTo({ top: panel(next).offsetTop, behavior: smooth && !reduced ? 'smooth' : 'instant' });
+    syncPanels();
+    syncNav();
+    enterStep(panel(next));
+    scroller.scrollTop = 0;
     if (focus) {
       const h = panel(next).querySelector('.qs-h1');
       if (h) h.focus({ preventScroll: true });
     }
   }
 
-  /* Opens and closes panels as answers change which questions apply */
+  /* Only the current question's panel is shown */
   function syncPanels() {
     STEPS.forEach(s => {
-      const open = isOpen(s.key);
-      if (open && panel(s.key).hidden) draw[s.key]();
-      panel(s.key).hidden = !open;
+      const on = s.key === screen;
+      if (on && panel(s.key).hidden) draw[s.key]();
+      panel(s.key).hidden = !on;
     });
   }
 
@@ -170,36 +176,14 @@
     if (!EMBED) { try { history.replaceState(null, '', '#' + key); } catch { /* file:// */ } }
   }
 
-  /* The question whose top has passed 40% of the view is the current one */
-  let ticking = false;
-  scroller.addEventListener('scroll', () => {
-    if (ticking || $('qs-shell').hidden) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      if ($('qs-shell').hidden) return;
-      const open = flow().filter(s => isOpen(s.key));
-      const line = scroller.scrollTop + scroller.clientHeight * 0.4;
-      let at = open[0].key;
-      open.forEach(s => { if (panel(s.key).offsetTop <= line) at = s.key; });
-      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) at = open[open.length - 1].key;
-      setActive(at);
-    });
-  }, { passive: true });
-
-  /* Clicking into a question makes it the current one */
-  scroller.addEventListener('focusin', e => {
-    const p = e.target.closest('.qs-step-panel');
-    if (p) setActive(p.dataset.screen);
-  });
-
   /* ── Progress rail ─────────────────────────────────── */
   function answer(group) {
     switch (group) {
       case 'model': return !D.model ? 'Not chosen' : D.model === 'top-down' ? 'Top-Down' : `Bottom-Up${D.approval == null ? '' : D.approval ? ', with approval' : ', no approval'}`;
       case 'modules': return D.modules.filter(m => m.on).map(m => m.module).join(', ') || 'None yet';
       case 'visits': {
-        const parts = [`${D.visitTypes.length} visit type${D.visitTypes.length === 1 ? '' : 's'}`];
+        const n = pickedTypes().length;
+        const parts = [`${n} visit type${n === 1 ? '' : 's'}`];
         if (D.radius) parts.push(`${D.radius} m check-in`);
         if (D.adhoc != null) parts.push(D.adhoc ? 'ad hoc on' : 'no ad hoc');
         return parts.join(', ');
@@ -245,11 +229,18 @@
     if (!b) return;
     /* The group's first open question */
     const s = flow().find(x => x.group === b.dataset.go && isOpen(x.key));
-    if (s) show(s.key);
+    if (!s) return;
+    /* Jumping ahead from the rail checks the questions in between */
+    const steps = flow();
+    const from = steps.findIndex(x => x.key === screen);
+    for (const x of steps.slice(Math.max(from, 0), steps.indexOf(s))) {
+      if (valid[x.key] && !valid[x.key]()) { show(x.key, { focus: false }); return; }
+    }
+    show(s.key);
   });
 
   /* ── Shared bits ───────────────────────────────────── */
-  function afterChange() { if (STEPS.some(s => s.key === screen)) drawRail(); }
+  function afterChange() { if (STEPS.some(s => s.key === screen)) { drawRail(); syncNav(); } }
 
   const draw = {};
 
@@ -264,7 +255,7 @@
   }
 
   /* A question's parts arrive in a scattered stagger when it opens */
-  const ENTER_ITEMS = '.qs-welcome-art, .qs-wterms, .qs-why, .qs-card, .qs-mod, .qs-block, .qs-level, .qs-hint, .qs-credit-line, .qs-pick-hint, .qs-step-actions';
+  const ENTER_ITEMS = '.qs-welcome-art, .qs-wterms, .qs-why, .qs-card, .qs-mod, .qs-block, .qs-level, .qs-hint, .qs-credit-line, .qs-pick-hint';
   function enterItems(items) {
     if (reduced) return;
     items.forEach((el, i) => {
@@ -284,20 +275,28 @@
     enterItems([...p.querySelectorAll(ENTER_ITEMS)]);
   }
 
-  /* Continue shows once a question has an answer to go on with */
-  /* Continue shows only on the furthest question reached. Questions
-     already answered have none: scrolling back to change one keeps the
-     change, and the setup carries on from the furthest question */
-  function syncActions() {
-    const ready = { modules: D.modules.some(m => m.on) };
-    const open = flow().filter(s => reached.has(s.key));
-    const front = open.length ? open[open.length - 1].key : null;
-    document.querySelectorAll('.qs-step-panel .qs-step-actions').forEach(act => {
-      const key = act.closest('.qs-step-panel').dataset.screen;
-      act.classList.toggle('is-past', key !== front);
-      act.classList.toggle('is-ready', ready[key] !== false);
-    });
+  /* ── Back and Continue ─────────────────────────────── */
+  /* Back goes to the question before (none on the first); Continue
+     checks this question and moves on. It reads Get started on the
+     welcome and Set up Beat Planner on the last question. A single
+     choice has no Continue: picking a card moves on */
+  function syncNav() {
+    const steps = flow();
+    const i = steps.findIndex(s => s.key === screen);
+    if (i < 0) return;
+    const next = $('qs-next');
+    const single = screen in SINGLE;
+    $('qs-back').hidden = i === 0;
+    next.hidden = single;
+    root.querySelector('.qs-nav').hidden = i === 0 && single;
+    next.textContent = screen === 'welcome' ? 'Get started' : i === steps.length - 1 ? 'Set up Beat Planner' : 'Continue';
   }
+  $('qs-back').addEventListener('click', () => {
+    const steps = flow();
+    const i = steps.findIndex(s => s.key === screen);
+    if (i > 0) show(steps[i - 1].key);
+  });
+  $('qs-next').addEventListener('click', () => advance(screen));
 
   /* ── Single choices: pick and move on ──────────────── */
   /* Clicking a card picks it: it rings and the setup scrolls on to the
@@ -326,7 +325,6 @@
       if (q.get() !== input.value) {
         q.set(input.value);
         draw[key]();
-        syncPanels();
         afterChange();
         if (key === 'model' && reached.has('team')) draw.team();
         if (reached.has('visits')) drawChoices();
@@ -367,7 +365,6 @@
 
   draw.modules = () => {
     drawCredits();
-    syncActions();
     $('qs-mods').innerHTML = D.modules.map((m, i) => {
       const low = m.filled < 50;
       return `<div class="qs-mod${m.on ? ' on' : ''}">
@@ -376,7 +373,7 @@
           <span class="qs-box" aria-hidden="true"><i class="ti ti-check"></i></span>
           <span class="qs-mod-ic" aria-hidden="true"><i class="ti ${m.icon}"></i></span>
           <span class="qs-mod-text">
-            <span class="qs-mod-name">${esc(m.module)}${mode === 'zia' && ZIA.modules[i].on ? ' <span class="qs-tag zia">Suggested</span>' : ''}</span>
+            <span class="qs-mod-name">${esc(m.module)}${mode === 'zia' && ZIA.modules[i].on ? ' ' + AI : ''}</span>
             <span class="qs-mod-meta">${m.records.toLocaleString('en-IN')} records · <span class="${low ? 'low' : ''}">${m.filled}% have an address</span></span>
           </span>
         </label>
@@ -404,8 +401,8 @@
     afterChange();
   });
 
-  /* Nothing to answer: Get started is always shown */
-  draw.welcome = () => { syncActions(); };
+  /* Nothing to answer */
+  draw.welcome = () => {};
 
   /* ── Visits: visit types, check-in, ad hoc ─────────── */
   /* The choices on this screen start unpicked too; Zia's pick is
@@ -429,12 +426,12 @@
       choiceEl(key).innerHTML = c.opts.map(([v, label], i) => {
         const on = v === value;
         const tab = on || (value == null && i === 0) ? 0 : -1;
-        return `<button type="button" class="qs-choice" role="radio" aria-checked="${on}" tabindex="${tab}" data-v="${v}">${on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}${esc(label)}${c.zia === v && mode === 'zia' ? ' <span class="qs-tag zia">Suggested</span>' : ''}</button>`;
+        return `<button type="button" class="qs-choice" role="radio" aria-checked="${on}" tabindex="${tab}" data-v="${v}">${on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}${esc(label)}${c.zia === v && mode === 'zia' ? AI : ''}</button>`;
       }).join('');
     });
     $('qs-adhocap-wrap').hidden = !adhocApShown();
   }
-  draw.visits = () => { drawVisitTypes(); drawChoices(); syncActions(); };
+  draw.visits = () => { drawVisitTypes(); drawChoices(); };
 
   function choose(key, v) {
     CHOICES[key].set(v);
@@ -460,63 +457,62 @@
     });
   });
 
+  /* Visit types: chips to pick from. Zia's suggested ones start picked;
+     the admin can add their own. Every type starts at 15 min */
+  const pickedTypes = () => D.vtOptions.filter(v => v.on);
   function drawVisitTypes() {
-    $('qs-vt').innerHTML = D.visitTypes.map((v, i) => {
-      const z = mode === 'zia' && ZIA.visitTypes.find(x => x.name === v.name);
-      return `<div class="qs-vt-row" data-row="${i}">
-        <label class="qs-sr" for="qs-vt-n${i}">Visit type ${i + 1} name</label>
-        <input class="qs-input" id="qs-vt-n${i}" data-f="name" value="${esc(v.name)}" maxlength="50" placeholder="Visit type name" autocomplete="off" />
-        <label class="qs-sr" for="qs-vt-d${i}">Visit type ${i + 1} longest duration, in minutes</label>
-        <span class="qs-affix"><input class="qs-input" id="qs-vt-d${i}" data-f="duration" value="${esc(v.duration)}" inputmode="numeric" maxlength="3" /><span aria-hidden="true">min</span></span>
-        <span class="qs-vt-seen">${z ? `${z.seen} in 90 days` : ''}</span>
-        <button class="qs-icon-btn" type="button" data-del="${i}" aria-label="Remove ${esc(v.name || 'visit type ' + (i + 1))}"${D.visitTypes.length === 1 ? ' disabled' : ''}><i class="ti ti-trash" aria-hidden="true"></i></button>
-      </div>`;
-    }).join('');
-    $('qs-vt-add').hidden = D.visitTypes.length >= LIMITS.visitTypes;
+    const full = pickedTypes().length >= LIMITS.visitTypes;
+    $('qs-vt').innerHTML = D.vtOptions.map((v, i) => {
+      const tip = v.seen ? ` title="${v.seen} in the last 90 days"` : '';
+      return `<button type="button" class="qs-pill qs-vt-chip" aria-pressed="${v.on}" data-vt="${i}"${tip}${!v.on && full ? ' disabled' : ''}>${v.on ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}${esc(v.name)}${v.zia && mode === 'zia' ? AI : ''}</button>`;
+    }).join('') + `<button type="button" class="qs-pill qs-vt-add" id="qs-vt-add"${full || !$('qs-vt-new').hidden ? ' hidden' : ''}><i class="ti ti-plus" aria-hidden="true"></i>Add your own</button>`;
   }
-  $('qs-vt').addEventListener('input', e => {
-    const row = e.target.closest('[data-row]');
-    if (!row) return;
-    const f = e.target.dataset.f;
-    if (f === 'duration') e.target.value = e.target.value.replace(/\D/g, '');
-    D.visitTypes[row.dataset.row][f] = e.target.value;
-    e.target.removeAttribute('aria-invalid');
-    $('qs-vt-err').textContent = '';
-    afterChange();
-  });
-  $('qs-vt').addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.matches('.qs-input')) { e.preventDefault(); addVisitType(); }
-  });
   $('qs-vt').addEventListener('click', e => {
-    const del = e.target.closest('[data-del]');
-    if (!del) return;
-    const i = +del.dataset.del;
-    D.visitTypes.splice(i, 1);
+    if (e.target.closest('#qs-vt-add')) { openNewType(); return; }
+    const b = e.target.closest('[data-vt]');
+    if (!b) return;
+    const v = D.vtOptions[b.dataset.vt];
+    v.on = !v.on;
+    $('qs-vt-err').textContent = '';
     drawVisitTypes();
-    const next = $('qs-vt').querySelector(`[data-del="${Math.min(i, D.visitTypes.length - 1)}"]`);
-    (next && !next.disabled ? next : $('qs-vt-add')).focus();
+    const again = $('qs-vt').querySelector(`[data-vt="${b.dataset.vt}"]`);
+    again.focus();
+    if (v.on) pop(again);
     afterChange();
   });
-  function addVisitType() {
-    if (D.visitTypes.length >= LIMITS.visitTypes) return;
-    D.visitTypes.push({ name: '', duration: '15' });
-    drawVisitTypes();
-    $('qs-vt-n' + (D.visitTypes.length - 1)).focus();
-    afterChange();
+  function openNewType() {
+    $('qs-vt-new').hidden = false;
+    $('qs-vt-add').hidden = true;
+    $('qs-vt-name').value = '';
+    $('qs-vt-name').focus();
   }
-  $('qs-vt-add').addEventListener('click', addVisitType);
+  function closeNewType() {
+    $('qs-vt-new').hidden = true;
+    drawVisitTypes();
+    $('qs-vt-add').focus();
+  }
+  $('qs-vt-cancel').addEventListener('click', closeNewType);
+  $('qs-vt-name').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeNewType(); } });
+  $('qs-vt-name').addEventListener('input', () => { $('qs-vt-name').removeAttribute('aria-invalid'); $('qs-vt-err').textContent = ''; });
+  $('qs-vt-new').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('qs-vt-name');
+    const name = input.value.trim();
+    const fail = msg => { input.setAttribute('aria-invalid', 'true'); $('qs-vt-err').textContent = msg; input.focus(); };
+    if (!name) return fail('Enter a name for the visit type.');
+    const same = D.vtOptions.find(v => v.name.toLowerCase() === name.toLowerCase());
+    if (same && same.on) return fail(`"${same.name}" is already picked.`);
+    if (same) same.on = true; else D.vtOptions.push({ name, on: true });
+    closeNewType();
+    pop($('qs-vt').querySelector(`[data-vt="${D.vtOptions.indexOf(same || D.vtOptions[D.vtOptions.length - 1])}"]`));
+    afterChange();
+  });
 
   function validateVisits() {
-    const err = (input, msg) => { input.setAttribute('aria-invalid', 'true'); $('qs-vt-err').textContent = msg; input.focus(); return false; };
-    const seen = new Set();
-    for (let i = 0; i < D.visitTypes.length; i += 1) {
-      const v = D.visitTypes[i];
-      const name = v.name.trim();
-      if (!name) return err($('qs-vt-n' + i), `Enter a name for visit type ${i + 1}.`);
-      if (seen.has(name.toLowerCase())) return err($('qs-vt-n' + i), `"${name}" is already a visit type. Use a different name.`);
-      seen.add(name.toLowerCase());
-      const d = Number(v.duration);
-      if (!d || d > LIMITS.durationMax) return err($('qs-vt-d' + i), `Enter a duration from 1 to ${LIMITS.durationMax} minutes for ${name}.`);
+    if (!pickedTypes().length) {
+      $('qs-vt-err').textContent = 'Choose at least one visit type.';
+      $('qs-vt').querySelector('[data-vt]').focus();
+      return false;
     }
     const ask = [
       ['radius', 'Choose how close reps must be to check in.'],
@@ -595,12 +591,6 @@
     visits: validateVisits,
     team: validateTeam,
   };
-  /* Continue on the questions with several values */
-  scroller.addEventListener('click', e => {
-    const btn = e.target.closest('[data-next]');
-    if (btn) advance(btn.closest('.qs-step-panel').dataset.screen);
-  });
-
   /* On to the next question that applies; the last one checks every
      question before setting up */
   function advance(key) {
@@ -612,7 +602,7 @@
       setTimeout(() => {
         welcomeDone = true;
         w.classList.remove('is-leaving');
-        show(flow()[0].key, { smooth: false });
+        show(flow()[0].key);
       }, reduced ? 0 : 280);
       return;
     }
@@ -642,7 +632,7 @@
       modules: D.modules.filter(m => m.on).map(m => ({
         module: m.module, addressType: 'structured', fields: { ...FIELDS[m.address] }, scope: 'all', criteria: [], pattern: '',
       })),
-      visitTypes: D.visitTypes.map(v => ({ name: v.name.trim(), duration: v.duration, image: 'visible', file: 'visible', notes: 'visible' })),
+      visitTypes: pickedTypes().map(v => ({ name: v.name, duration: VT_MINUTES, image: 'visible', file: 'visible', notes: 'visible' })),
       engine: Planner.engineDefaults(),
       saved: true,
       furthest: Planner.STEPS.length - 1,
@@ -664,8 +654,8 @@
     const mods = D.modules.filter(m => m.on);
     const total = addressCount();
     $('qs-inc-addr').textContent = total > ADDRESS_INCLUDED
-      ? `Your modules need about ${fmt(total)}`
-      : `Covers your ${fmt(total)} records`;
+      ? `your modules need about ${fmt(total)}`
+      : `covers your ${fmt(total)} records`;
     const lines = [
       'Saving your operating model…',
       'Adding your visit types and check-in rules…',
@@ -733,6 +723,6 @@
     /* A review link opens every question up to that one */
     const steps = flow();
     steps.slice(0, steps.findIndex(s => s.key === start)).forEach(s => { reached.add(s.key); if (s.key in SINGLE) decided.add(s.key); });
-    show(start, { focus: false, smooth: false });
-  } else show(EMBED ? 'welcome' : 'model', { focus: false, smooth: false });
+    show(start, { focus: false });
+  } else show(EMBED ? 'welcome' : 'model', { focus: false });
 })();

@@ -48,14 +48,15 @@
 
       <div class="qs-rail-foot">
         <p class="qs-zia-note" id="qs-rail-note"><i class="ti ti-sparkles" aria-hidden="true"></i><span>Zia filled these in from your CRM. Nothing is saved until you click Set up Beat Planner.</span></p>
-        <a class="qs-exit" href="onboarding.html#home"><i class="ti ti-logout" aria-hidden="true"></i>Exit setup</a>
       </div>
     </aside>
 
     <main class="qs-main">
+      <!-- Exit setup sits top right, away from Back and Continue -->
+      <div class="qs-topbar"><a class="qs-exit" href="onboarding.html#home"><i class="ti ti-logout" aria-hidden="true"></i>Exit setup</a></div>
       <div class="qs-scroll" id="qs-scroll">
-       <!-- The four questions in one column, scrolled through in order;
-            each opens when the one before it is answered -->
+       <!-- One question at a time: Back and Continue move between them;
+            the column only scrolls when a question is taller than the view -->
        <div class="qs-stage">
 
         <!-- Welcome: opens the setup inside Type 2's popup only. What a Visit
@@ -76,7 +77,6 @@
               <dd>A group of Visits. Beat Planner uses them to build your reps' route.</dd>
             </div>
           </dl>
-          <div class="qs-step-actions qs-welcome-go"><button class="qs-btn primary" type="button" data-next>Get started</button></div>
         </section>
 
         <!-- Operating model: single choice, moves on when picked -->
@@ -90,7 +90,7 @@
             <label class="qs-card">
               <input type="radio" name="qs-model" value="top-down" />
               <img src="src/model-topdown.svg" class="qs-card-art flip" width="34" height="36" alt="" />
-              <span class="qs-card-title">Top-Down <span class="qs-tag zia" data-zia="top-down">Suggested</span></span>
+              <span class="qs-card-title">Top-Down <i class="ti ti-sparkles qs-ai" role="img" aria-label="Suggested by Zia" title="Suggested by Zia"></i></span>
               <span class="qs-card-desc">Managers create Beats and assign them to reps.</span>
               <span class="qs-check" aria-hidden="true"><i class="ti ti-check"></i></span>
             </label>
@@ -105,7 +105,7 @@
 
           <p class="qs-err" id="qs-model-err" role="alert"></p>
 
-          <p class="qs-pick-hint" data-hint><i class="ti ti-pointer" aria-hidden="true"></i>Pick one to continue</p>
+          <p class="qs-pick-hint" data-hint><i class="ti ti-pointer" aria-hidden="true"></i>Pick one to move on</p>
         </section>
 
 
@@ -131,7 +131,7 @@
               <span class="qs-check" aria-hidden="true"><i class="ti ti-check"></i></span>
             </label>
           </fieldset>
-          <p class="qs-pick-hint" data-hint><i class="ti ti-pointer" aria-hidden="true"></i>Pick one to continue</p>
+          <p class="qs-pick-hint" data-hint><i class="ti ti-pointer" aria-hidden="true"></i>Pick one to move on</p>
         </section>
 
         <!-- Modules: several values, Continue -->
@@ -145,7 +145,6 @@
           <p class="qs-err" id="qs-mods-err" role="alert"></p>
           <p class="qs-credit-line" id="qs-mod-credits" aria-live="polite"></p>
           <p class="qs-hint"><i class="ti ti-info-circle" aria-hidden="true"></i>All records of each module are included. Filter them, or add other modules, in Planner Settings.</p>
-          <div class="qs-step-actions"><button class="qs-btn primary" type="button" data-next>Continue</button></div>
         </section>
 
         <!-- Visits: visit types, check-in and ad hoc on one screen, Continue -->
@@ -159,10 +158,15 @@
               <h2 class="qs-h2" id="qs-vt-h">Visit types</h2>
               <span class="qs-zia-chip"><i class="ti ti-sparkles" aria-hidden="true"></i>From your last 90 days of meetings</span>
             </div>
-            <p class="qs-block-sub">Name each type and the longest it can take. Reps pick one when they plan a Visit.</p>
-            <div class="qs-vt" id="qs-vt"></div>
+            <p class="qs-block-sub" id="qs-vt-sub">Pick the kinds of Visit your reps make. Each one starts at 15 min; change durations later in Planner Settings.</p>
+            <div class="qs-vt-chips" id="qs-vt" role="group" aria-labelledby="qs-vt-h"></div>
+            <form class="qs-vt-new" id="qs-vt-new" hidden>
+              <label class="qs-sr" for="qs-vt-name">New visit type name</label>
+              <input class="qs-input" id="qs-vt-name" maxlength="50" placeholder="Visit type name" autocomplete="off" />
+              <button class="qs-btn primary" type="submit">Add</button>
+              <button class="qs-btn ghost" type="button" id="qs-vt-cancel">Cancel</button>
+            </form>
             <p class="qs-err" id="qs-vt-err" role="alert"></p>
-            <button class="qs-link" type="button" id="qs-vt-add"><i class="ti ti-plus" aria-hidden="true"></i>Add visit type</button>
           </section>
 
           <section class="qs-block" aria-labelledby="qs-ci-h">
@@ -185,7 +189,6 @@
             </div>
             <p class="qs-err" id="qs-ah-err" role="alert"></p>
           </section>
-          <div class="qs-step-actions"><button class="qs-btn primary" type="button" data-next>Continue</button></div>
         </section>
 
         <!-- Team access: several values, Set up -->
@@ -197,51 +200,41 @@
           <div class="qs-levels" id="qs-levels"></div>
 
           <p class="qs-hint" id="qs-custom-note"></p>
-          <div class="qs-step-actions"><button class="qs-btn primary" type="button" data-next>Set up Beat Planner</button></div>
         </section>
 
        </div>
       </div>
 
+      <!-- Back and Continue for every question; the label says what
+           Continue does on the welcome and the last question -->
+      <footer class="qs-nav">
+        <button class="qs-btn ghost qs-back" type="button" id="qs-back">Back</button>
+        <button class="qs-btn primary qs-next" type="button" id="qs-next">Continue</button>
+      </footer>
+
     </main>
   </div>
 
-  <!-- ═══ Build: a calm loading screen. What comes with Beat Planner sits
-       in the middle while the setup runs underneath ═══ -->
+  <!-- ═══ Build: a calm loading screen. The setup runs in the middle;
+       what comes with Beat Planner sits quietly along the bottom ═══ -->
   <main class="qs-build" id="qs-build" data-screen="build" hidden>
     <div class="qs-load">
       <img class="qs-load-logo" src="src/onboarding/logo-pin.svg" alt="" width="34" height="47" />
-
-      <section class="qs-perks-card" aria-labelledby="qs-inc-h">
-        <div class="qs-perks-head">
-          <h2 id="qs-inc-h">Included with Beat Planner</h2>
-        </div>
-        <ul class="qs-perks">
-          <li class="qs-perk route">
-            <span class="qs-perk-ic" aria-hidden="true"><i class="ti ti-route"></i></span>
-            <span class="qs-perk-n">30</span>
-            <span class="qs-perk-l">route credits per user, every month</span>
-          </li>
-          <li class="qs-perk addr">
-            <span class="qs-perk-ic" aria-hidden="true"><i class="ti ti-map-pin"></i></span>
-            <span class="qs-perk-n">1,000</span>
-            <span class="qs-perk-l">address credits, once</span>
-            <span class="qs-perk-note" id="qs-inc-addr"></span>
-          </li>
-          <li class="qs-perk live">
-            <span class="qs-perk-ic" aria-hidden="true"><i class="ti ti-live-photo"></i></span>
-            <span class="qs-perk-n">Live Tracking</span>
-            <span class="qs-perk-l">bought per tracker</span>
-          </li>
-        </ul>
-        <p class="qs-perks-foot"><i class="ti ti-settings" aria-hidden="true"></i>Buy more in Planner Settings.</p>
-      </section>
-
       <h1 class="qs-load-h" id="qs-load-h" tabindex="-1">Setting up Beat Planner</h1>
       <div class="qs-load-bar" role="progressbar" aria-labelledby="qs-load-h" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qs-build-bar"><span id="qs-build-fill"></span></div>
       <p class="qs-load-status" id="qs-load-status" aria-live="polite">Saving your setup…</p>
       <a class="qs-btn primary qs-load-go" href="home.html" id="qs-launch" hidden>Go to Beat Planner <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
     </div>
+
+    <section class="qs-inc" aria-labelledby="qs-inc-h">
+      <h2 class="qs-inc-h" id="qs-inc-h">Included with Beat Planner</h2>
+      <ul class="qs-inc-list">
+        <li><i class="ti ti-route" aria-hidden="true"></i><span><b>30</b> route credits per user, every month</span></li>
+        <li><i class="ti ti-map-pin" aria-hidden="true"></i><span><b>1,000</b> address credits, once <span class="qs-inc-note" id="qs-inc-addr"></span></span></li>
+        <li><i class="ti ti-live-photo" aria-hidden="true"></i><span><b>Live Tracking</b>, bought per tracker</span></li>
+      </ul>
+      <p class="qs-inc-foot">Buy more in Planner Settings.</p>
+    </section>
   </main>
 
   <div class="qs-toast" id="qs-toast" role="status" aria-live="polite"></div>
