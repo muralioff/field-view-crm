@@ -188,16 +188,20 @@
         <div class="map-area" id="map-area">
           <canvas id="map-canvas" aria-label="Beat map"></canvas>
 
+          <!-- While the lasso is on, how to use it (Create Beat's hint) -->
+          <p class="cbv-lasso-hint" id="cbv-lasso-hint" hidden data-t="createBeat.lasso.hint">Draw around pins to select them</p>
+
           <!-- Layers: the thumbnail and its name are the view in use;
                clicking switches Default ⇄ Satellite (src/map-layers.js) -->
           <button class="cb-layers ml-btn" id="cb-layers" type="button" aria-pressed="false">
             <img class="ml-btn-thumb" src="src/maps/layer-thumb-map.png" alt="" aria-hidden="true" />
-            <span class="cb-layers-label"><i class="ti ti-stack-2" aria-hidden="true"></i><span class="ml-btn-name">Default</span></span>
+            <span class="cb-layers-label"><span class="ml-btn-name">Default</span></span>
           </button>
 
           <!-- Floating controls -->
           <div class="cb-map-controls">
-            <button class="cb-ctrl-btn" id="cb-lasso" aria-label="Lasso select">
+            <button class="cb-ctrl-btn" id="cb-lasso" aria-pressed="false"
+                    data-t="createBeat.lasso.ariaLabel" data-t-attr="aria-label title" aria-label="Lasso select" title="Lasso select">
               <i class="ti ti-lasso" aria-hidden="true"></i>
             </button>
             <button class="cb-ctrl-btn" id="cb-locate" aria-label="Locate">
@@ -215,9 +219,10 @@
     </main>
   </div>
 
-  <!-- Distribution: what Continue opens, as in CRM (crm-beat-distribution-modal).
-       The same dialog shell as Create Beat's Add Visit. Distribute hands the
-       picked records out to the reps chosen here and goes back to the Beats list. -->
+  <!-- Distribution: what Continue opens. Figma BP-Internal, Flow 12 Distribute
+       Beat, screens 9–12 (2:32805, 2:32904, 2:32957). Create Beat's dialog
+       shell (.cbm-*). Distribute hands the picked records out to the reps
+       chosen here and goes back to the Beats list. -->
   <div class="cbm-overlay" id="dbm-overlay" hidden>
     <div class="cbm-modal dbm-modal" role="dialog" aria-modal="true" aria-labelledby="dbm-title">
       <header class="cbm-head">
@@ -225,59 +230,81 @@
       </header>
       <div class="cbm-body">
         <div class="cbm-field">
-          <label for="dbm-method" data-t="distribute.modal.method.label">Distribution Method</label>
+          <label id="dbm-method-label" data-t="distribute.modal.method.label">Distribution Method</label>
           <div class="cbm-control">
-            <select class="cbm-input" id="dbm-method">
-              <option value="equal" data-t="distribute.modal.method.equal">Equal Distribution</option>
-              <option value="dist" data-t="distribute.modal.method.distance">Distance Based</option>
-              <option value="shift" data-t="distribute.modal.method.shift">Shift hours Based</option>
-            </select>
-            <span class="dbm-hint" id="dbm-method-info"></span>
+            <div class="dbm-dd" id="dbm-method" data-value="equal">
+              <button class="dbm-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dbm-method-label dbm-method-value">
+                <span class="dbm-dd-value" id="dbm-method-value"></span>
+              </button>
+              <ul class="dbm-dd-menu" role="listbox" aria-labelledby="dbm-method-label"></ul>
+            </div>
           </div>
         </div>
         <div class="cbm-field" id="dbm-distance-row" hidden>
-          <label for="dbm-distance" data-t="distribute.modal.maxDistance.label">Max distance per beat</label>
+          <label for="dbm-distance" data-t="distribute.modal.maxDistance.label">Max Distance per Beat</label>
           <div class="cbm-control">
             <div class="dbm-distance">
-              <input class="cbm-input mandatory" id="dbm-distance" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="50" />
-              <select class="cbm-input" id="dbm-unit" aria-label="Unit">
-                <option value="km" data-t="distribute.modal.maxDistance.unit.km">km</option>
-                <option value="mi" data-t="distribute.modal.maxDistance.unit.mi">mi</option>
-              </select>
+              <input class="cbm-input" id="dbm-distance" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="50" />
+              <div class="dbm-dd dbm-unit" id="dbm-unit" data-value="km">
+                <button class="dbm-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Unit">
+                  <span class="dbm-dd-value"></span>
+                </button>
+                <ul class="dbm-dd-menu" role="listbox"></ul>
+              </div>
             </div>
             <span class="cbm-msg" id="dbm-distance-msg" role="alert" hidden></span>
           </div>
         </div>
-        <div class="cbm-field">
-          <label for="dbm-start"><span data-t="distribute.modal.fallbackStart.label">Fallback Start</span>
-            <i class="ti ti-info-circle dbm-info" tabindex="0" data-t="distribute.modal.fallbackStart.info" data-t-attr="title"
-               title="If not set, the company address is used as the start location."></i></label>
-          <div class="cbm-control">
-            <select class="cbm-input is-placeholder" id="dbm-start"></select>
-          </div>
+        <div class="cbm-field dbm-overflow">
+          <label id="dbm-overflow-label">
+            <span data-t="distribute.modal.overflow.label">Distribute Overflow</span>
+            <span class="dbm-info" tabindex="0" aria-describedby="dbm-overflow-tip">
+              <img src="src/info-circle-outline.svg" alt="" aria-hidden="true" />
+              <span class="dbm-tip" id="dbm-overflow-tip" role="tooltip" data-t="distribute.modal.overflow.info">Records that don't fit within the selected reps' limits are shared out among them anyway.</span>
+            </span>
+          </label>
+          <button class="dbm-switch" id="dbm-overflow" type="button" role="switch" aria-checked="false" aria-labelledby="dbm-overflow-label"></button>
         </div>
         <div class="cbm-field">
-          <label for="dbm-end"><span data-t="distribute.modal.fallbackEnd.label">Fallback End</span>
-            <i class="ti ti-info-circle dbm-info" tabindex="0" data-t="distribute.modal.fallbackEnd.info" data-t-attr="title"
-               title="If not set, the company address is used as the end location."></i></label>
+          <label id="dbm-reps-label" data-t="distribute.modal.reps.label">Reps</label>
           <div class="cbm-control">
-            <select class="cbm-input is-placeholder" id="dbm-end"></select>
-          </div>
-        </div>
-        <div class="cbm-field">
-          <label for="dbm-reps-btn" data-t="distribute.modal.reps.label">Select Reps</label>
-          <div class="cbm-control">
-            <!-- Several reps: a box that opens a list of checkboxes -->
-            <div class="dbm-reps" id="dbm-reps">
-              <button class="cbm-input dbm-reps-btn" id="dbm-reps-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dbm-reps-list">
-                <span class="dbm-reps-value" id="dbm-reps-value"></span>
-              </button>
-              <div class="dbm-reps-list" id="dbm-reps-list" hidden></div>
+            <!-- Multiselect: the chosen reps sit in the box as tags; the list
+                 under it offers the rest -->
+            <div class="dbm-dd dbm-reps" id="dbm-reps">
+              <div class="dbm-dd-btn dbm-reps-box" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dbm-reps-label">
+                <span class="dbm-reps-tags" id="dbm-reps-tags"></span>
+                <span class="dbm-reps-ph" id="dbm-reps-ph" data-t="distribute.modal.reps.placeholder">Select Reps</span>
+              </div>
+              <ul class="dbm-dd-menu dbm-reps-menu" role="listbox" aria-multiselectable="true" aria-labelledby="dbm-reps-label"></ul>
             </div>
             <span class="cbm-msg" id="dbm-reps-msg" role="alert" hidden></span>
           </div>
         </div>
-        <p class="dbm-note" data-t="distribute.modal.note">Note: If a rep hasn't set a start and end point, the fallback points above are used. If those are not set either, the company location is used.</p>
+        <div class="cbm-field">
+          <label id="dbm-start-label" data-t="distribute.modal.fallbackStart.label">Fallback Start Location</label>
+          <div class="cbm-control">
+            <div class="dbm-dd" id="dbm-start" data-value="home">
+              <button class="dbm-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dbm-start-label dbm-start-value">
+                <span class="dbm-dd-value" id="dbm-start-value"></span>
+              </button>
+              <ul class="dbm-dd-menu" role="listbox" aria-labelledby="dbm-start-label"></ul>
+            </div>
+            <span class="dbm-address" id="dbm-start-address"></span>
+          </div>
+        </div>
+        <div class="cbm-field">
+          <label id="dbm-end-label" data-t="distribute.modal.fallbackEnd.label">Fallback End Location</label>
+          <div class="cbm-control">
+            <div class="dbm-dd" id="dbm-end" data-value="office">
+              <button class="dbm-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dbm-end-label dbm-end-value">
+                <span class="dbm-dd-value" id="dbm-end-value"></span>
+              </button>
+              <ul class="dbm-dd-menu" role="listbox" aria-labelledby="dbm-end-label"></ul>
+            </div>
+            <span class="dbm-address" id="dbm-end-address"></span>
+          </div>
+        </div>
+        <p class="dbm-note" id="dbm-note" hidden><b data-t="common.note.label">Note:</b> <span data-t="distribute.modal.note">Reps without a preferred start or end location use the fallback location.</span></p>
       </div>
       <footer class="cbm-foot">
         <button class="cb-btn cbf-btn-default" type="button" id="dbm-cancel" data-t="distribute.modal.cancel">Cancel</button>

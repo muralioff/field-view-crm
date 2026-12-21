@@ -310,8 +310,9 @@ const CbVisits = (() => {
     /* The map's empty state: a dimmed map and one line saying why. Its
        controls wait too. */
     $('cbv-map-empty').hidden = show;
-    ['cb-lasso', 'cb-locate', 'zoom-in', 'zoom-out', 'cb-layers'].forEach(id => { $(id).disabled = !show; });
-    if (!show && lassoOn) setLassoOff();
+    ['cb-rect', 'cb-lasso', 'cb-locate', 'zoom-in', 'zoom-out', 'cb-layers'].forEach(id => { $(id).disabled = !show; });
+    $('cb-shape-del').disabled = !show || !shape;
+    if (!show && (lassoOn || shape)) setLassoOff();
     /* Days already built stay on screen, greyed, while a date is being
        changed; they come back to life once the dates are whole again */
     $('cbv-visits').hidden = !state.days.length;
@@ -828,22 +829,53 @@ const CbVisits = (() => {
   /* ── Records selected ──────────────────────────────── */
   const typeOptions = VISIT_TYPES.map(v => [v.name, v.name]);
 
-  function addToPicked(recs) {
-    const day = curDay();
-    let added = false;
-    recs.forEach(rec => {
-      if (onDay(day, rec)) return;                         // already on the selected day: skipped
-      const row = state.picked.find(p => p.rec === rec);
-      if (row) { row.checked = true; return; }
-      state.picked.push({ rec, type: VISIT_TYPES[0].name, checked: true });
-      added = true;
-    });
-    if (state.picked.length) state.view = 'picked';
-    return added;
+  /* Limits (new beats only) */
+  const MAX_BEAT_VISITS = 750;
+  const MAX_DAY_VISITS = 48;
+
+  /* Picking is off on a read-only beat and on a day that has ended */
+  const pickingBlocked = () => Boolean(state.readOnly || (curDay() && curDay().ended));
+
+  /* The records the panel's unticked rows come from: the map's current
+     page (what the module, the Filter and the pager show) */
+  const pageRecords = () => fieldMap._visiblePins().filter(r => CB_RECORDS.includes(r));
+  const recId = rec => CB_RECORDS.indexOf(rec);
+
+  /* "Alex Newman Visit is already planned on Day 1." — one toast per pick */
+  function toastPlanned(recs) {
+    if (!recs.length) return;
+    const names = recs.map(visitName);
+    toast(names.length === 1
+      ? t('createBeat.toast.alreadyPlanned.one', { name: names[0], day: dayLabel(state.selected) })
+      : t('createBeat.toast.alreadyPlanned.other', { names: names.join(', '), day: dayLabel(state.selected) }), null, 'warning');
   }
 
+  /* Tick records (a pin, a rectangle, a lasso). A tick never unticks;
+     each newly ticked row joins the bottom of the ticked group; a record
+     already on the target day is skipped and named in a toast. */
+  function addToPicked(recs) {
+    const day = curDay();
+    const skipped = [];
+    recs.forEach(rec => {
+      if (onDay(day, rec)) { skipped.push(rec); return; }
+      if (state.picked.some(p => p.rec === rec)) return;
+      state.picked.push({ rec, type: VISIT_TYPES[0].name, checked: true });
+    });
+    toastPlanned(skipped);
+    if (state.picked.length) state.view = 'picked';
+  }
+
+  /* One click on a pin or a row: ticked → unticked, otherwise ticked */
+  function togglePick(rec) {
+    const i = state.picked.findIndex(p => p.rec === rec);
+    if (i > -1) state.picked.splice(i, 1);
+    else addToPicked([rec]);
+  }
+
+  let flipFrom = null;   // { id: top } before a reorder, and the row clicked
+
   function renderPicked() {
-    const n = state.picked.filter(p => p.checked).length;
+    const n = state.picked.length;
     /* "4 records to [Day 1 • 15 Nov ▾]": the count runs into the day it goes to */
     $('cbv-picked-count').textContent = plural(['createBeat.picked.countTo.one', 'createBeat.picked.countTo.other'], n);
     $('cbv-picked-add').disabled = n === 0;
@@ -851,24 +883,60 @@ const CbVisits = (() => {
     $('cbv-pick-day').innerHTML = smallDd({ value: opts[state.selected][1], cls: 'cbv-pick-day-dd',
       label: t('createBeat.picked.day.ariaLabel', { day: opts[state.selected][1] }) })
       + CbMenu.html({ options: opts, selected: String(state.selected) });
-    $('cbv-picked-list').innerHTML = state.picked.map((p, i) => {
-      const name = visitName(p.rec);
+
+    /* Ticked first, in the order they were ticked; then every other record
+       on the map's page that isn't already a visit on the target day */
+    const day = curDay();
+    const ticked = state.picked.map(p => p.rec);
+    const rows = state.picked.map(p => ({ rec: p.rec, type: p.type, on: true }))
+      .concat(pageRecords().filter(r => !ticked.includes(r) && !onDay(day, r)).map(rec => ({ rec, on: false })));
+
+    const list = $('cbv-picked-list');
+    list.innerHTML = rows.map(r => {
+      const name = visitName(r.rec);
       return `
-        <li class="cbv-pick" data-i="${i}">
-          <button class="cbv-check" type="button" role="checkbox" aria-checked="${p.checked}"
-                  aria-label="${esc(t('createBeat.picked.check.ariaLabel', { name }))}">
-            ${p.checked ? '<img src="src/create-beat/checkbox-on.svg" alt="" aria-hidden="true" />'
-                        : '<span class="cbv-check-box" aria-hidden="true"></span>'}</button>
+        <li class="cbv-pick${r.on ? ' is-on' : ''}" data-id="${recId(r.rec)}">
+          <span class="cbv-check" role="checkbox" aria-checked="${r.on}" tabindex="0"
+                aria-label="${esc(t('createBeat.picked.check.ariaLabel', { name }))}">
+            ${r.on ? '<img src="src/create-beat/checkbox-on.svg" alt="" aria-hidden="true" />'
+                   : '<span class="cbv-check-box" aria-hidden="true"></span>'}</span>
           <div class="cbv-pick-text">
             <p class="cbv-pick-name" title="${esc(name)}">${esc(name)}</p>
-            <p class="cbv-pick-module">${esc(p.rec.module)}</p>
+            <p class="cbv-pick-module">${esc(r.rec.module)}</p>
           </div>
-          <div class="cb-module-wrap cbv-row-dd">
-            ${smallDd({ value: p.type, width: '160px', label: t('createBeat.picked.type.ariaLabel', { name, type: p.type }) })}
-            ${CbMenu.html({ options: typeOptions, selected: p.type })}
-          </div>
+          ${r.on ? `<div class="cb-module-wrap cbv-row-dd">
+            ${smallDd({ value: r.type, width: '160px', label: t('createBeat.picked.type.ariaLabel', { name, type: r.type }) })}
+            ${CbMenu.html({ options: typeOptions, selected: r.type })}
+          </div>` : ''}
         </li>`;
     }).join('');
+
+    /* Each row slides from where it was to where it is now, in 300ms; the
+       row that was clicked slides above the others */
+    if (flipFrom) {
+      const { tops, clicked } = flipFrom;
+      flipFrom = null;
+      list.querySelectorAll('.cbv-pick').forEach(li => {
+        const was = tops[li.dataset.id];
+        if (was == null) return;
+        const dy = was - li.getBoundingClientRect().top;
+        if (!dy) return;
+        li.style.transition = 'none';
+        li.style.transform = `translateY(${dy}px)`;
+        if (li.dataset.id === clicked) li.classList.add('is-moving');
+        li.getBoundingClientRect();          // lay out at the old place first
+        li.style.transition = 'transform 300ms ease';
+        li.style.transform = '';
+        setTimeout(() => { li.classList.remove('is-moving'); li.style.transition = ''; }, 320);
+      });
+    }
+  }
+
+  /* Where every row is now, before a tick reorders them */
+  function captureRows(clicked) {
+    const tops = {};
+    $('cbv-picked-list').querySelectorAll('.cbv-pick').forEach(li => { tops[li.dataset.id] = li.getBoundingClientRect().top; });
+    flipFrom = { tops, clicked: clicked == null ? null : String(clicked) };
   }
 
   function wirePicked() {
@@ -876,7 +944,8 @@ const CbVisits = (() => {
     list.addEventListener('click', e => {
       const row = e.target.closest('.cbv-pick');
       if (!row) return;
-      const p = state.picked[Number(row.dataset.i)];
+      const rec = CB_RECORDS[Number(row.dataset.id)];
+      const p = state.picked.find(x => x.rec === rec);
       const opt = e.target.closest('.cb-menu-opt');
       if (opt) { p.type = opt.dataset.value; closeMenus(); render(); return; }
       const dd = e.target.closest('.cbv-sdd');
@@ -888,7 +957,14 @@ const CbVisits = (() => {
         dd.setAttribute('aria-expanded', String(open));
         return;
       }
-      if (e.target.closest('.cbv-check')) { p.checked = !p.checked; render(); }
+      if (e.target.closest('.cbv-row-dd')) return;
+      /* Anywhere else on the row ticks or unticks it */
+      captureRows(row.dataset.id);
+      togglePick(rec);
+      render();
+    });
+    list.addEventListener('keydown', e => {
+      if ((e.key === ' ' || e.key === 'Enter') && e.target.matches('.cbv-check')) { e.preventDefault(); e.target.click(); }
     });
 
     /* The day the visits go to. Changing it changes the selected day, so
@@ -899,6 +975,8 @@ const CbVisits = (() => {
       if (opt) {
         state.selected = Number(opt.dataset.value);
         state.open.add(state.selected);
+        /* Records already planned on the new day leave the list */
+        state.picked = state.picked.filter(p => !onDay(curDay(), p.rec));
         closeMenus();
         render();
         return;
@@ -910,6 +988,11 @@ const CbVisits = (() => {
         wrap.querySelector('.cbv-sdd').setAttribute('aria-expanded', String(open));
       }
     });
+
+    /* A new page, module or filter: the ticked rows stay, the unticked
+       part is rebuilt from the records now on the map */
+    const setPage = fieldMap.setPageWindow.bind(fieldMap);
+    fieldMap.setPageWindow = (...args) => { setPage(...args); if (state.view === 'picked') renderPicked(); };
 
     /* Apply to all: every row, ticked or not */
     const applyWrap = $('cbv-apply-wrap');
@@ -926,8 +1009,17 @@ const CbVisits = (() => {
     });
     $('cbv-picked-add').addEventListener('click', () => {
       const day = curDay();
-      state.picked.filter(p => p.checked && !onDay(day, p.rec))
-        .forEach(p => day.visits.push(makeVisit(p.rec, p.type)));
+      const dupes = state.picked.filter(p => onDay(day, p.rec)).map(p => p.rec);
+      let adding = state.picked.filter(p => !onDay(day, p.rec));
+      /* A new beat holds at most 750 visits; the rest are left out */
+      let left = 0;
+      if (!EDIT) {
+        const room = MAX_BEAT_VISITS - state.days.reduce((n, d) => n + d.visits.length, 0);
+        if (adding.length > room) { left = adding.length - Math.max(room, 0); adding = adding.slice(0, Math.max(room, 0)); }
+      }
+      adding.forEach(p => day.visits.push(makeVisit(p.rec, p.type)));
+      toastPlanned(dupes);
+      if (left) toast(`${t(left === 1 ? 'createBeat.toast.notAdded.one' : 'createBeat.toast.notAdded.other', { count: left })} ${t('createBeat.toast.visitLimit', { max: MAX_BEAT_VISITS })}`, null, 'warning');
       state.open.add(state.selected);
       state.picked = [];
       state.view = 'info';
@@ -1210,22 +1302,25 @@ const CbVisits = (() => {
     ctx.restore();
   }
 
-  /* The lasso, in world points, drawn under the pins */
-  let lasso = null;          // [[x, y], …] while drawing or until the picks are dealt with
-  let lassoOn = false;
+  /* The drawing tools: Rectangle and Lasso. The shape, in world points,
+     stays on the map — under the pins — until a new shape replaces it or
+     Delete shape takes it away. */
+  let shape = null;          // [[x, y], …] the drawn shape (a rectangle is its 4 corners)
+  let tool = null;           // 'rect' | 'lasso' | null
+  let lassoOn = false;       // a drawing tool is on (the map draws instead of panning)
   let setLassoOff = () => {};
   function drawLasso(ctx, scale) {
-    if (!lasso || lasso.length < 2) return;
+    if (!shape || shape.length < 2) return;
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(lasso[0][0], lasso[0][1]);
-    lasso.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.moveTo(shape[0][0], shape[0][1]);
+    shape.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
     ctx.closePath();
-    ctx.fillStyle = 'rgba(84, 100, 242, 0.08)';
+    ctx.fillStyle = 'rgba(45, 140, 255, 0.2)';
     ctx.fill();
-    ctx.setLineDash([4 / scale, 4 / scale]);
-    ctx.lineWidth = 1.5 / scale;
-    ctx.strokeStyle = '#5464f2';
+    ctx.lineWidth = 2 / scale;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#2D8CFF';
     ctx.stroke();
     ctx.restore();
   }
@@ -1261,16 +1356,21 @@ const CbVisits = (() => {
     const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const pinAt = e => fieldMap.pinAtScreen(...local(e));
 
-    /* A pin lists its record — or ticks it in and out once listed */
+    /* A pin toggles its record: added ticked, or ticked ⇄ unticked. One
+       already planned on the target day is skipped, with a toast. */
     canvas.addEventListener('click', e => {
-      if (fieldMap.didDrag || lassoOn || !ready()) return;
+      if (fieldMap.didDrag || lassoOn || !ready() || pickingBlocked()) return;
       const pin = pinAt(e);
-      if (!pin || onDay(curDay(), pin)) return;
-      const row = state.picked.find(p => p.rec === pin);
-      if (row && state.view === 'picked') row.checked = !row.checked;
-      else addToPicked([pin]);
+      if (!pin) return;
+      if (onDay(curDay(), pin)) { toastPlanned([pin]); return; }
+      if (state.view === 'picked') captureRows(recId(pin));
+      togglePick(pin);
+      if (state.picked.length) state.view = 'picked';
       render();
     });
+
+    /* Before a rep and dates: the locked map says what is missing */
+    $('cbv-map-empty').addEventListener('click', () => toast(t('createBeat.toast.pickLocked'), null, 'warning'));
 
     /* Hover: the visit a pin already is, on whichever day */
     const tip = $('cbv-pin-tip');
@@ -1289,52 +1389,63 @@ const CbVisits = (() => {
       tip.style.top = `${sy - PIN_H - tip.offsetHeight - 10}px`;
     });
     canvas.addEventListener('mouseleave', () => { tip.hidden = true; });
+    canvas.addEventListener('mousedown', () => { tip.hidden = true; });
 
-    /* ── Lasso ── */
-    const lassoBtn = $('cb-lasso');
-    /* One button, two tools: off, it offers the lasso; on, it offers the
-       cursor back */
-    const setLasso = on => {
-      lassoOn = on;
-      lassoBtn.classList.toggle('is-active', on);
-      lassoBtn.setAttribute('aria-pressed', String(on));
-      lassoBtn.querySelector('i').className = `ti ${on ? 'ti-pointer' : 'ti-lasso'}`;
-      const label = t(on ? 'createBeat.lasso.offAriaLabel' : 'createBeat.lasso.ariaLabel');
-      lassoBtn.setAttribute('aria-label', label);
-      lassoBtn.title = label;
-      canvas.classList.toggle('cbv-lasso-mode', on);
-      $('cbv-lasso-hint').hidden = !on;
+    /* ── Drawing tools: Rectangle, Lasso, Delete shape ── */
+    const btns = { rect: $('cb-rect'), lasso: $('cb-lasso') };
+    const delBtn = $('cb-shape-del');
+    const hint = $('cbv-lasso-hint');
+    const syncDel = () => { delBtn.disabled = !shape || !ready(); };
+    const setTool = next => {
+      tool = next;
+      lassoOn = Boolean(next);
+      Object.entries(btns).forEach(([k, b]) => {
+        b.classList.toggle('is-active', k === next);
+        b.setAttribute('aria-pressed', String(k === next));
+      });
+      canvas.classList.toggle('cbv-lasso-mode', lassoOn);
+      hint.hidden = !next;
+      if (next) hint.textContent = t(next === 'rect' ? 'createBeat.map.tool.rectHint' : 'createBeat.lasso.hint');
       tip.hidden = true;
     };
-    lassoBtn.addEventListener('click', () => setLasso(!lassoOn));
-    setLassoOff = () => setLasso(false);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lassoOn && !modal) setLasso(false); });
+    Object.entries(btns).forEach(([k, b]) => b.addEventListener('click', () => setTool(tool === k ? null : k)));
+    delBtn.addEventListener('click', () => { shape = null; syncDel(); fieldMap.draw(); });
+    setLassoOff = () => { setTool(null); shape = null; syncDel(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lassoOn && !modal) setTool(null); });
 
-    /* While the lasso is on, a press draws instead of panning: taken in
-       the capture phase, before the map's own handler sees it */
-    let drawing = false;
+    /* While a tool is on, a press draws instead of panning: taken in the
+       capture phase, before the map's own handler sees it. A new shape
+       replaces the last; when it's done, every pin inside is ticked. */
+    let drawing = false, start = null;
     area.addEventListener('mousedown', e => {
       if (!lassoOn || e.target !== canvas || e.button !== 0) return;
       e.stopPropagation();
       e.preventDefault();
+      if (!ready() || pickingBlocked()) { if (!ready()) toast(t('createBeat.toast.pickLocked'), null, 'warning'); return; }
       drawing = true;
-      lasso = [fieldMap.screenToWorld(...local(e))];
+      start = fieldMap.screenToWorld(...local(e));
+      shape = [start];
     }, true);
     window.addEventListener('mousemove', e => {
       if (!drawing) return;
-      lasso.push(fieldMap.screenToWorld(...local(e)));
+      const pt = fieldMap.screenToWorld(...local(e));
+      if (tool === 'rect') shape = [start, [pt[0], start[1]], pt, [start[0], pt[1]]];
+      else shape.push(pt);
       fieldMap.draw();
     });
     window.addEventListener('mouseup', () => {
       if (!drawing) return;
       drawing = false;
-      if (lasso.length > 2 && ready()) {
-        const inside = fieldMap._visiblePins().filter(p => inPolygon(p.x, p.y, lasso));
+      const area2 = shape && shape.length > 2;
+      if (area2) {
+        const inside = fieldMap._visiblePins().filter(p => inPolygon(p.x, p.y, shape));
+        if (state.view === 'picked') captureRows(null);
         addToPicked(inside);
-      }
-      lasso = null;
+      } else shape = null;
+      syncDel();
       render();
     });
+    syncDel();
   }
 
   /* The visit a record is: on the selected day first, else the first day */
@@ -1459,6 +1570,11 @@ const CbVisits = (() => {
       /* Every day of the beat needs a visit */
       if (state.days.some(d => !d.visits.length)) {
         toast(t('createBeat.toast.emptyDays'), null, 'error');
+        return;
+      }
+      /* A day holds at most 48 visits */
+      if (state.days.some(d => d.visits.length > MAX_DAY_VISITS)) {
+        toast(t('createBeat.toast.dayLimit', { max: MAX_DAY_VISITS }), null, 'error');
         return;
       }
       if (EDIT) { saveEdit(); return; }

@@ -76,9 +76,89 @@ document.addEventListener('DOMContentLoaded', () => {
     return fieldMap.pinAtScreen(e.clientX - r.left, e.clientY - r.top);
   };
 
+  /* ── Lasso (Create Beat's): drawn around pins, it adds them to the picks ── */
+  let lasso = null;          // [[x, y], …] in world points while drawing
+  let lassoOn = false;
+  const drawPinsOnly = fieldMap._drawPins.bind(fieldMap);
+  fieldMap._drawPins = () => {
+    if (lasso && lasso.length > 1) {
+      const ctx = fieldMap.ctx, scale = fieldMap.scale;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(lasso[0][0], lasso[0][1]);
+      lasso.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(84, 100, 242, 0.08)';
+      ctx.fill();
+      ctx.setLineDash([4 / scale, 4 / scale]);
+      ctx.lineWidth = 1.5 / scale;
+      ctx.strokeStyle = '#5464f2';
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawPinsOnly();
+  };
+  const inPolygon = (x, y, poly) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  const lassoBtn = $('cb-lasso');
+  const lassoLabel = (key, fallback) => (window.Strings ? Strings.t(key, null, fallback) : fallback);
+  /* One button, two tools: off, it offers the lasso; on, the pointer back */
+  function setLasso(on) {
+    lassoOn = on;
+    lassoBtn.classList.toggle('is-active', on);
+    lassoBtn.setAttribute('aria-pressed', String(on));
+    lassoBtn.querySelector('i').className = `ti ${on ? 'ti-pointer' : 'ti-lasso'}`;
+    const label = on ? lassoLabel('createBeat.lasso.offAriaLabel', 'Turn off lasso')
+      : lassoLabel('createBeat.lasso.ariaLabel', 'Lasso select');
+    lassoBtn.setAttribute('aria-label', label);
+    lassoBtn.title = label;
+    canvas.classList.toggle('cbv-lasso-mode', on);
+    $('cbv-lasso-hint').hidden = !on;
+  }
+  lassoBtn.addEventListener('click', () => setLasso(!lassoOn));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && lassoOn && $('dbm-overlay').hidden) setLasso(false);
+  });
+  /* While the lasso is on, a press draws instead of panning: taken in the
+     capture phase, before the map's own handler sees it */
+  let drawing = false;
+  const localPt = e => {
+    const r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+  $('map-area').addEventListener('mousedown', e => {
+    if (!lassoOn || e.target !== canvas || e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    drawing = true;
+    lasso = [fieldMap.screenToWorld(...localPt(e))];
+  }, true);
+  window.addEventListener('mousemove', e => {
+    if (!drawing) return;
+    lasso.push(fieldMap.screenToWorld(...localPt(e)));
+    fieldMap.draw();
+  });
+  window.addEventListener('mouseup', () => {
+    if (!drawing) return;
+    drawing = false;
+    if (lasso.length > 2) {
+      fieldMap._visiblePins()
+        .filter(p => inPolygon(p.x, p.y, lasso) && !picked.has(p))
+        .forEach(p => picked.set(p, VISIT_TYPES[0]));
+    }
+    lasso = null;
+    renderPicked();
+  });
+
   /* A pin picks its record, and picks it back out */
   canvas.addEventListener('click', e => {
-    if (fieldMap.didDrag) return;
+    if (fieldMap.didDrag || lassoOn) return;
     const pin = pinAt(e);
     if (!pin) return;
     if (picked.has(pin)) picked.delete(pin);
@@ -86,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPicked();
   });
   canvas.addEventListener('mousemove', e => {
-    canvas.classList.toggle('db-over-pin', !fieldMap.isDragging && !!pinAt(e));
+    canvas.classList.toggle('db-over-pin', !fieldMap.isDragging && !lassoOn && !!pinAt(e));
   });
 
   const listEl = $('db-list');
@@ -252,76 +332,158 @@ document.addEventListener('DOMContentLoaded', () => {
   $('cb-cancel').addEventListener('click', () => { window.location.href = 'beat-list.html'; });
 
   /* ── Distribution dialog ── */
-  /* What Continue opens, as in CRM: how the records are handed out, the
-     fallback start and end, and the reps. Distribute goes back to the
-     Beats list, which says the beats are being made. */
-  const REPS = ['Kevin Griffin', 'Savannah Nguyen', 'Kathryn Murphy', 'Cameron Williamson', 'Cody Fisher'];
-  /* Address Book entries (sample) */
-  const ADDRESSES = ['Head Office', 'North Warehouse', 'South Depot', 'City Distribution Hub'];
-  const MAX_DISTANCE = 10000;
-  const METHOD_INFO = {
-    equal: ['distribute.modal.method.equal.info', 'Split records evenly across all selected reps'],
-    dist:  ['distribute.modal.method.distance.info', 'Assign records to reps within a max distance per beat'],
-    shift: ['distribute.modal.method.shift.info', 'Assign records to reps within their shift hours'],
-  };
+  /* What Continue opens (Figma Flow 12 Distribute Beat, screens 9–12): how
+     the records are handed out, the fallback start and end, and the reps.
+     Distribute goes back to the Beats list, which says the beats are being made. */
   const tv = (key, vars, fallback) => (window.Strings ? Strings.t(key, vars, fallback) : fallback);
+  const TICK = 'src/cb-filter/dropdown-tick.svg';
+  /* Sample reps and Address Book entries */
+  const REPS = [
+    { id: 'kg', name: 'Kevin Griffin', email: 'kevin.griffin@zylker.com' },
+    { id: 'sn', name: 'Savannah Nguyen', email: 'savannah.nguyen@zylker.com' },
+    { id: 'km', name: 'Kathryn Murphy', email: 'kathryn.murphy@zylker.com' },
+    { id: 'cw', name: 'Cameron Williamson', email: 'cameron.williamson@zylker.com' },
+    { id: 'dl', name: 'Devon Lane', email: 'devon.lane@zylker.com' },
+  ];
+  const ADDRESSES = [
+    { value: 'home', text: 'Home', sub: '789 Pine Road, Hillcrest, CA 92040' },
+    { value: 'office', text: 'Office', sub: '123 Maple Street, Springfield, IL 62704' },
+    { value: 'event', text: 'Event Location', sub: '321 Elm Drive, Lakeview, FL 33460' },
+    { value: 'warehouse', text: 'Warehouse', sub: '456 Oak Avenue, Rivertown, TX 75001' },
+  ];
+  const methods = () => [
+    { value: 'equal', text: tv('distribute.modal.method.equal', null, 'Equal Split'),
+      sub: tv('distribute.modal.method.equal.info', null, 'Split records evenly across the selected reps.') },
+    { value: 'dist', text: tv('distribute.modal.method.distance', null, 'By Distance'),
+      sub: tv('distribute.modal.method.distance.info', null, 'Assign records to reps without exceeding the max distance per Beat.') },
+    { value: 'shift', text: tv('distribute.modal.method.shift', null, 'By Shift Hours'),
+      sub: tv('distribute.modal.method.shift.info', null, "Fit each rep's Visits within their shift hours.") },
+  ];
+  const units = () => [
+    { value: 'km', text: tv('distribute.modal.maxDistance.unit.km', null, 'km') },
+    { value: 'mi', text: tv('distribute.modal.maxDistance.unit.mi', null, 'mi') },
+  ];
+  const MAX_DISTANCE = 10000;
+  const AVATAR_COLOURS = ['#6865f1', '#12aa67', '#d48714', '#3359db', '#e5484d', '#0e9aa7', '#9b51e0'];
+  const initials = name => name.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const avatar = (name, cls) => {
+    const colour = AVATAR_COLOURS[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATAR_COLOURS.length];
+    return `<span class="${cls}" style="background:${colour}" aria-hidden="true">${esc(initials(name))}</span>`;
+  };
 
   const overlay = $('dbm-overlay');
-  const methodIn = $('dbm-method'), distanceIn = $('dbm-distance');
-  const repsWrap = $('dbm-reps'), repsBtn = $('dbm-reps-btn'), repsList = $('dbm-reps-list');
+  const distanceIn = $('dbm-distance');
+  const repsDd = $('dbm-reps'), repsBox = repsDd.querySelector('.dbm-reps-box');
+  const repsMenu = repsDd.querySelector('.dbm-dd-menu');
+  const overflowSw = $('dbm-overflow');
   const submitBtn = $('dbm-submit');
-  const chosenReps = new Set();
+  const chosenReps = [];
   let saving = false;
-
-  function fillAddresses(select, key, fallback) {
-    select.innerHTML = `<option value="">${esc(tv(key, null, fallback))}</option>` +
-      ADDRESSES.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
-    select.value = '';
-    select.classList.add('is-placeholder');
-    select.onchange = () => select.classList.toggle('is-placeholder', !select.value);
-  }
-
-  function showMethod() {
-    const [key, fallback] = METHOD_INFO[methodIn.value];
-    $('dbm-method-info').textContent = tv(key, null, fallback);
-    $('dbm-distance-row').hidden = methodIn.value !== 'dist';
-    setMsg($('dbm-distance-msg'), '');
-    distanceIn.classList.remove('invalid');
-  }
 
   function setMsg(el, text) {
     el.hidden = !text;
     el.textContent = text || '';
   }
 
+  /* ── Single-pick dropdowns (Figma "Dropdown" + "Dropdown Value"): the
+     options carry a second, grey line when they have one ── */
+  const dropdowns = [];
+  function optionHtml(o, selected) {
+    const on = o.value === selected;
+    return `
+      <li class="dbm-opt${on ? ' is-selected' : ''}" role="option" aria-selected="${on}" data-value="${esc(o.value)}">
+        <span class="dbm-opt-tick" aria-hidden="true"><img src="${TICK}" alt="" /></span>
+        <span class="dbm-opt-text"><span class="dbm-opt-title">${esc(o.text)}</span>${o.sub ? `<span class="dbm-opt-sub">${esc(o.sub)}</span>` : ''}</span>
+      </li>`;
+  }
+  function setDdOpen(dd, open) {
+    dropdowns.forEach(d => { if (d !== dd) d.classList.remove('open'); d.querySelector('.dbm-dd-btn').setAttribute('aria-expanded', 'false'); });
+    dd.classList.toggle('open', open);
+    dd.querySelector('.dbm-dd-btn').setAttribute('aria-expanded', String(open));
+  }
+  function makeDropdown(dd, options, onPick) {
+    dropdowns.push(dd);
+    const btn = dd.querySelector('.dbm-dd-btn'), menu = dd.querySelector('.dbm-dd-menu');
+    const render = () => {
+      const list = options();
+      const value = dd.dataset.value;
+      menu.innerHTML = list.map(o => optionHtml(o, value)).join('');
+      const pickedOpt = list.find(o => o.value === value);
+      dd.querySelector('.dbm-dd-value').textContent = pickedOpt ? pickedOpt.text : '';
+      if (onPick) onPick(pickedOpt);
+    };
+    dd.set = value => { dd.dataset.value = value; render(); };
+    btn.addEventListener('click', () => setDdOpen(dd, !dd.classList.contains('open')));
+    menu.addEventListener('click', e => {
+      const li = e.target.closest('.dbm-opt');
+      if (!li) return;
+      dd.set(li.dataset.value);
+      setDdOpen(dd, false);
+      btn.focus();
+    });
+    render();
+    return dd;
+  }
+
+  const methodDd = makeDropdown($('dbm-method'), methods, () => {
+    const dist = $('dbm-method').dataset.value === 'dist';
+    $('dbm-distance-row').hidden = !dist;
+    setMsg($('dbm-distance-msg'), '');
+    distanceIn.classList.remove('invalid');
+  });
+  const unitDd = makeDropdown($('dbm-unit'), units);
+  const showAddress = id => o => { $(id).textContent = o ? o.sub : ''; };
+  const startDd = makeDropdown($('dbm-start'), () => ADDRESSES, showAddress('dbm-start-address'));
+  const endDd = makeDropdown($('dbm-end'), () => ADDRESSES, showAddress('dbm-end-address'));
+
+  /* ── Reps (Figma "Multiselect" + "Multi-Dropdown Value") ── */
+  dropdowns.push(repsDd);
   function renderReps() {
-    repsList.innerHTML = REPS.map((r, i) => `
-      <label class="dbm-rep"><input type="checkbox" value="${i}" ${chosenReps.has(r) ? 'checked' : ''} />${esc(r)}</label>`).join('');
-    const n = chosenReps.size;
-    $('dbm-reps-value').textContent = n === 0 ? tv('distribute.modal.reps.placeholder', null, 'Select Reps')
-      : n === 1 ? [...chosenReps][0]
-      : tv('distribute.modal.reps.count', { count: n }, `${n} reps selected`);
-    repsBtn.classList.toggle('is-placeholder', n === 0);
+    $('dbm-reps-tags').innerHTML = chosenReps.map(id => {
+      const r = REPS.find(x => x.id === id);
+      return `<span class="dbm-tag">${avatar(r.name, 'dbm-tag-avatar')}<span class="dbm-tag-name">${esc(r.name)}</span>
+        <button class="dbm-tag-x" type="button" data-id="${r.id}" aria-label="${esc(tv('distribute.modal.reps.remove.ariaLabel', { name: r.name }, `Remove ${r.name}`))}"></button></span>`;
+    }).join('');
+    $('dbm-reps-ph').hidden = chosenReps.length > 0;
+    const rest = REPS.filter(r => !chosenReps.includes(r.id));
+    repsMenu.innerHTML = rest.length
+      ? rest.map(r => `
+        <li class="dbm-opt dbm-rep-opt" role="option" aria-selected="false" data-id="${r.id}">
+          ${avatar(r.name, 'dbm-rep-avatar')}
+          <span class="dbm-opt-text"><span class="dbm-opt-title">${esc(r.name)}</span><span class="dbm-opt-sub">${esc(r.email)}</span></span>
+        </li>`).join('')
+      : `<li class="dbm-opt-empty">${esc(tv('distribute.modal.reps.none', null, 'All reps are selected.'))}</li>`;
+    $('dbm-note').hidden = chosenReps.length === 0;
+    if (chosenReps.length) { repsDd.classList.remove('invalid'); setMsg($('dbm-reps-msg'), ''); }
   }
-
-  function setRepsOpen(open) {
-    repsList.hidden = !open;
-    repsWrap.classList.toggle('open', open);
-    repsBtn.setAttribute('aria-expanded', String(open));
-  }
-
-  repsBtn.addEventListener('click', () => setRepsOpen(repsList.hidden));
-  repsList.addEventListener('change', e => {
-    const rep = REPS[Number(e.target.value)];
-    if (e.target.checked) chosenReps.add(rep); else chosenReps.delete(rep);
-    renderReps();
-    if (chosenReps.size) { repsWrap.classList.remove('invalid'); setMsg($('dbm-reps-msg'), ''); }
+  repsBox.addEventListener('click', e => {
+    const x = e.target.closest('.dbm-tag-x');
+    if (x) {
+      chosenReps.splice(chosenReps.indexOf(x.dataset.id), 1);
+      renderReps();
+      return;
+    }
+    setDdOpen(repsDd, !repsDd.classList.contains('open'));
   });
+  repsBox.addEventListener('keydown', e => {
+    if (e.target !== repsBox || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    setDdOpen(repsDd, !repsDd.classList.contains('open'));
+  });
+  repsMenu.addEventListener('click', e => {
+    const li = e.target.closest('.dbm-rep-opt');
+    if (!li) return;
+    chosenReps.push(li.dataset.id);
+    renderReps();   /* the list stays open, so several reps go in one after another */
+  });
+
   document.addEventListener('click', e => {
-    if (!repsList.hidden && !repsWrap.contains(e.target)) setRepsOpen(false);
+    dropdowns.forEach(dd => { if (dd.classList.contains('open') && !dd.contains(e.target)) setDdOpen(dd, false); });
   });
 
-  methodIn.addEventListener('change', showMethod);
+  overflowSw.addEventListener('click', () => {
+    overflowSw.setAttribute('aria-checked', String(overflowSw.getAttribute('aria-checked') !== 'true'));
+  });
   distanceIn.addEventListener('input', () => {
     distanceIn.classList.remove('invalid');
     setMsg($('dbm-distance-msg'), '');
@@ -330,22 +492,22 @@ document.addEventListener('DOMContentLoaded', () => {
   function openDialog() {
     const n = picked.size;
     $('dbm-title').textContent = n === 1
-      ? tv('distribute.modal.title.one', null, 'Distribute Beat for 1 record')
-      : tv('distribute.modal.title.other', { count: n }, `Distribute Beat for ${n} records`);
-    methodIn.value = 'equal';
+      ? tv('distribute.modal.title.one', null, 'Distribute 1 Record')
+      : tv('distribute.modal.title.other', { count: n }, `Distribute ${n} Records`);
+    methodDd.set('equal');
     distanceIn.value = '50';
-    $('dbm-unit').value = 'km';
-    fillAddresses($('dbm-start'), 'distribute.modal.fallbackStart.placeholder', 'Start location');
-    fillAddresses($('dbm-end'), 'distribute.modal.fallbackEnd.placeholder', 'End location');
-    chosenReps.clear();
-    repsWrap.classList.remove('invalid');
+    unitDd.set('km');
+    overflowSw.setAttribute('aria-checked', 'false');
+    startDd.set('home');
+    endDd.set('office');
+    chosenReps.length = 0;
+    repsDd.classList.remove('invalid');
     setMsg($('dbm-reps-msg'), '');
-    setRepsOpen(false);
     renderReps();
-    showMethod();
+    dropdowns.forEach(dd => setDdOpen(dd, false));
     setSaving(false);
     overlay.hidden = false;
-    methodIn.focus();
+    methodDd.querySelector('.dbm-dd-btn').focus();
   }
 
   function closeDialog() {
@@ -364,7 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function distanceProblem() {
-    if (methodIn.value !== 'dist') return '';
+    if (methodDd.dataset.value !== 'dist') return '';
     const raw = distanceIn.value.trim();
     const value = Number(raw);
     if (!raw || isNaN(value)) return tv('distribute.modal.maxDistance.error.required', null, 'Enter the maximum distance per beat.');
@@ -381,7 +543,8 @@ document.addEventListener('DOMContentLoaded', () => {
   overlay.addEventListener('click', e => { if (e.target === overlay) closeDialog(); });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || overlay.hidden) return;
-    if (!repsList.hidden) setRepsOpen(false); else closeDialog();
+    const open = dropdowns.find(dd => dd.classList.contains('open'));
+    if (open) { setDdOpen(open, false); open.querySelector('.dbm-dd-btn').focus(); } else closeDialog();
   });
 
   submitBtn.addEventListener('click', () => {
@@ -389,9 +552,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const distanceMsg = distanceProblem();
     setMsg($('dbm-distance-msg'), distanceMsg);
     distanceIn.classList.toggle('invalid', !!distanceMsg);
-    const repsMsg = chosenReps.size ? '' : tv('distribute.modal.reps.error.required', null, 'Select at least one rep to distribute.');
+    const repsMsg = chosenReps.length ? '' : tv('distribute.modal.reps.error.required', null, 'Select at least one rep to distribute.');
     setMsg($('dbm-reps-msg'), repsMsg);
-    repsWrap.classList.toggle('invalid', !!repsMsg);
+    repsDd.classList.toggle('invalid', !!repsMsg);
     if (distanceMsg || repsMsg) return;
     setSaving(true);
     /* The prototype has no server: a short wait stands in for the save, then

@@ -250,15 +250,23 @@
                clicking switches Default ⇄ Satellite (src/map-layers.js) -->
           <button class="cb-layers ml-btn" id="cb-layers" type="button" aria-pressed="false">
             <img class="ml-btn-thumb" src="src/maps/layer-thumb-map.png" alt="" aria-hidden="true" />
-            <span class="cb-layers-label"><i class="ti ti-stack-2" aria-hidden="true"></i><span class="ml-btn-name">Default</span></span>
+            <span class="cb-layers-label"><span class="ml-btn-name">Default</span></span>
           </button>
 
           <!-- Floating controls -->
           <div class="cb-map-controls">
-            <button class="cb-ctrl-btn" id="cb-lasso" aria-pressed="false"
-                    data-t="createBeat.lasso.ariaLabel" data-t-attr="aria-label title" aria-label="Lasso select" title="Lasso select">
-              <i class="ti ti-lasso" aria-hidden="true"></i>
-            </button>
+            <!-- Drawing tools: Rectangle, Lasso, Delete shape -->
+            <div class="cbv-tools" role="group" data-t="createBeat.map.tool.groupAriaLabel" data-t-attr="aria-label" aria-label="Drawing tools">
+              <button class="cb-ctrl-btn" id="cb-rect" type="button" aria-pressed="false"
+                      data-t="createBeat.map.tool.rectangle" data-t-attr="aria-label title" aria-label="Rectangle" title="Rectangle">
+                <i class="ti ti-square" aria-hidden="true"></i></button>
+              <button class="cb-ctrl-btn" id="cb-lasso" type="button" aria-pressed="false"
+                      data-t="createBeat.map.tool.lasso" data-t-attr="aria-label title" aria-label="Lasso" title="Lasso">
+                <i class="ti ti-lasso" aria-hidden="true"></i></button>
+              <button class="cb-ctrl-btn" id="cb-shape-del" type="button" disabled
+                      data-t="createBeat.map.tool.delete" data-t-attr="aria-label title" aria-label="Delete shape" title="Delete shape">
+                <i class="ti ti-trash" aria-hidden="true"></i></button>
+            </div>
             <button class="cb-ctrl-btn" id="cb-locate" aria-label="Locate">
               <i class="ti ti-current-location" aria-hidden="true"></i>
             </button>

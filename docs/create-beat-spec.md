@@ -111,8 +111,10 @@ The page opens in this state and unlocks step by step:
 - Centred pill: white, border `1px #e2e4ee`, radius 100px, `padding 7px 16px`, 13px / 18px, label
   colour, text "Choose a rep and dates to see records".
 - Map pins are **not drawn**.
-- Map controls — lasso, locate, zoom in, zoom out, Layers — are **disabled**: opacity 0.45,
-  not-allowed cursor, no clicks.
+- Map controls — Rectangle, Lasso, Delete shape, locate, zoom in, zoom out, Layers — are
+  **disabled**: opacity 0.45, not-allowed cursor, no clicks.
+- Clicking the locked map shows a warning message: "Choose a rep and the beat dates before adding
+  visits." 
 - The toolbar (module, Filter, pagination) stays usable.
 
 ---
@@ -393,52 +395,68 @@ Priority when several apply: Selected (panel) → current day → other day → 
   - "Contacts"
 - Placed above the pin: left edge 39px left of the pin's tip, bottom 10px above the pin's top; a
   12px arrow at 32px from the left points down at the pin.
-- Hidden when the pointer leaves the map, while dragging the map, in lasso mode, and on any
-  re-render. Pointer cursor over a pin.
+- Hidden when the pointer leaves the map, when a mouse button is pressed, while dragging the map,
+  while a drawing tool is on, and on any re-render. Pointer cursor over a pin.
 
 ### 9.3 Clicking a pin
 
-| Pin | Panel closed | Panel open |
-|---|---|---|
-| Already on the **selected** day | Nothing (skipped quietly) | Nothing |
-| Not in the panel | Opens the panel with this record ticked | Adds it to the list, ticked |
-| Already in the panel | — | Toggles its tick |
-| Dragging the map | A click after a pan is ignored | Same |
+Picks go to the **target day**: the selected day (Day 1 when none). Picking does nothing on a
+read-only beat or when the selected day has ended.
+
+| Pin | Result |
+|---|---|
+| Already a visit on the target day | Skipped, warning message "Alex Newman Visit is already planned on Day 1." |
+| Not ticked | Ticked; the panel opens if closed; the row joins the **bottom of the ticked group** |
+| Ticked | Unticked; the row drops back among the unticked rows |
+| Dragging the map | A click after a pan is ignored |
 
 A record **can** be on several days, but **never twice on the same day**.
 
-### 9.4 Lasso
+### 9.4 Drawing tools: Rectangle, Lasso, Delete shape
 
-- The lasso button is a **toggle with two icons**: off → lasso icon, label "Lasso select";
-  on → **cursor icon**, label "Back to cursor", active fill `#eef0fe`, blue icon.
-- While on: crosshair cursor; a press on the map **draws** instead of panning; a dark pill at the
-  bottom centre of the map says "Draw around pins to select them" (`rgba(32,33,35,0.86)`,
-  12.5px white, radius 100px, `padding 7px 14px`).
-- The drawn shape: dashed `1.5px #5464f2` (4 / 4 dashes), fill `rgba(84,100,242,0.08)`.
-- On release, every visible pin inside the shape is added to the panel (same rules as §9.3: pins
-  on the selected day are skipped). The shape then clears.
-- The lasso **stays on** for more drawing until the button is clicked again or **Esc** is pressed
-  (Esc is not advertised in the hint). It also turns off when the map locks (§3).
+- Three buttons at the map's right edge, above locate and zoom: **Rectangle** (square icon),
+  **Lasso** (lasso icon), **Delete shape** (trash icon). Same 32px control buttons.
+- Rectangle and Lasso are toggles; only one is on at a time. On: active fill `#eef0fe`, blue icon,
+  crosshair cursor, a press on the map **draws** instead of panning, and a dark pill at the bottom
+  centre says "Drag a rectangle around pins to select them" / "Draw around pins to select them"
+  (`rgba(32,33,35,0.86)`, 12.5px white, radius 100px, `padding 7px 14px`). Click the button again
+  or press **Esc** to turn it off.
+- The shape: stroke `2px #2D8CFF`, fill `#2D8CFF` at 20%. It **stays on the map** after release;
+  a new shape replaces it. **Delete shape** removes it (disabled when there is none). Removing a
+  shape doesn't untick anything.
+- On release, every visible pin inside the shape is **ticked** (a shape only adds, never unticks).
+  Pins already on the target day are skipped and named in one warning message: "{names} are
+  already planned on Day 1."
+- The tools turn off and the shape clears when the map locks (§3).
 
 ### 9.5 Records selected panel
 
-- Header: **"4 records to [Day 1 • 15 Nov ▾]"** — the count (15px / 600, ellipsis) reads straight
-  into a day dropdown (small dropdown, 128px), 8px apart; **Apply to all ▾** on the right.
+- Header: **"4 records to [Day 1 • 15 Nov ▾]"** — the count of **ticked** rows (15px / 600,
+  ellipsis) reads into a day dropdown (small, 128px), 8px apart; **Apply to all ▾** on the right.
   "1 record to" for one.
-- The **day dropdown** starts on the selected day. Changing it **changes the selected day** (and
-  opens it), so the pins and the skip rule follow.
-- Rows: `padding 10px 12px 10px 10px`, rule `0.5px #dcdbee`:
-  - checkbox in a 24px hit area (unticked: white, `2px #c0c8e2`, radius 3; ticked: blue)
-  - name ("{record} Visit") 14px / 500 base + module 13px label colour, both ellipsis
-  - visit type small dropdown, 160px, defaulting to the **first visit type**
-- **Unticking** a row frees its pin but keeps the row until Add Visits or Cancel.
-- **Apply to all** sets the chosen visit type on **every row, ticked or not**. Its menu lists the
-  visit types (min-width 160px, right-aligned).
-- More pin clicks or lassos, even after switching module in the toolbar, **add to the same list**.
-- The count counts **ticked** rows only. **Add Visits** is disabled when none are ticked.
-- **Add Visits**: ticked rows become visits at the end of the selected day (records already on that
-  day are skipped), with their visit type and its default minutes. The day opens; the panel closes.
-- **Cancel**: discards the whole list and returns to Beats Information.
+- **Rows, two groups:**
+  1. **Ticked rows**, in the order they were ticked.
+  2. **Unticked rows**: every other record on the map's current page (module, Filter and page as
+     the toolbar shows them) that isn't already a visit on the target day.
+- Row: `padding 10px 12px 10px 10px`, rule `0.5px #dcdbee`: checkbox (unticked: white,
+  `2px #c0c8e2`, radius 3; ticked: blue), name "{record} Visit" 14px (500 unticked, 600 ticked) +
+  module 13px label colour, both ellipsis. The **visit type** small dropdown (160px, first visit
+  type by default) shows **only on ticked rows**.
+- Clicking **anywhere on a row** (except the visit type dropdown) ticks or unticks it; the pin
+  follows. Space / Enter on the checkbox does the same.
+- **Reorder animation**: when a tick moves rows, each row slides from its old place to its new
+  one in **300ms** (ease); the clicked row slides **above** the others (raised, light shadow).
+  No animation with reduced motion.
+- A new page, module or filter: ticked rows stay on top; the unticked rows are rebuilt from the
+  records now on the map.
+- The **day dropdown** starts on the target day. Changing it makes that day the selected day (and
+  opens it), and **drops ticked rows already planned on that day**.
+- **Apply to all** sets the visit type on every ticked row.
+- **Add Visits** (disabled with no ticks): ticked rows become visits at the end of the target day,
+  each with its visit type's default minutes (10 when it has none). The day opens, the panel
+  closes, the pins show their numbers. In a new beat, visits past the beat limit (750) are left
+  out with a warning message: "3 visits were not added. A beat can hold up to 750 visits."
+- **Cancel**: drops every tick and returns to Beats Information.
 
 ---
 
@@ -582,8 +600,8 @@ the day; Done updates the visit in place.
 | Kind | Fill / border | Icon | Text colour | Used for |
 |---|---|---|---|---|
 | Success | `#f5faf5` / `#a9d3ab` | Green tick 22px | `#132c14` | Saved, assigned, removed |
-| Warning | `#fffbeb` / `#f1d48b` | Amber triangle 16px | `#56430b` | A refused date change |
-| Error | `#fff4f4` / `#f5b3b3` | Red triangle 18px | `#8a1c1c` | Save with empty days |
+| Warning | `#fffbeb` / `#f1d48b` | Amber triangle 16px | `#56430b` | A refused date change, picking on the locked map, already planned, visits not added |
+| Error | `#fff4f4` / `#f5b3b3` | Red triangle 18px | `#8a1c1c` | Save with empty days, a day over 48 visits |
 
 - **Undo** (where offered): 14px / 500 blue, 20px after the text, underline on hover. The close
   button sits 48px after it.
@@ -701,7 +719,9 @@ page and must be kept. Plural pairs use `.one` / `.other`. Keys are prefixed `cr
 |---|---|
 | Beat length | 30 days, counting the start |
 | Visit time | 1–480 minutes, whole numbers |
-| Visits per day | No cap in manual creation |
+| Visits per day | 48 — Save refuses a day with more (red message) |
+| Visits per beat | 750 in a new beat — Add Visits leaves the rest out |
+| Row reorder animation | 300 ms |
 | Records per map page | 50 (toolbar spec) |
 | Fold-open delay while dragging | 600 ms |
 | Drag start distance | 4px |

@@ -2539,11 +2539,6 @@
     "where": "Create Beat · map · pin hover card, first line",
     "notes": "Keep {day} and {name}."
   },
-  "createBeat.lasso.ariaLabel": {
-    "text": "Lasso select",
-    "where": "Create Beat · map · lasso button (screen reader name and hint)",
-    "notes": ""
-  },
   "createBeat.modal.add.title": {
     "text": "Add Visit for “{day} • {date}”",
     "where": "Create Beat · Add Visit dialog · title",
@@ -2807,11 +2802,6 @@
   "createBeat.toast.visitsOnDays": {
     "text": "Some of these days have visits. Move the visits to other days, then change the dates.",
     "where": "Create Beat · warning message when a date change would drop days that have visits (the old dates come back)",
-    "notes": ""
-  },
-  "createBeat.lasso.offAriaLabel": {
-    "text": "Back to cursor",
-    "where": "Create Beat · map · lasso button while the lasso is on (screen reader name and hint)",
     "notes": ""
   },
   "createBeat.toast.emptyDays": {
@@ -4385,12 +4375,12 @@
     "notes": ""
   },
   "distribute.modal.title.one": {
-    "text": "Distribute Beat for 1 record",
+    "text": "Distribute 1 Record",
     "where": "Distribute Beat · Distribution dialog · title",
     "notes": "Shown when one record is picked."
   },
   "distribute.modal.title.other": {
-    "text": "Distribute Beat for {count} records",
+    "text": "Distribute {count} Records",
     "where": "Distribute Beat · Distribution dialog · title",
     "notes": "Keep {count}, the number of picked records."
   },
@@ -4400,37 +4390,37 @@
     "notes": ""
   },
   "distribute.modal.method.equal": {
-    "text": "Equal Distribution",
+    "text": "Equal Split",
     "where": "Distribute Beat · Distribution dialog · Distribution Method option",
     "notes": ""
   },
   "distribute.modal.method.equal.info": {
-    "text": "Split records evenly across all selected reps",
+    "text": "Split records evenly across the selected reps.",
     "where": "Distribute Beat · Distribution dialog · under Distribution Method",
     "notes": "Shown while Equal Distribution is chosen."
   },
   "distribute.modal.method.distance": {
-    "text": "Distance Based",
+    "text": "By Distance",
     "where": "Distribute Beat · Distribution dialog · Distribution Method option",
     "notes": ""
   },
   "distribute.modal.method.distance.info": {
-    "text": "Assign records to reps within a max distance per beat",
+    "text": "Assign records to reps without exceeding the max distance per Beat.",
     "where": "Distribute Beat · Distribution dialog · under Distribution Method",
     "notes": "Shown while Distance Based is chosen."
   },
   "distribute.modal.method.shift": {
-    "text": "Shift hours Based",
+    "text": "By Shift Hours",
     "where": "Distribute Beat · Distribution dialog · Distribution Method option",
     "notes": ""
   },
   "distribute.modal.method.shift.info": {
-    "text": "Assign records to reps within their shift hours",
+    "text": "Fit each rep's Visits within their shift hours.",
     "where": "Distribute Beat · Distribution dialog · under Distribution Method",
     "notes": "Shown while Shift hours Based is chosen."
   },
   "distribute.modal.maxDistance.label": {
-    "text": "Max distance per beat",
+    "text": "Max Distance per Beat",
     "where": "Distribute Beat · Distribution dialog · field label",
     "notes": "Only for Distance Based."
   },
@@ -4465,37 +4455,17 @@
     "notes": "Keep {max}, the largest distance allowed."
   },
   "distribute.modal.fallbackStart.label": {
-    "text": "Fallback Start",
+    "text": "Fallback Start Location",
     "where": "Distribute Beat · Distribution dialog · field label",
-    "notes": ""
-  },
-  "distribute.modal.fallbackStart.placeholder": {
-    "text": "Start location",
-    "where": "Distribute Beat · Distribution dialog · Fallback Start placeholder",
-    "notes": "An Address Book entry."
-  },
-  "distribute.modal.fallbackStart.info": {
-    "text": "If not set, the company address is used as the start location.",
-    "where": "Distribute Beat · Distribution dialog · Fallback Start info tooltip",
     "notes": ""
   },
   "distribute.modal.fallbackEnd.label": {
-    "text": "Fallback End",
+    "text": "Fallback End Location",
     "where": "Distribute Beat · Distribution dialog · field label",
     "notes": ""
   },
-  "distribute.modal.fallbackEnd.placeholder": {
-    "text": "End location",
-    "where": "Distribute Beat · Distribution dialog · Fallback End placeholder",
-    "notes": "An Address Book entry."
-  },
-  "distribute.modal.fallbackEnd.info": {
-    "text": "If not set, the company address is used as the end location.",
-    "where": "Distribute Beat · Distribution dialog · Fallback End info tooltip",
-    "notes": ""
-  },
   "distribute.modal.reps.label": {
-    "text": "Select Reps",
+    "text": "Reps",
     "where": "Distribute Beat · Distribution dialog · field label",
     "notes": ""
   },
@@ -4504,18 +4474,13 @@
     "where": "Distribute Beat · Distribution dialog · Select Reps placeholder",
     "notes": ""
   },
-  "distribute.modal.reps.count": {
-    "text": "{count} reps selected",
-    "where": "Distribute Beat · Distribution dialog · Select Reps, with two or more picked",
-    "notes": "Keep {count}."
-  },
   "distribute.modal.reps.error.required": {
     "text": "Select at least one rep to distribute.",
     "where": "Distribute Beat · Distribution dialog · under Select Reps",
     "notes": ""
   },
   "distribute.modal.note": {
-    "text": "Note: If a rep hasn't set a start and end point, the fallback points above are used. If those are not set either, the company location is used.",
+    "text": "Reps without a preferred start or end location use the fallback location.",
     "where": "Distribute Beat · Distribution dialog · note at the bottom",
     "notes": ""
   },
@@ -4538,5 +4503,95 @@
     "text": "{name} submitted. Beats are being generated, you will be notified once they are ready.",
     "where": "Beats list · message after Distribute",
     "notes": "Keep {name}, the Distribution Name."
+  },
+  "distribute.modal.overflow.label": {
+    "text": "Distribute Overflow",
+    "where": "Distribute Beat · Distribution dialog · switch label",
+    "notes": ""
+  },
+  "distribute.modal.overflow.info": {
+    "text": "Records that don't fit within the selected reps' limits are shared out among them anyway.",
+    "where": "Distribute Beat · Distribution dialog · Distribute Overflow info tooltip",
+    "notes": "Figma has no text for this tooltip; placeholder wording, needs PM review."
+  },
+  "distribute.modal.reps.remove.ariaLabel": {
+    "text": "Remove {name}",
+    "where": "Distribute Beat · Distribution dialog · Reps · tag close button (screen reader)",
+    "notes": "Keep {name}, the rep's name."
+  },
+  "distribute.modal.reps.none": {
+    "text": "All reps are selected.",
+    "where": "Distribute Beat · Distribution dialog · Reps list when empty",
+    "notes": ""
+  },
+  "createBeat.toast.pickLocked": {
+    "text": "Choose a rep and the beat dates before adding visits.",
+    "where": "Create Beat · warning message when picking on the locked map",
+    "notes": ""
+  },
+  "createBeat.toast.alreadyPlanned.one": {
+    "text": "{name} is already planned on {day}.",
+    "where": "Create Beat · warning message when a picked record is already a visit on the target day",
+    "notes": "Keep {name} and {day}."
+  },
+  "createBeat.toast.alreadyPlanned.other": {
+    "text": "{names} are already planned on {day}.",
+    "where": "Create Beat · warning message when several picked records are already visits on the target day",
+    "notes": "Keep {names} (comma-separated) and {day}."
+  },
+  "createBeat.toast.notAdded.one": {
+    "text": "{count} visit was not added.",
+    "where": "Create Beat · warning message when Add Visits goes past the beat limit (followed by toast.visitLimit)",
+    "notes": "Keep {count}."
+  },
+  "createBeat.toast.notAdded.other": {
+    "text": "{count} visits were not added.",
+    "where": "Create Beat · warning message when Add Visits goes past the beat limit (followed by toast.visitLimit)",
+    "notes": "Keep {count}."
+  },
+  "createBeat.toast.visitLimit": {
+    "text": "A beat can hold up to {max} visits.",
+    "where": "Create Beat · second sentence of the not-added message",
+    "notes": "Keep {max} (750)."
+  },
+  "createBeat.toast.dayLimit": {
+    "text": "A day can hold up to {max} visits. Move the extra visits to other days, then save.",
+    "where": "Create Beat · red error message when Save finds a day over the limit",
+    "notes": "Keep {max} (48)."
+  },
+  "createBeat.map.tool.groupAriaLabel": {
+    "text": "Drawing tools",
+    "where": "Create Beat · map · drawing tools group (screen reader name)",
+    "notes": ""
+  },
+  "createBeat.map.tool.rectangle": {
+    "text": "Rectangle",
+    "where": "Create Beat · map · drawing tool button (screen reader name and hint)",
+    "notes": ""
+  },
+  "createBeat.map.tool.lasso": {
+    "text": "Lasso",
+    "where": "Create Beat · map · drawing tool button (screen reader name and hint)",
+    "notes": ""
+  },
+  "createBeat.map.tool.delete": {
+    "text": "Delete shape",
+    "where": "Create Beat · map · removes the drawn shape (screen reader name and hint)",
+    "notes": ""
+  },
+  "createBeat.map.tool.rectHint": {
+    "text": "Drag a rectangle around pins to select them",
+    "where": "Create Beat · map · hint while the Rectangle tool is on",
+    "notes": ""
+  },
+  "createBeat.lasso.ariaLabel": {
+    "text": "Lasso select",
+    "where": "Distribute Beat · map · lasso button (screen reader name and hint)",
+    "notes": ""
+  },
+  "createBeat.lasso.offAriaLabel": {
+    "text": "Back to cursor",
+    "where": "Distribute Beat · map · lasso button while on (screen reader name and hint)",
+    "notes": ""
   }
 }

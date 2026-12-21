@@ -47,7 +47,6 @@ createBeat.toast.assigned,{name} assigned to {day} • {date},Create Beat · mes
 createBeat.toast.undo,Undo,Create Beat · message after Assign · link,
 createBeat.toast.dismiss.ariaLabel,Dismiss,Create Beat · message · close button (screen reader name),
 createBeat.tooltip.title,{day} “{name}”,"Create Beat · map · pin hover card, first line",Keep {day} and {name}.
-createBeat.lasso.ariaLabel,Lasso select,Create Beat · map · lasso button (screen reader name and hint),
 createBeat.modal.add.title,Add Visit for “{day} • {date}”,Create Beat · Add Visit dialog · title,Keep {day} and {date}.
 createBeat.modal.edit.title,Edit “{name}”,Create Beat · Edit Visit dialog · title,Keep {name}.
 createBeat.modal.record.label,Module & Record,Create Beat · Add Visit dialog · field label,
@@ -84,9 +83,33 @@ createBeat.confirm.leave.title,You have not saved your changes.,Create Beat · C
 createBeat.confirm.leave.body,Are you sure you want to move away from this page?,Create Beat · Cancel confirmation · text,
 createBeat.confirm.leave.stay,Stay Here,Create Beat · Cancel confirmation · way-out button,
 createBeat.confirm.leave.submit,"Yes, Leave Page","Create Beat · Cancel confirmation · red button, goes to the beat list",
+createBeat.header.editTitle,Edit Beat - {beat},Edit Beat · header · page title,"Keep {beat}, the beat's code (e.g. BP - 003)."
+createBeat.header.saveSubmit,Save and Submit,Edit Beat (bottom-up) · header · primary button,"Replaces Save when editing a bottom-up beat. Turns on once something has changed; asks for confirmation, then sends the changes for the manager's approval."
+createBeat.visit.status.approved,Approved,Edit Beat (bottom-up) · day card · tag after a visit's name,The manager approved this visit.
+createBeat.visit.status.rejected,Rejected,Edit Beat (bottom-up) · day card · tag after a visit's name,The manager rejected this visit.
+createBeat.visit.status.pending,Pending Approval,Edit Beat (bottom-up) · day card · tag after a visit's name,"A visit added, changed, or moved to another day since the last approval."
+createBeat.confirm.submit.title,Submit for approval?,Edit Beat (bottom-up) · Save and Submit confirmation · title,
+createBeat.confirm.submit.body,Visits added and updated will be held for manager's approval.,Edit Beat (bottom-up) · Save and Submit confirmation · text,
+createBeat.confirm.submit.cancel,Cancel,Edit Beat (bottom-up) · Save and Submit confirmation · way-out button,
+createBeat.confirm.submit.submit,Submit,Edit Beat (bottom-up) · Save and Submit confirmation · primary button,
+createBeat.toast.submitted,Changes submitted for approval,Edit Beat (bottom-up) · message after Submit,The page then returns to the beat.
+createBeat.toast.updated,Beat updated successfully,Edit Beat (top-down) · message after Save,The page then returns to the beat.
 createBeat.map.empty,Choose a rep and dates to see records,"Create Beat · map · pill in the middle of the dimmed map, before a rep and dates are chosen",
 createBeat.day.maintainOrder,Maintain Visit order,"Create Beat · day card · checkbox at the foot, on days with two visits or more",Ticked when the visits are dragged into a new order.
 createBeat.day.maintainOrderTip,Route won't be optimized if enabled for this day,Create Beat · day card · hint on the i icon beside Maintain Visit order,
 createBeat.toast.visitsOnDays,"Some of these days have visits. Move the visits to other days, then change the dates.",Create Beat · warning message when a date change would drop days that have visits (the old dates come back),
-createBeat.lasso.offAriaLabel,Back to cursor,Create Beat · map · lasso button while the lasso is on (screen reader name and hint),
 createBeat.toast.emptyDays,"Some days have no visits. Add visits to every day, or change the dates to leave the empty days out.",Create Beat · red error message when Save is clicked with empty days,
+createBeat.toast.pickLocked,Choose a rep and the beat dates before adding visits.,Create Beat · warning message when picking on the locked map,
+createBeat.toast.alreadyPlanned.one,{name} is already planned on {day}.,Create Beat · warning message when a picked record is already a visit on the target day,Keep {name} and {day}.
+createBeat.toast.alreadyPlanned.other,{names} are already planned on {day}.,Create Beat · warning message when several picked records are already visits on the target day,Keep {names} (comma-separated) and {day}.
+createBeat.toast.notAdded.one,{count} visit was not added.,Create Beat · warning message when Add Visits goes past the beat limit (followed by toast.visitLimit),Keep {count}.
+createBeat.toast.notAdded.other,{count} visits were not added.,Create Beat · warning message when Add Visits goes past the beat limit (followed by toast.visitLimit),Keep {count}.
+createBeat.toast.visitLimit,A beat can hold up to {max} visits.,Create Beat · second sentence of the not-added message,Keep {max} (750).
+createBeat.toast.dayLimit,"A day can hold up to {max} visits. Move the extra visits to other days, then save.",Create Beat · red error message when Save finds a day over the limit,Keep {max} (48).
+createBeat.map.tool.groupAriaLabel,Drawing tools,Create Beat · map · drawing tools group (screen reader name),
+createBeat.map.tool.rectangle,Rectangle,Create Beat · map · drawing tool button (screen reader name and hint),
+createBeat.map.tool.lasso,Lasso,Create Beat · map · drawing tool button (screen reader name and hint),
+createBeat.map.tool.delete,Delete shape,Create Beat · map · removes the drawn shape (screen reader name and hint),
+createBeat.map.tool.rectHint,Drag a rectangle around pins to select them,Create Beat · map · hint while the Rectangle tool is on,
+createBeat.lasso.ariaLabel,Lasso select,Distribute Beat · map · lasso button (screen reader name and hint),
+createBeat.lasso.offAriaLabel,Back to cursor,Distribute Beat · map · lasso button while on (screen reader name and hint),

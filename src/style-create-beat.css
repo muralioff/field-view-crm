@@ -118,6 +118,8 @@ body {
   flex-shrink: 0;
   background: #fff;
   box-shadow: var(--card-shadow);
+  /* The shadow shows only on the map side, not up over the header */
+  clip-path: inset(0 -12px 0 0);
   padding: 15px 15px 70px;
   overflow-y: auto;
   z-index: 5;
@@ -1878,3 +1880,16 @@ body.cb-is-edit .cbv-visit-acts { opacity: 1; }
   background: repeating-linear-gradient(32deg, transparent 0 46px, #e3e8ef 46px 54px), #f8f5ec;
   pointer-events: none;
 }
+
+/* Drawing tools on the map's right edge: Rectangle, Lasso, Delete shape */
+.cbv-tools { display: flex; flex-direction: column; gap: 10px; }
+
+/* Selection panel rows: the whole row ticks and unticks */
+.cbv-pick { position: relative; background: #fff; cursor: pointer; }
+.cbv-pick:hover { background: #f7f8fb; }
+.cbv-pick .cbv-row-dd { cursor: default; }
+.cbv-pick:not(.is-on) .cbv-pick-name { font-weight: 500; }
+.cbv-pick.is-on .cbv-pick-name { font-weight: 600; }
+/* The row that was clicked slides above the others */
+.cbv-pick.is-moving { z-index: 2; box-shadow: 0 2px 8px rgba(49, 57, 73, 0.15); }
+@media (prefers-reduced-motion: reduce) { .cbv-pick { transition: none !important; } }
