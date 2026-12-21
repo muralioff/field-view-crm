@@ -1,0 +1,21 @@
+/* ============================================================
+   Map layers — the Default / Satellite thumbnail
+   (src/map-layers.js). Field View and Beat Detail.
+   ============================================================ */
+
+/* The thumbnail is the view in use, under the shared .cb-layers frame */
+/* A 2px white ring and a soft shadow keep it apart from the map below,
+   whichever view that is */
+.ml-btn {
+  padding: 0;
+  box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.ml-btn-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ml-btn:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #5767f6, 0 2px 8px rgba(0, 0, 0, 0.25); }

@@ -40,6 +40,14 @@ body {
   overflow: hidden;
 }
 
+/* ── Inside the Beats page ─────────────────────────
+   Create Beat and Distribute Beat open in the app shell: the left
+   navigation (Beats active) and the top bar stay, and the page fills the
+   content area under the top bar (src/sidebar.css, src/topbar.css) */
+.bp-app { display: flex; height: 100vh; overflow: hidden; }
+.bp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; }
+.cb-app.cb-embedded { flex: 1; height: auto; min-height: 0; }
+
 /* ── Header ───────────────────────────────────────── */
 .cb-header {
   display: flex;
@@ -1834,3 +1842,39 @@ select.cbm-input.is-placeholder { color: var(--placeholder); }
 .cb-ctrl-btn:disabled,
 .cb-zoom button:disabled,
 .cb-layers:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+/* ── Edit Beat (create-beat.html?edit=…) ──
+   Bottom-up: each visit's approval tag at the end of its type • minutes
+   line, in Beat Detail's tag colours, so the name keeps its room. */
+.cbv-vtag {
+  flex-shrink: 0;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.cbv-vtag.is-approved { background: #d1fae5; color: #059669; }
+.cbv-vtag.is-rejected { background: #fee2e2; color: #dc2626; }
+.cbv-vtag.is-pending  { background: #fff3e0; color: #e65100; }
+.cbv-drag-chip .cbv-vtag { display: none; }
+
+/* Edit and remove sit beside every visit, not only on hover */
+body.cb-is-edit .cbv-visit-acts { opacity: 1; }
+
+/* The beat's owner can't be changed while editing */
+.cbv-rep-wrap > .cb-input.is-disabled { background: #f5f6f8; border-color: #d2d9f1; cursor: not-allowed; pointer-events: none; }
+.cbv-rep-wrap > .cb-input.is-disabled .cb-fill { color: #6b7390; }
+.cbv-rep-wrap > .cb-input.is-disabled .cbv-caret { opacity: 0.4; }
+
+/* The street map loading (src/field-view-map.js): Field View's skeleton */
+.map-area.fv-map-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(32deg, transparent 0 46px, #e3e8ef 46px 54px), #f8f5ec;
+  pointer-events: none;
+}

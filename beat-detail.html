@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="src/style-bottom-up.css" />
   <link rel="stylesheet" href="src/map-controls.css" />
   <link rel="stylesheet" href="src/style-beat-detail.css" />
+  <link rel="stylesheet" href="src/map-layers.css" />
   <!-- The map backdrop is the largest download: start it early -->
   <link rel="preload" as="image" href="src/maps/beat-map.webp" type="image/webp" />
   <link rel="stylesheet" href="src/record-picker.css" />
@@ -135,7 +136,7 @@
               <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-action="clone" data-t="beatDetail.beatMenu.clone">Clone</button>
               <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-action="share" data-t="beatDetail.beatMenu.share">Share</button>
               <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-action="delete" data-t="beatDetail.beatMenu.delete">Delete</button>
-              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-action="cancel-beat" data-t="beatDetail.beatMenu.cancelBeat">Cancel Beat</button>
+              <button class="bd-vmenu-item" type="button" role="menuitem" tabindex="-1" data-action="cancel-beat" data-t="beatDetail.beatMenu.cancelBeat">Cancel</button>
             </div>
           </div>
           <button class="bp-navarrow" aria-label="Previous" data-t="beatDetail.header.prev.ariaLabel" data-t-attr="aria-label" disabled><i class="ti ti-chevron-left"></i></button>
@@ -265,16 +266,12 @@
                      still to be verified. Floats over the map, takes no clicks. -->
                 <p class="bd-watermark" aria-hidden="true" data-t="beatDetail.map.watermark">UX yet to be verified</p>
 
-                <button class="cb-layers bd-terrain bd-only-2" type="button" id="bd-terrain"
-                        aria-expanded="false" aria-controls="bd-terrain-menu">
-                  <span class="cb-layers-label" data-t="beatDetail.map.layers"><i class="ti ti-stack-2" aria-hidden="true"></i>Layers</span>
+                <!-- Layers: the thumbnail and its name are the view in use;
+                     clicking switches Default ⇄ Satellite (src/map-layers.js) -->
+                <button class="cb-layers ml-btn bd-terrain bd-only-2" type="button" id="bd-terrain" aria-pressed="false">
+                  <img class="ml-btn-thumb" src="src/maps/layer-thumb-map.png" alt="" aria-hidden="true" />
+                  <span class="cb-layers-label"><i class="ti ti-stack-2" aria-hidden="true"></i><span class="ml-btn-name">Default</span></span>
                 </button>
-
-                <div class="bd-terrain-menu bd-only-2" id="bd-terrain-menu" role="group" aria-label="Terrain" data-t="beatDetail.map.terrain.ariaLabel" data-t-attr="aria-label" hidden>
-                  <button class="bd-terrain-opt active" type="button" data-terrain="map" data-t="beatDetail.map.terrain.map">Map</button>
-                  <button class="bd-terrain-opt" type="button" data-terrain="satellite" data-t="beatDetail.map.terrain.satellite">Satellite</button>
-                  <button class="bd-terrain-opt" type="button" data-terrain="terrain" data-t="beatDetail.map.terrain.terrain">Terrain</button>
-                </div>
               </div>
             </section>
           </div>
@@ -287,8 +284,8 @@
           <button class="bd-info-toggle" type="button" id="bd-info-toggle"
                   aria-expanded="false" aria-controls="bd-info-body"><img class="bd-info-chev" src="src/day-chevron.svg" alt="" aria-hidden="true" /><span data-t="beatDetail.info.show">Show Details</span></button>
           <div class="bd-info-body" id="bd-info-body" hidden>
-            <h3 class="bd-info-title" data-t="beatDetail.info.title">Beat Information</h3>
-            <div class="bd-info-grid" id="bd-info-grid"></div>
+            <!-- Beat, Planned and Actual Information, filled by beat-detail.js -->
+            <div id="bd-info-sections"></div>
           </div>
         </section>
 
@@ -435,7 +432,7 @@
           </div>
         </div>
         <div class="bd-field">
-          <label for="va-resched-reason" data-t="rescheduleVisit.reason.label">Reschedule Reason</label>
+          <label for="va-resched-reason" data-t="rescheduleVisit.reason.label">Notes</label>
           <div class="bd-control">
             <textarea class="bd-input bd-textarea mandatory" id="va-resched-reason" rows="3"></textarea>
             <span class="bd-msg" hidden></span>
@@ -457,7 +454,7 @@
       </header>
       <div class="bd-modal-body">
         <div class="bd-field">
-          <label for="va-reassign-rep" data-t="transferVisit.rep.label">Sales Rep</label>
+          <label for="va-reassign-rep" data-t="transferVisit.rep.label">Field Rep</label>
           <div class="bd-control">
             <select class="bd-input mandatory" id="va-reassign-rep"></select>
             <span class="bd-msg" hidden></span>
@@ -498,7 +495,7 @@
           </div>
         </div>
         <div class="bd-field">
-          <label for="va-reassign-reason" data-t="transferVisit.reason.label">Transfer Reason</label>
+          <label for="va-reassign-reason" data-t="transferVisit.reason.label">Notes</label>
           <div class="bd-control">
             <textarea class="bd-input bd-textarea" id="va-reassign-reason" rows="3"></textarea>
             <span class="bd-msg" hidden></span>
@@ -839,6 +836,7 @@
   <script src="src/time-picker.js"></script>
   <script src="src/address-icons.js"></script>
   <script src="src/beat-routes.js"></script>
+  <script src="src/map-layers.js"></script>
   <script src="src/beat-detail.js"></script>
 </body>
 </html>

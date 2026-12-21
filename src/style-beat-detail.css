@@ -2317,6 +2317,12 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-info-row dd small { display: block; font-size: 13px; line-height: 18px; color: var(--base); }
 .bd-info-row .bd-info-empty { color: var(--label); }
 
+/* Record details: one section after another */
+.bd-info-grid + .bd-info-title,
+.bd-info-full + .bd-info-title { margin-top: 36px; }
+/* A full-width field under a section's two columns */
+.bd-info-grid + .bd-info-full { margin-top: 22px; }
+
 @media (max-width: 760px) {
   .bd-info-row dt { width: 140px; }
 }

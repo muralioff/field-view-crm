@@ -1,0 +1,11 @@
+createBeat.header.editTitle,Edit Beat - {beat},Edit Beat · header · page title,"Keep {beat}, the beat's code (e.g. BP - 003)."
+createBeat.header.saveSubmit,Save and Submit,Edit Beat (bottom-up) · header · primary button,"Replaces Save when editing a bottom-up beat. Turns on once something has changed; asks for confirmation, then sends the changes for the manager's approval."
+createBeat.visit.status.approved,Approved,Edit Beat (bottom-up) · day card · tag after a visit's name,The manager approved this visit.
+createBeat.visit.status.rejected,Rejected,Edit Beat (bottom-up) · day card · tag after a visit's name,The manager rejected this visit.
+createBeat.visit.status.pending,Pending Approval,Edit Beat (bottom-up) · day card · tag after a visit's name,"A visit added, changed, or moved to another day since the last approval."
+createBeat.confirm.submit.title,Submit for approval?,Edit Beat (bottom-up) · Save and Submit confirmation · title,
+createBeat.confirm.submit.body,Visits added and updated will be held for manager's approval.,Edit Beat (bottom-up) · Save and Submit confirmation · text,
+createBeat.confirm.submit.cancel,Cancel,Edit Beat (bottom-up) · Save and Submit confirmation · way-out button,
+createBeat.confirm.submit.submit,Submit,Edit Beat (bottom-up) · Save and Submit confirmation · primary button,
+createBeat.toast.submitted,Changes submitted for approval,Edit Beat (bottom-up) · message after Submit,The page then returns to the beat.
+createBeat.toast.updated,Beat updated successfully,Edit Beat (top-down) · message after Save,The page then returns to the beat.

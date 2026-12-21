@@ -200,11 +200,15 @@
      once it is passed, and a finish flag. The current part's dot is
      filled and ringed; the line fills down to it. Parts reached can be
      revisited */
+  /* The current dot pops in only when the current part changes, not
+     when an answer redraws the rail */
+  let railAt = null;
+  let railHtml = '';
   function drawRail() {
     /* On the welcome no part is current yet */
     const at = GROUPS.findIndex(g => g.key === STEPS.find(s => s.key === screen).group);
     const groupReached = g => STEPS.some(s => s.group === g.key && reached.has(s.key));
-    $('qs-route').innerHTML = GROUPS.map((g, i) => {
+    const html = GROUPS.map((g, i) => {
       const r = groupReached(g);
       const state = i === at ? 'active' : i < at ? 'done' : r ? 'open' : 'idle';
       const ans = r && i !== at ? `<span class="qs-vstop-ans">${esc(answer(g.key))}</span>` : '';
@@ -215,6 +219,11 @@
           : `<span class="qs-vstop-btn">${label}<span class="qs-sr">${state === 'active' ? ', current step' : ''}</span></span>`}
       </li>`;
     }).join('') + `<li class="qs-vstop finish"><span class="qs-vstop-btn"><span class="qs-vstop-flag" aria-hidden="true"><i class="ti ti-flag"></i></span><span class="qs-vstop-text"><span class="qs-vstop-name">Set up</span></span></span></li>`;
+    if (html === railHtml && at === railAt) return;
+    railHtml = html;
+    $('qs-route').innerHTML = html;
+    if (at !== railAt && at >= 0) $('qs-route').children[at].classList.add('is-new');
+    railAt = at;
     /* The line runs between the first and last dots and fills to the current one */
     const pins = [...$('qs-route').querySelectorAll('.qs-vstop-pin, .qs-vstop-flag')];
     const centre = el => el.offsetTop + el.offsetHeight / 2 + el.closest('.qs-vstop').offsetTop;
@@ -646,16 +655,11 @@
   }
 
   /* ── Build: a loading screen ───────────────────────── */
-  /* What comes with Beat Planner sits in the middle; the title, a bar and
-     one line of status say how the setup is going. When it is done the
+  /* The logo, the title, a bar and one line of status say how the setup is going. When it is done the
      title changes and Go to Beat Planner appears */
   function build() {
     save();
     const mods = D.modules.filter(m => m.on);
-    const total = addressCount();
-    $('qs-inc-addr').textContent = total > ADDRESS_INCLUDED
-      ? `your modules need about ${fmt(total)}`
-      : `covers your ${fmt(total)} records`;
     const lines = [
       'Saving your operating model…',
       'Adding your visit types and check-in rules…',
@@ -700,6 +704,30 @@
     };
     setTimeout(step, reduced ? 200 : 1100);
   }
+
+  /* ── Loader mark depth ─────────────────────────────── */
+  /* The fake-3D logo on the build screen: copies of the front layer, each
+     a step further back and darker, give the tube its thickness when the
+     stack turns (style-quick-setup.css, .bp3) */
+  (function stackLoaderMark() {
+    const front = root.querySelector('.bp3-front');
+    if (!front) return;
+    const DEPTH = 9, STEP = 1.4;
+    const mix = (a, b, t) => '#' + [0, 2, 4].map(i => {
+      const x = parseInt(a.slice(i + 1, i + 3), 16), y = parseInt(b.slice(i + 1, i + 3), 16);
+      return Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+    }).join('');
+    for (let i = DEPTH; i >= 1; i--) {
+      const t = i / DEPTH;
+      const layer = front.cloneNode(true);
+      layer.classList.replace('bp3-front', 'bp3-back');
+      layer.querySelector('g[filter]').removeAttribute('filter');
+      layer.querySelector('.bp3-line').setAttribute('stroke', mix('#1d5f9f', '#0e355f', t));
+      layer.querySelector('.bp3-ring').setAttribute('fill', mix('#b8141b', '#6e0a0f', t));
+      layer.style.transform = `translateZ(${-i * STEP}px)`;
+      front.before(layer);
+    }
+  })();
 
   /* ── Toast ─────────────────────────────────────────── */
   let toastTimer = null;

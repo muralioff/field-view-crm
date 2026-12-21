@@ -293,7 +293,8 @@ button.qs-vstop-btn:hover .qs-vstop-name { color: var(--qs-link); }
 .qs-vstop.open .qs-vstop-pin { border-color: var(--qs-blue); }
 /* The current part: a filled dot with a soft ring around it */
 .qs-vstop.active .qs-vstop-pin { border-color: var(--qs-blue); background: var(--qs-blue); transform: scale(1.15);
-  box-shadow: 0 0 0 4px #fff, 0 0 0 7px rgba(84, 100, 242, 0.22); animation: qs-dot 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+  box-shadow: 0 0 0 4px #fff, 0 0 0 7px rgba(84, 100, 242, 0.22); }
+.qs-vstop.active.is-new .qs-vstop-pin { animation: qs-dot 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
 @keyframes qs-dot { 0% { transform: scale(0.6); box-shadow: 0 0 0 4px #fff, 0 0 0 4px rgba(84, 100, 242, 0.4); } 100% { transform: scale(1.15); } }
 .qs-vstop-flag { flex-shrink: 0; width: 24px; height: 24px; margin-left: 2px; border-radius: 50%; background: #eef0f6; color: var(--qs-muted); display: flex; align-items: center; justify-content: center; font-size: 13px; position: relative; z-index: 2; }
 .qs-vstop-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 1px; }
@@ -474,7 +475,7 @@ button.qs-vstop-btn:hover .qs-vstop-name { color: var(--qs-link); }
 .qs-build {
   position: relative;
   min-height: 100%;
-  padding: 56px 24px 150px;
+  padding: 56px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -486,18 +487,41 @@ button.qs-vstop-btn:hover .qs-vstop-name { color: var(--qs-link); }
     #fbfcff;
 }
 .qs-load { width: min(760px, 100%); display: flex; flex-direction: column; align-items: center; text-align: center; }
-.qs-load-logo { margin-bottom: 36px; animation: qs-up 0.5s ease both; }
+.qs-load-logo { margin-bottom: 32px; animation: qs-up 0.5s ease both; }
 
-/* What comes with Beat Planner: one quiet line along the bottom */
-.qs-inc { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 24px; text-align: center; animation: qs-up 0.5s 0.6s ease both; }
-.qs-inc-h { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--qs-muted); }
-.qs-inc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; font-size: 13px; line-height: 18px; color: var(--qs-label); }
-.qs-inc-list li { display: inline-flex; align-items: center; gap: 6px; }
-.qs-inc-list i { font-size: 15px; color: var(--qs-muted); }
-.qs-inc-list b { font-weight: 600; color: var(--qs-para); }
-.qs-inc-note { color: var(--qs-muted); }
-.qs-inc-note:not(:empty)::before { content: "· "; }
-.qs-inc-foot { margin: 0; font-size: 12px; color: var(--qs-muted); }
+/* Loader mark in fake 3D, a 3.2s loop. .bp3-obj holds the front layer
+   and the darker copies behind it (quick-setup.js adds them, each a step
+   further back), so turning it in CSS 3D shows the tube's thickness.
+   0–40%  swings in from depth while the pin draws itself and the ring pops
+   40–66% faces front, with a slight sway
+   66–90% turns side-on while the line unwinds from its start, ring shrinks
+   With no animation the logo rests whole and flat */
+.bp3 { position: relative; width: 122px; height: 170px; perspective: 640px; }
+.bp3-defs { position: absolute; width: 0; height: 0; }
+.bp3-obj { position: absolute; inset: 0; transform-style: preserve-3d; animation: bp3-turn 3.2s infinite; }
+.bp3-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bp3-line { fill: none; stroke-width: 66; stroke-linecap: round; stroke-linejoin: round; animation: bp3-draw 3.2s infinite; }
+.bp3-ring { transform-box: fill-box; transform-origin: center; animation: bp3-ring 3.2s infinite; }
+@keyframes bp3-turn {
+  0% { transform: rotateX(28deg) rotateY(-72deg) scale(0.78); animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1); }
+  40% { transform: rotateX(0deg) rotateY(0deg) scale(1); animation-timing-function: ease-in-out; }
+  53% { transform: rotateX(-4deg) rotateY(10deg) scale(1); animation-timing-function: ease-in-out; }
+  66% { transform: rotateX(0deg) rotateY(0deg) scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.4); }
+  90%, 100% { transform: rotateX(-12deg) rotateY(84deg) scale(0.9); }
+}
+/* Path lengths are normalised to 1: the dash grows from the start to the
+   whole pin, then shrinks from its start, round ends throughout */
+@keyframes bp3-draw {
+  0% { stroke-dasharray: 1.1px 3px; stroke-dashoffset: 1.15px; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  40%, 66% { stroke-dasharray: 1.1px 3px; stroke-dashoffset: 0.05px; animation-timing-function: cubic-bezier(0.55, 0, 0.55, 1); }
+  90%, 100% { stroke-dasharray: 0px 3px; stroke-dashoffset: -1.1px; }
+}
+@keyframes bp3-ring {
+  0%, 22% { transform: scale(0); animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+  36% { transform: scale(1.14); animation-timing-function: ease-in-out; }
+  44%, 68% { transform: scale(1); animation-timing-function: ease-in; }
+  86%, 100% { transform: scale(0); }
+}
 
 /* Title, bar and status */
 .qs-load-h { margin: 0; font-size: 34px; line-height: 42px; font-weight: 700; letter-spacing: -0.02em; color: #1b2240; outline: none; animation: qs-up 0.5s 0.5s ease both; }
@@ -570,7 +594,7 @@ button.qs-vstop-btn:hover .qs-vstop-name { color: var(--qs-link); }
 .qs-in-modal .qs-scroll { padding: 0 40px; }
 .qs-in-modal .qs-nav { padding: 14px 40px 20px; }
 .qs-in-modal .qs-step-panel { padding: 40px 0; }
-.qs-in-modal .qs-build { height: 100%; min-height: 0; overflow-y: auto; padding: 32px 36px 140px; }
+.qs-in-modal .qs-build { height: 100%; min-height: 0; overflow-y: auto; padding: 32px 36px; }
 
 /* ═══ Motion, after the reference onboarding ═══ */
 /* Pick: a ring rings out around the card while it gives a small press */

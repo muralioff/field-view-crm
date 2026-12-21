@@ -96,7 +96,7 @@
             </label>
             <label class="qs-card">
               <input type="radio" name="qs-model" value="bottom-up" />
-              <img src="src/model-bottomup.svg" class="qs-card-art" width="36" height="36" alt="" />
+              <img src="src/model-bottomup-color.svg" class="qs-card-art" width="36" height="36" alt="" />
               <span class="qs-card-title">Bottom-Up</span>
               <span class="qs-card-desc">Reps create their own Beats, with or without manager approval.</span>
               <span class="qs-check" aria-hidden="true"><i class="ti ti-check"></i></span>
@@ -215,26 +215,61 @@
     </main>
   </div>
 
-  <!-- ═══ Build: a calm loading screen. The setup runs in the middle;
-       what comes with Beat Planner sits quietly along the bottom ═══ -->
+  <!-- ═══ Build: a calm loading screen while the setup runs ═══ -->
   <main class="qs-build" id="qs-build" data-screen="build" hidden>
     <div class="qs-load">
-      <img class="qs-load-logo" src="src/onboarding/logo-pin.svg" alt="" width="34" height="47" />
+      <!-- Beat Planner loader in fake 3D: the mark is a stack of flat
+           layers (the back ones are added by quick-setup.js) turned in CSS
+           3D, so the tube shows its thickness. It swings in from depth as
+           it draws itself, faces front, then turns side-on as it unwinds.
+           Paths from the logo bundle (Beat Planner-whiteBG.svg) -->
+      <div class="qs-load-logo bp3" aria-hidden="true">
+        <svg class="bp3-defs" width="0" height="0" focusable="false">
+          <defs>
+            <mask id="bp3-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+              <path fill="#fff" d="M511.3,1023.5c-7.6,0-15.1-2.8-21-8.5-3.5-3.4-86.9-85.3-171.5-205.5-49.9-70.9-89.8-140.5-118.4-206.7-36.5-84.2-54.9-163.5-54.9-235.7s9.7-97.5,28.8-142.7c18.5-43.6,44.9-82.8,78.5-116.5,33.6-33.6,72.8-60.1,116.5-78.5C414.5,10.2,462.5.5,512,.5s97.5,9.7,142.7,28.8c43.6,18.5,82.8,44.9,116.5,78.5,33.6,33.6,60.1,72.8,78.5,116.5,19.1,45.2,28.8,93.2,28.8,142.7s-8.1,98.8-24,151.8l-3.1,10.9c-4.5,15.9-21.1,25.2-37.1,20.6-15.9-4.5-25.2-21.1-20.6-37.1l3.2-11.1c0-.1,0-.3.1-.4,14.3-47.5,21.5-92.8,21.5-134.7,0-81.9-31.9-158.8-89.8-216.7s-134.9-89.8-216.7-89.8-158.8,31.9-216.7,89.8-89.8,134.9-89.8,216.7,16.7,134.9,49.8,211.4c26.9,62.3,64.6,128.2,112.1,195.7,56.8,80.9,114.3,144.9,144.1,176.4,39.3-41.3,126.4-138.3,197.5-256.7-55.1-46.4-124.2-71.7-197-71.7s-84.2,8.7-123.1,25.7c-15.2,6.7-32.9-.2-39.5-15.4-6.7-15.2.2-32.9,15.4-39.5,46.5-20.4,96-30.8,147.2-30.8,96.1,0,186.9,36.9,255.7,103.9,9.9,9.3,12.6,24.5,5.5,36.8-100.1,175-235.3,306.6-241,312.1-5.8,5.6-13.3,8.4-20.9,8.4Z"/>
+            </mask>
+            <linearGradient id="bp3-blue" gradientUnits="userSpaceOnUse" x1="250" y1="0" x2="700" y2="1024">
+              <stop offset="0" stop-color="#4a97e2"/>
+              <stop offset="0.55" stop-color="#226db4"/>
+              <stop offset="1" stop-color="#1b5a98"/>
+            </linearGradient>
+            <linearGradient id="bp3-red" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff5c62"/>
+              <stop offset="1" stop-color="#d0121a"/>
+            </linearGradient>
+            <!-- A glossy tube: the shape's blurred edge as a height map,
+                 lit from the top left with a tight highlight -->
+            <filter id="bp3-tube" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="h"/>
+              <feDiffuseLighting in="h" surfaceScale="8" diffuseConstant="1.25" lighting-color="#fff" result="d">
+                <feDistantLight azimuth="225" elevation="48"/>
+              </feDiffuseLighting>
+              <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.12" result="shaded"/>
+              <feSpecularLighting in="h" surfaceScale="8" specularConstant="1.1" specularExponent="30" lighting-color="#fff" result="s">
+                <fePointLight x="300" y="100" z="420"/>
+              </feSpecularLighting>
+              <feComposite in="shaded" in2="s" operator="arithmetic" k2="1" k3="0.8" result="lit"/>
+              <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+            </filter>
+          </defs>
+        </svg>
+        <div class="bp3-obj">
+          <svg class="bp3-layer bp3-front" viewBox="130 -20 764 1064" focusable="false">
+            <g filter="url(#bp3-tube)">
+              <g mask="url(#bp3-mask)">
+                <path class="bp3-line" pathLength="1" stroke="url(#bp3-blue)" d="M822.6,522 C821.5,516 820.3,510 819,505 A336.5,336.5 0 1 0 175.5,367 C175.5,445 195,520 228,592 C262,665 300,730 343,792 C388,855 452,932 512,993 C520,985 650,862 750,684 C688,620 600,592 512,592 C462,592 416,603 377,620"/>
+              </g>
+              <path class="bp3-ring" fill="url(#bp3-red)" d="M512,501.6c-74.2,0-134.6-60.4-134.6-134.6s60.4-134.6,134.6-134.6,134.6,60.4,134.6,134.6-60.4,134.6-134.6,134.6ZM512,292.4c-41.1,0-74.6,33.5-74.6,74.6s33.5,74.6,74.6,74.6,74.6-33.5,74.6-74.6-33.5-74.6-74.6-74.6Z"/>
+            </g>
+          </svg>
+        </div>
+      </div>
       <h1 class="qs-load-h" id="qs-load-h" tabindex="-1">Setting up Beat Planner</h1>
       <div class="qs-load-bar" role="progressbar" aria-labelledby="qs-load-h" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qs-build-bar"><span id="qs-build-fill"></span></div>
       <p class="qs-load-status" id="qs-load-status" aria-live="polite">Saving your setup…</p>
       <a class="qs-btn primary qs-load-go" href="home.html" id="qs-launch" hidden>Go to Beat Planner <i class="ti ti-arrow-right" aria-hidden="true"></i></a>
     </div>
-
-    <section class="qs-inc" aria-labelledby="qs-inc-h">
-      <h2 class="qs-inc-h" id="qs-inc-h">Included with Beat Planner</h2>
-      <ul class="qs-inc-list">
-        <li><i class="ti ti-route" aria-hidden="true"></i><span><b>30</b> route credits per user, every month</span></li>
-        <li><i class="ti ti-map-pin" aria-hidden="true"></i><span><b>1,000</b> address credits, once <span class="qs-inc-note" id="qs-inc-addr"></span></span></li>
-        <li><i class="ti ti-live-photo" aria-hidden="true"></i><span><b>Live Tracking</b>, bought per tracker</span></li>
-      </ul>
-      <p class="qs-inc-foot">Buy more in Planner Settings.</p>
-    </section>
   </main>
 
   <div class="qs-toast" id="qs-toast" role="status" aria-live="polite"></div>

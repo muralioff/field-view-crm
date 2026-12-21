@@ -50,7 +50,8 @@
   const fieldByKey = key => FIELDS.find(f => f.key === key);
 
   /* The modules a row can be written for, when the toolbar is on All Modules */
-  const MODULES = [...new Set((typeof CB_RECORDS !== 'undefined' ? CB_RECORDS : []).map(r => r.module))].map(m => [m, m]);
+  /* Field View sends its own list with cb:modules, the modules in view */
+  let MODULES = [...new Set((typeof CB_RECORDS !== 'undefined' ? CB_RECORDS : []).map(r => r.module))].map(m => [m, m]);
 
   /* Create Beat's records (create-beat-records.js) carry every field the
      panel offers; the name is the pin's label */
@@ -104,7 +105,8 @@
   const rowsEl   = $('cbf-rows');
   const cta      = $('cbf-cta');
   const applyBtn = $('cbf-apply');
-  const toolbar  = document.querySelector('.cb-map-toolbar');
+  /* Create Beat and Distribute Beat sit in .cb-map-toolbar; Field View in .map-topbar */
+  const toolbar  = root.closest('.cb-map-toolbar, .map-topbar') || root;
 
   /* The toolbar's module: a module key, or 'all' (Distribute Beat only) */
   let scope = root.dataset.module || 'contacts';
@@ -423,6 +425,21 @@
     applied = [];
     commit();
     if (!pop.hidden) closePanel();
+  });
+
+  /* Field View's module picker is a multi-select: one module is that
+     module's filter (Field, Operator, Value); several, or none picked,
+     is All Modules with the Module column offering only those in view */
+  document.addEventListener('cb:modules', e => {
+    const { scope: next, modules } = e.detail;
+    const list = modules.map(m => [m, m]);
+    if (next === scope && JSON.stringify(list) === JSON.stringify(MODULES)) return;
+    scope = next;
+    MODULES = list;
+    applied = [];
+    commit();
+    if (!pop.hidden) closePanel();
+    render();
   });
 
   render();

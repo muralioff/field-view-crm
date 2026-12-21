@@ -1,3 +1,4 @@
+beatDetail.map.terrain.default,Default,Beat Detail · map · Layers panel · street-map tile,Shown over the tile picture; keep it one short word
 liveTracking.title,Live Tracking,Live Tracking · page title in the top bar,
 liveTracking.allReps,All Reps,Live Tracking · button over the map that opens the list of reps (also the list's screen reader name),
 liveTracking.search,Search reps,Live Tracking · search button beside All Reps (tooltip and screen reader),
@@ -33,3 +34,39 @@ liveTracking.visit.time,{from} to {to},Live Tracking · Beat Details · when a v
 liveTracking.visit.tag.upcoming,Upcoming,Live Tracking · Beat Details · tag on a visit not started yet,
 liveTracking.map.locate,Recenter the map,Live Tracking · locate button on the map (tooltip and screen reader),
 liveTracking.map.pin.ariaLabel,"{name}, {status}",Live Tracking · a rep's pin on the map (screen reader),"Keep {name}, {status} (filled in by the page). {name} = the rep's name; {status} = the group they are in."
+beatDetail.info.plannedDays,Total Planned Days,bp-detail-pages,
+beatDetail.info.rejectionReason,Rejection Reason,bp-detail-pages,
+beatDetail.info.additionalInfo,Additional Information,bp-detail-pages,
+beatDetail.info.section.planned,Planned Information,bp-detail-pages,
+beatDetail.info.section.actual,Actual Information,bp-detail-pages,
+distribute.modal.title.one,Distribute Beat for 1 record,Distribute Beat · Distribution dialog · title,Shown when one record is picked.
+distribute.modal.title.other,Distribute Beat for {count} records,Distribute Beat · Distribution dialog · title,"Keep {count}, the number of picked records."
+distribute.modal.method.label,Distribution Method,Distribute Beat · Distribution dialog · field label,
+distribute.modal.method.equal,Equal Distribution,Distribute Beat · Distribution dialog · Distribution Method option,
+distribute.modal.method.equal.info,Split records evenly across all selected reps,Distribute Beat · Distribution dialog · under Distribution Method,Shown while Equal Distribution is chosen.
+distribute.modal.method.distance,Distance Based,Distribute Beat · Distribution dialog · Distribution Method option,
+distribute.modal.method.distance.info,Assign records to reps within a max distance per beat,Distribute Beat · Distribution dialog · under Distribution Method,Shown while Distance Based is chosen.
+distribute.modal.method.shift,Shift hours Based,Distribute Beat · Distribution dialog · Distribution Method option,
+distribute.modal.method.shift.info,Assign records to reps within their shift hours,Distribute Beat · Distribution dialog · under Distribution Method,Shown while Shift hours Based is chosen.
+distribute.modal.maxDistance.label,Max distance per beat,Distribute Beat · Distribution dialog · field label,Only for Distance Based.
+distribute.modal.maxDistance.unit.km,km,Distribute Beat · Distribution dialog · Max distance unit,
+distribute.modal.maxDistance.unit.mi,mi,Distribute Beat · Distribution dialog · Max distance unit,
+distribute.modal.maxDistance.error.required,Enter the maximum distance per beat.,Distribute Beat · Distribution dialog · under Max distance,
+distribute.modal.maxDistance.error.aboveZero,Maximum distance must be above 0.,Distribute Beat · Distribution dialog · under Max distance,
+distribute.modal.maxDistance.error.whole,Maximum distance must be a whole number.,Distribute Beat · Distribution dialog · under Max distance,
+distribute.modal.maxDistance.error.limit,Maximum distance must be {max} or less.,Distribute Beat · Distribution dialog · under Max distance,"Keep {max}, the largest distance allowed."
+distribute.modal.fallbackStart.label,Fallback Start,Distribute Beat · Distribution dialog · field label,
+distribute.modal.fallbackStart.placeholder,Start location,Distribute Beat · Distribution dialog · Fallback Start placeholder,An Address Book entry.
+distribute.modal.fallbackStart.info,"If not set, the company address is used as the start location.",Distribute Beat · Distribution dialog · Fallback Start info tooltip,
+distribute.modal.fallbackEnd.label,Fallback End,Distribute Beat · Distribution dialog · field label,
+distribute.modal.fallbackEnd.placeholder,End location,Distribute Beat · Distribution dialog · Fallback End placeholder,An Address Book entry.
+distribute.modal.fallbackEnd.info,"If not set, the company address is used as the end location.",Distribute Beat · Distribution dialog · Fallback End info tooltip,
+distribute.modal.reps.label,Select Reps,Distribute Beat · Distribution dialog · field label,
+distribute.modal.reps.placeholder,Select Reps,Distribute Beat · Distribution dialog · Select Reps placeholder,
+distribute.modal.reps.count,{count} reps selected,"Distribute Beat · Distribution dialog · Select Reps, with two or more picked",Keep {count}.
+distribute.modal.reps.error.required,Select at least one rep to distribute.,Distribute Beat · Distribution dialog · under Select Reps,
+distribute.modal.note,"Note: If a rep hasn't set a start and end point, the fallback points above are used. If those are not set either, the company location is used.",Distribute Beat · Distribution dialog · note at the bottom,
+distribute.modal.cancel,Cancel,Distribute Beat · Distribution dialog · footer button,
+distribute.modal.distribute,Distribute,Distribute Beat · Distribution dialog · footer primary button,
+distribute.modal.distributing,Distributing...,Distribute Beat · Distribution dialog · footer primary button while saving,
+distribute.toast.submitted,"{name} submitted. Beats are being generated, you will be notified once they are ready.",Beats list · message after Distribute,"Keep {name}, the Distribution Name."

@@ -32,17 +32,18 @@
   ];
 
   const MODULE_ITEMS = [
+    /* Order as on the published Slate build: the beat's own records first */
     { key: 'beats',        tkey: 'beats',        label: 'Beats',         icon: 'beats',         href: 'beat-list.html' },
-    { key: 'tracking',     tkey: 'liveTracking', label: 'Live Tracking', icon: 'live-tracking', href: 'live-tracking.html' },
-    { key: 'field-view',   tkey: 'fieldView',    label: 'Field View',    icon: 'field-view',    href: 'non-map.html' },
     { key: 'visits',       tkey: 'visits',       label: 'Beat Visits',   icon: 'beat-visits',   href: '#' },
     { key: 'expenses',     tkey: 'expenses',     label: 'Beat Expenses', icon: 'beat-expenses', href: 'beat-expenses.html' },
+    { key: 'tracking',     tkey: 'liveTracking', label: 'Live Tracking', icon: 'live-tracking', href: 'live-tracking.html' },
+    { key: 'field-view',   tkey: 'fieldView',    label: 'Field View',    icon: 'field-view',    href: 'non-map.html' },
     { key: 'address-book', tkey: 'addressBook',  label: 'Address Book',  icon: 'address-book',  href: '#' },
   ];
 
   /* The CRM's own modules, grouped in a folder the way the CRM sidebar
      groups them: open by default, the choice remembered per viewer */
-  const CRM_FOLDER = { key: 'crm-modules', label: 'CRM Modules' };
+  const CRM_FOLDER = { key: 'crm-modules', label: 'Planner Modules' };
   const CRM_ITEMS = [
     { key: 'contacts',    tkey: 'contacts',     label: 'Contacts',      icon: 'contacts',      href: '#' },
     { key: 'deals',       tkey: 'deals',        label: 'Deals',         icon: 'deals',         href: '#' },

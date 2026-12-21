@@ -1281,3 +1281,15 @@ body {
   background: #ede9fe;
   color: #7c3aed;
 }
+
+/* Field View: a skeleton in the map's colours until the street map has
+   decoded (src/field-view-map.js) */
+.map-area.fv-map-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(32deg, transparent 0 46px, #e3e8ef 46px 54px), #f8f5ec;
+  pointer-events: none;
+}
+

@@ -237,7 +237,7 @@ Strings.ready.then(() => {
 
   /* ── Toast (the detail page's) ─────────────────────── */
   const toastEl = $('bd-toast');
-  function toast(message) {
+  function toast(message, ms = 3200) {
     toastEl.innerHTML = `
       <img class="bd-toast-icon" src="src/toast-tick.svg" alt="" aria-hidden="true" />
       <span class="bd-toast-text">${escape(message)}</span>
@@ -245,7 +245,7 @@ Strings.ready.then(() => {
         <img src="src/toast-close.svg" alt="" aria-hidden="true" /></button>`;
     toastEl.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    toast._t = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
   toastEl.addEventListener('click', e => {
     if (!e.target.closest('.bd-toast-close')) return;
@@ -254,4 +254,12 @@ Strings.ready.then(() => {
   });
 
   render();
+
+  /* A message another page left for this one (Distribute Beat, after Distribute) */
+  const flash = sessionStorage.getItem('bp.flash');
+  if (flash) {
+    sessionStorage.removeItem('bp.flash');
+    /* a long message, so it stays as long as CRM keeps it (8 s) */
+    toast(flash, 8000);
+  }
 });

@@ -2,6 +2,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── Map ── */
   const fieldMap = new FieldMap('map-canvas', 'map-area');
+  /* Field View draws on the Beat Detail street map (src/field-view-map.js) */
+  if (typeof FieldViewMap !== 'undefined') FieldViewMap.configure(fieldMap);
+  /* The box in CSS pixels — the canvas may be drawn at screen density */
+  const mapMidX = () => (fieldMap.viewW || fieldMap.canvas.width) / 2;
+  const mapMidY = () => (fieldMap.viewH || fieldMap.canvas.height) / 2;
 
   /* Resize pointer.png to 20×42 and apply as cursor */
   const _ptrImg = new Image();
@@ -17,11 +22,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── Zoom Buttons ── */
   document.getElementById('zoom-in').addEventListener('click', () => {
-    fieldMap.zoom(1.25, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2);
+    fieldMap.zoom(1.25, mapMidX(), mapMidY());
   });
   document.getElementById('zoom-out').addEventListener('click', () => {
-    fieldMap.zoom(0.8, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2);
+    fieldMap.zoom(0.8, mapMidX(), mapMidY());
   });
+  const locateBtn = document.getElementById('map-locate');
+  if (locateBtn && fieldMap.centreOnCurrent) locateBtn.addEventListener('click', () => fieldMap.centreOnCurrent());
 
   /* ── Tooltip ── */
   const tooltip = document.getElementById('tooltip');
@@ -131,7 +138,19 @@ document.addEventListener('DOMContentLoaded', () => {
     moduleSelect.classList.toggle('active-filter', checked.length > 0);
     moduleClearBtn.style.visibility = checked.length ? 'visible' : 'hidden';
     fieldMap.setModules(checked);
+    announceModules(boxes);
   }
+
+  /* The Filter follows the picker: one module drops its Module column,
+     several or all keep it, offering only the modules in view */
+  function announceModules(boxes) {
+    const allBoxes = [...moduleChecklist.querySelectorAll('input[type=checkbox]')];
+    const inView = (boxes.length ? boxes : allBoxes).map(cb => moduleName(cb));
+    document.dispatchEvent(new CustomEvent('cb:modules', {
+      detail: { scope: inView.length === 1 ? inView[0] : 'all', modules: inView },
+    }));
+  }
+  announceModules([...moduleChecklist.querySelectorAll('input:checked')]);
 
   /* Hovering a cut-short label lists every picked module (Figma
      5877:1037925). It waits a moment before showing, so passing over the
@@ -223,8 +242,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (e.key === 'Escape') { closeSheet(); closeModal(); }
-    if (e.key === '+' || e.key === '=') fieldMap.zoom(1.2, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2);
-    if (e.key === '-') fieldMap.zoom(0.83, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2);
+    if (e.key === '+' || e.key === '=') fieldMap.zoom(1.2, mapMidX(), mapMidY());
+    if (e.key === '-') fieldMap.zoom(0.83, mapMidX(), mapMidY());
   });
 
   /* ── Close all open dropdowns ── */

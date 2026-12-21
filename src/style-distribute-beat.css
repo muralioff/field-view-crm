@@ -212,3 +212,56 @@
 
 /* icon/ configure settings, 16px in the 32px button */
 .db-settings-icon { display: block; width: 16px; height: 16px; }
+
+/* ── Distribution dialog (Continue) ─────────────────── */
+/* Create Beat's dialog shell (.cbm-*); only what is Distribute's own here */
+.dbm-modal { width: 600px; }
+.dbm-hint { font-size: 12px; line-height: 16px; color: var(--text-label); }
+.dbm-info { margin-left: 4px; font-size: 14px; vertical-align: -2px; color: var(--placeholder); cursor: help; }
+.dbm-distance { display: flex; gap: 10px; }
+.dbm-distance #dbm-distance { width: 120px; }
+.dbm-distance #dbm-unit { width: 80px; }
+.dbm-note {
+  padding: 6px 8px;
+  background: #fff8e6;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-base);
+}
+
+/* Select Reps: the box, and the checkbox list under it */
+.dbm-reps-btn {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding-right: 30px;
+  background: #fff url('cb-filter/caret.svg') no-repeat right 10px center / 10px 5px;
+  cursor: pointer;
+}
+.dbm-reps-btn.is-placeholder .dbm-reps-value { color: var(--placeholder); }
+.dbm-reps-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dbm-reps.open .dbm-reps-btn { border-color: var(--btn-primary); }
+.dbm-reps-list {
+  /* opens in the flow, under the box: the dialog body scrolls and would cut off a list laid over it */
+  margin-top: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 5px 0;
+  background: #fff;
+  border: 1px solid var(--menu-outline);
+  border-radius: 6px;
+  box-shadow: var(--card-shadow);
+}
+.dbm-reps-list[hidden] { display: none; }
+.dbm-rep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-size: 14px;
+  color: var(--text-base);
+  cursor: pointer;
+}
+.dbm-rep:hover { background: #f4f6fb; }
+.dbm-reps.invalid .dbm-reps-btn { border-color: #ff5d5a; }

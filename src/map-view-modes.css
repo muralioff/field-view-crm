@@ -1,0 +1,25 @@
+/* ============================================================
+   Field View — the Cluster / Heatmap / Pins control
+   (src/map-view-modes.js). Figma Flow 11 Screens 1–3: a round map
+   control; its menu (the shared CbMenu) opens above it, right-aligned.
+   The menu's tokens are set here, as cb-filter.css sets them on .cbf.
+   ============================================================ */
+.mv-wrap {
+  --text-base:    #313949;
+  --text-heading: #202123;
+  --card-shadow:  0 2px 8px rgba(0, 0, 0, 0.15);
+  --menu-outline: #ced0e1;
+  --menu-hover:   #f2f5fe;
+}
+
+.mv-btn { color: #313949; }
+.mv-btn svg { display: block; }
+.mv-btn[aria-expanded="true"] { background: #f2f5fe; color: #5767f6; }
+
+.mv-wrap > .cb-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: auto;
+  right: 0;
+  min-width: 146px;
+}

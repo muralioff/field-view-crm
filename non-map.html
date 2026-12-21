@@ -10,6 +10,11 @@
   <link rel="stylesheet" href="src/topbar.css" />
   <link rel="stylesheet" href="src/style.css" />
   <link rel="stylesheet" href="src/map-controls.css" />
+  <link rel="stylesheet" href="src/cb-filter.css" />
+  <link rel="stylesheet" href="src/map-layers.css" />
+  <link rel="stylesheet" href="src/map-view-modes.css" />
+  <!-- The map backdrop is the largest download: start it early -->
+  <link rel="preload" as="image" href="src/maps/beat-map.webp" type="image/webp" />
 </head>
 <body>
   <div class="app">
@@ -47,6 +52,7 @@
           <!-- Module filter — Figma 1342:71323 (closed) / 1342:72617 (open).
                Picked modules read as a comma list; past 220px the list is
                cut with an ellipsis and closed with "& n more". -->
+          <div class="map-topbar-left">
           <div class="module-select" id="module-select" aria-expanded="false">
             <button class="ms-trigger" id="module-trigger" type="button"
                     aria-haspopup="dialog" aria-expanded="false" aria-controls="module-panel"
@@ -77,6 +83,43 @@
                 <li><label><input type="checkbox" value="invoices"><span class="ms-dot"><span class="mod-dot" style="background:#f97316"></span></span><span class="ms-opt">Invoices</span></label></li>
               </ul>
             </div>
+          </div>
+          <!-- Filter — the Distribute Beat control (src/create-beat-filter.js).
+               On All Modules, or several, each row is Module, Field, Operator,
+               Value; with one module picked it is Field, Operator, Value. -->
+          <div class="cbf" id="cbf" data-module="all">
+            <div class="cbf-btn" id="cbf-btn">
+              <button class="cbf-open" type="button" id="cbf-open"
+                      aria-haspopup="dialog" aria-expanded="false" aria-controls="cbf-pop">
+                <span class="cbf-icon">
+                  <img src="src/cb-filter/filter.svg" alt="" aria-hidden="true" />
+                  <img class="cbf-dot" src="src/cb-filter/filter-dot.svg" alt="" aria-hidden="true" />
+                </span>
+                <span class="cbf-label">Filter</span>
+              </button>
+              <button class="cbf-clear" type="button" id="cbf-clear" aria-label="Clear filter">
+                <span class="cbf-clear-x">
+                  <img class="cbf-x-rest"  src="src/cb-filter/tag-close.svg" alt="" aria-hidden="true" />
+                  <img class="cbf-x-hover" src="src/cb-filter/tag-close-hover.svg" alt="" aria-hidden="true" />
+                </span>
+                <span class="cbf-tip" id="cbf-tip" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="cbf-pop" id="cbf-pop" role="dialog" aria-labelledby="cbf-pop-title" hidden>
+              <div class="cbf-pop-head">
+                <p class="cbf-pop-title" id="cbf-pop-title">Filter by</p>
+                <button class="cbf-pop-close" type="button" id="cbf-pop-close" aria-label="Close filter">
+                  <span class="cbf-pop-x"><img src="src/cb-filter/close-small.svg" alt="" aria-hidden="true" /></span>
+                </button>
+              </div>
+              <div class="cbf-rows" id="cbf-rows"></div>
+              <div class="cbf-cta" id="cbf-cta" hidden>
+                <button class="cb-btn cbf-btn-default" type="button" id="cbf-clear-all">Clear All</button>
+                <button class="cb-btn cbf-btn-primary" type="button" id="cbf-apply">Apply Filter</button>
+              </div>
+            </div>
+          </div>
           </div>
           <button class="warn-badge" id="non-mappable-btn" aria-haspopup="true" aria-expanded="false">
             <span class="warn-icon">⚠</span>
@@ -173,14 +216,26 @@
           </div>
 
           <div class="cb-map-controls">
+            <!-- Cluster / Heatmap / Pins — Figma Flow 11 Screens 1–3
+                 (src/map-view-modes.js); the icon is the view in use -->
+            <div class="cb-module-wrap mv-wrap" id="fv-view-wrap">
+              <button class="cb-ctrl-btn mv-btn" type="button" aria-haspopup="listbox" aria-expanded="false"></button>
+            </div>
+            <button class="cb-ctrl-btn" type="button" id="map-locate"
+                    aria-label="Current location" title="Current location">
+              <i class="ti ti-current-location" aria-hidden="true"></i>
+            </button>
             <div class="cb-zoom">
               <button id="zoom-in" aria-label="Zoom in">+</button>
               <button id="zoom-out" aria-label="Zoom out">−</button>
             </div>
           </div>
 
-          <button class="cb-layers" aria-label="Toggle layers">
-            <span class="cb-layers-label"><i class="ti ti-stack-2" aria-hidden="true"></i>Layers</span>
+          <!-- Layers: the thumbnail and its name are the view in use;
+               clicking switches Default ⇄ Satellite (src/map-layers.js) -->
+          <button class="cb-layers ml-btn" id="fv-layers" type="button" aria-pressed="false">
+            <img class="ml-btn-thumb" src="src/maps/layer-thumb-map.png" alt="" aria-hidden="true" />
+            <span class="cb-layers-label"><i class="ti ti-stack-2" aria-hidden="true"></i><span class="ml-btn-name">Default</span></span>
           </button>
 
           <div class="tooltip" id="tooltip" role="tooltip"></div>
@@ -271,6 +326,12 @@
   <script src="src/sidebar.js"></script>
   <script src="src/data.js"></script>
   <script src="src/map.js"></script>
+  <script src="src/map-layers.js"></script>
+  <script src="src/beat-routes.js"></script>
+  <script src="src/cb-menu.js"></script>
+  <script src="src/map-view-modes.js"></script>
+  <script src="src/field-view-map.js"></script>
+  <script src="src/create-beat-filter.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

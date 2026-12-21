@@ -549,7 +549,12 @@ Strings.ready.then(() => {
   /* Bottom-up adds three that show at once: Rejected; Approved, only while
      a review runs (it goes once the approval is completed); and Pending
      Approval on a resubmitted visit until the manager decides it */
+  /* Edited while the rep prepares a resubmission: it will go for approval,
+     so it reads Pending Approval from the moment the edit is saved (Cancel
+     undoes the edit, and with it the tag) */
+  const editedForResubmit = visit => isBU() && BU.editing && visit.edited && visit.status !== 'done';
   const tagFor = (day, visit) => {
+    if (editedForResubmit(visit)) return VISIT_TAG.awaiting;
     if (visit.status === 'rejected' || (isBU() && visit.approval === 'rejected')) return VISIT_TAG.rejected;
     if (inReview() && inScope(visit) && visit.approval === 'approved') return VISIT_TAG.approved;
     if (visit.status === 'awaiting') return VISIT_TAG.awaiting;
@@ -920,37 +925,56 @@ Strings.ready.then(() => {
       .reduce((n, d) => n + daySummary(d).travelKm, 0);
     const spent = EXPENSES.reduce((n, e) => n + e.amount, 0);
     const none = `<span class="bd-info-empty">${escape(t('common.empty'))}</span>`;
-    const fraction = (done, total) => t('common.fraction', { done, total });
-    /* Labels are content keys under beatDetail.info */
-    const left = [
+    /* Labels are content keys under beatDetail.info. Sections as the
+       record lays them out (as on the published Slate build): Beat
+       Information in two columns with Additional Information under them,
+       then Planned and Actual Information in one column each. */
+    const rejected = isBU() && BU.phase === 'rejected';
+    const infoLeft = [
       ['beatName', 'BP - 003'],
       ['beatOwner', 'Cameron Williamson'],
       ['beatDuration', '4 May 2026 - 6 May 2026'],
-      ['plannedVisits', String(visits)],
-      ['plannedDistance', km(DAYS.reduce((n, d) => n + plannedKm(d), 0))],
-      ['completedDays', fraction(doneDays, DAYS.length)],
-      ['completedVisits', fraction(doneVisits, visits)],
-      ['travelled', doneDays ? km(travelled) : null],
       ['expenses', EXPENSES.length ? money(spent) : null],
     ];
-    const right = [
+    const infoRight = [
       ['status', beatStatus().label],
+      /* Bottom-up only, while the beat is rejected: under Beat Status */
+      ...(rejected ? [['rejectionReason', BU.rejectReason || null]] : []),
       ['createdBy', 'Jenny Wilson<small>Mon, 27 Apr 2026 10:12 AM</small>', true],
       ['modifiedBy', 'Cameron Williamson<small>Mon, 4 May 2026 09:40 AM</small>', true],
       ...(isBU() && BU.approvedAt
         ? [['approvedBy', `${escape(MANAGER)}<small>${escape(BU.approvedAt)}</small>`, true]] : []),
       ['tag', null],
-      ['description', null],
     ];
-    return { left, right, none };
+    const planned = [
+      ['plannedDays', String(DAYS.length)],
+      ['plannedVisits', String(visits)],
+      ['plannedDistance', km(DAYS.reduce((n, d) => n + plannedKm(d), 0))],
+    ];
+    const actual = [
+      ['completedDays', String(doneDays)],
+      ['completedVisits', String(doneVisits)],
+      ['travelled', doneDays ? km(travelled) : null],
+    ];
+    const additional = [['additionalInfo', null]];
+    const sections = [
+      ['title', infoLeft, infoRight, additional],
+      ['section.planned', planned, []],
+      ['section.actual', actual, []],
+    ];
+    const left = [...infoLeft, ...planned, ...actual, ...additional];
+    const right = infoRight;
+    return { left, right, none, sections };
   }
 
   function renderInfo() {
-    const { left, right, none } = infoFields();
-    const col = rows => `<dl class="bd-info-col">${rows.map(([k, v, html]) => `
+    const { sections, none } = infoFields();
+    const col = (rows, cls = '') => `<dl class="bd-info-col${cls}">${rows.map(([k, v, html]) => `
         <div class="bd-info-row"><dt>${escape(t(`beatDetail.info.${k}`))}</dt><dd>${v == null ? none : html ? v : escape(v)}</dd></div>`).join('')}
       </dl>`;
-    $('bd-info-grid').innerHTML = col(left) + col(right);
+    $('bd-info-sections').innerHTML = sections.map(([title, l, r, full]) => `
+      <h3 class="bd-info-title">${escape(t(`beatDetail.info.${title}`))}</h3>
+      <div class="bd-info-grid">${col(l) + col(r)}</div>${full ? col(full, ' bd-info-full') : ''}`).join('');
   }
 
   /* ── Beat Details: five picked fields ──────────────── */
@@ -1698,17 +1722,31 @@ Strings.ready.then(() => {
 
   /* The zoom the map opens at: the beat's area just filling the box */
   const openScale = map => Math.max(map.viewW / WORLD_W, map.viewH / WORLD_H);
-  /* The furthest out: the whole image just filling the box */
-  const coverScale = map => Math.max(map.viewW / IMG.w, map.viewH / IMG.h);
 
   /* Keep the image under the whole box: no zooming out past it, no dragging
      an edge into view, and no zooming in past sharp */
+  /* Default or Satellite (src/map-layers.js). The satellite picture sits
+     on this image's grid, so it draws into the same rectangle — but it
+     covers a little less, and on Satellite the view keeps inside that. */
+  fieldMap._view = 'map';
+  const SAT = {
+    x: IMG.x + MapLayers.COVER.x * IMG_PX, y: IMG.y + MapLayers.COVER.y * IMG_PX,
+    w: MapLayers.COVER.w * IMG_PX, h: MapLayers.COVER.h * IMG_PX,
+  };
+  const satPic = () => (fieldMap._view === 'satellite' ? MapLayers.satellite() : null);
+  const mapBounds = () => (satPic() ? SAT : IMG);
+  fieldMap.setView = function (view, done) {
+    this._view = view;
+    const settle = ok => { if (!ok) this._view = 'map'; this._clamp(); this.draw(); if (done) done(ok); };
+    if (view !== 'satellite' || MapLayers.satellite(st => settle(st === 'ready'))) settle(true);
+  };
+
   fieldMap._clamp = function () {
     if (mapState === 'failed') return FieldMap.prototype._clamp.call(this);
-    const w = this.viewW, h = this.viewH;
-    this.scale = Math.min(MAX_SCALE, Math.max(coverScale(this), this.scale));
-    this.panX = Math.min(-IMG.x * this.scale, Math.max(w - (IMG.x + IMG.w) * this.scale, this.panX));
-    this.panY = Math.min(-IMG.y * this.scale, Math.max(h - (IMG.y + IMG.h) * this.scale, this.panY));
+    const w = this.viewW, h = this.viewH, B = mapBounds();
+    this.scale = Math.min(MAX_SCALE, Math.max(w / B.w, h / B.h, this.scale));
+    this.panX = Math.min(-B.x * this.scale, Math.max(w - (B.x + B.w) * this.scale, this.panX));
+    this.panY = Math.min(-B.y * this.scale, Math.max(h - (B.y + B.h) * this.scale, this.panY));
   };
 
   fieldMap.fit = function () {
@@ -1744,7 +1782,7 @@ Strings.ready.then(() => {
     if (mapState === 'loading') { ctx.restore(); return; }   /* the skeleton is showing */
     if (mapState === 'ready') {
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(mapImg, IMG.x, IMG.y, IMG.w, IMG.h);
+      ctx.drawImage(satPic() || mapImg, IMG.x, IMG.y, IMG.w, IMG.h);
     } else {
       this._drawBackground(); this._drawBlocks(); this._drawWater(); this._drawRoads();
     }
@@ -3707,7 +3745,7 @@ Strings.ready.then(() => {
   /* The reason follows the address, and stays when addresses are hidden */
   function reasonLineHtml(visit) {
     const rejected = visit.status === 'rejected' || (inReview() && inScope(visit) && visit.approval === 'rejected');
-    if (!rejected || !visit.rejectReason) return '';
+    if (!rejected || !visit.rejectReason || editedForResubmit(visit)) return '';
     return `<p class="bd-visit-reason"><b>${escape(t('bottomUp.visit.reasonLabel'))}</b> ${escape(visit.rejectReason)}</p>`;
   }
 
@@ -4185,6 +4223,24 @@ Strings.ready.then(() => {
     location.reload();
   });
 
+  /* Edit: the beat opens in Create Beat's edit mode, in the same model.
+     Bottom-up shows the Approved / Rejected tags (and Save and Submit)
+     only once the manager has completed the approval; until then it edits
+     like top-down. The decisions travel by visit name. */
+  $('bd-edit').addEventListener('click', () => {
+    const q = new URLSearchParams({ edit: 'bd003', model });
+    if (isBU() && (BU.phase === 'approved' || BU.phase === 'rejected')) {
+      const visits = DAYS.flatMap(d => d.visits);
+      const names = test => visits.filter(test).map(v => v.name).join('|');
+      q.set('approval', 'done');
+      /* A rejected beat: every visit it held counts as rejected */
+      q.set('rejected', names(v => BU.phase === 'rejected' || v.status === 'rejected'));
+      /* Sent again and not decided yet */
+      q.set('awaiting', names(v => BU.phase !== 'rejected' && v.status === 'awaiting'));
+    }
+    location.href = `create-beat.html?${q}`;
+  });
+
   /* ── Back, mid-approval (Figma 2936:107696) ───────── */
   /* Decisions only count once the approval is completed, so leaving
      during one asks first; proceeding drops them and the beat is back to
@@ -4341,7 +4397,6 @@ Strings.ready.then(() => {
      is no separate full view: the map is large enough to work in where it
      stands, so the controls come to it. */
   const terrainBtn  = $('bd-terrain');
-  const terrainMenu = $('bd-terrain-menu');
 
   /* The day the map answers for: the one running, else the one selected */
   const dayInView = () => (activeIndex() !== -1 ? activeIndex() : selectedDay);
@@ -4349,13 +4404,6 @@ Strings.ready.then(() => {
   const dayPoints = i =>
     [BEAT_HOME, ...(DAYS[i] ? DAYS[i].pins : []), BEAT_OFFICE];
 
-  /* The thumbnail previews whichever terrain is in use */
-  function paintTerrain() {
-    terrainBtn.style.background = FieldMap.TERRAINS[fieldMap.terrain].bg;
-    terrainMenu.querySelectorAll('.bd-terrain-opt').forEach(opt =>
-      opt.classList.toggle('active', opt.dataset.terrain === fieldMap.terrain));
-  }
-  paintTerrain();
 
   /* Zoom from the middle of the canvas, which is what the buttons imply */
   const ZOOM_STEP = 1.3;
@@ -4373,31 +4421,14 @@ Strings.ready.then(() => {
     fieldMap.fitBounds(dayPoints(day));
   });
 
-  terrainBtn.addEventListener('click', () => {
-    const open = terrainMenu.hidden;
-    terrainMenu.hidden = !open;
-    terrainBtn.setAttribute('aria-expanded', String(open));
-  });
-
-  /* Anywhere else dismisses the terrain menu */
-  document.addEventListener('click', e => {
-    if (terrainMenu.hidden) return;
-    if (e.target.closest('#bd-terrain, #bd-terrain-menu')) return;
-    terrainMenu.hidden = true;
-    terrainBtn.setAttribute('aria-expanded', 'false');
-  });
-
-  /* One map image only: the options show, but only Map can be picked */
-  terrainMenu.querySelectorAll('.bd-terrain-opt').forEach(opt => {
-    if (opt.dataset.terrain !== 'map') { opt.setAttribute('aria-disabled', 'true'); opt.classList.add('is-off'); }
-  });
-  terrainMenu.addEventListener('click', e => {
-    const opt = e.target.closest('.bd-terrain-opt');
-    if (!opt || opt.getAttribute('aria-disabled') === 'true') return;
-    fieldMap.setTerrain(opt.dataset.terrain);
-    paintTerrain();
-    terrainMenu.hidden = true;
-    terrainBtn.setAttribute('aria-expanded', 'false');
+  /* Layers: Default ⇄ Satellite (src/map-layers.js). The satellite
+     picture is fetched the first time it is picked. */
+  const layers = MapLayers.attach({
+    button: terrainBtn, view: fieldMap._view,
+    labels: { map: t('beatDetail.map.terrain.default'), satellite: t('beatDetail.map.terrain.satellite') },
+    onPick(next) {
+      fieldMap.setView(next, ok => { if (!ok) layers.set('map'); });
+    },
   });
 
   document.querySelectorAll('.bp-tabs .bp-tab').forEach(tab => {

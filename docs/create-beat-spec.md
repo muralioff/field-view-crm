@@ -57,6 +57,13 @@ lookup) and `src/time-picker.js` (time component). All copy is in content keys (
 | Menu outline / hover | `#ced0e1` / `#f2f5fe` | Dropdown menus |
 | Font | Zoho Puvi (fallback Puvi, system sans) | Everything |
 
+### 2.1a Inside the Beats page
+
+Create Beat (and Distribute Beat) open **inside the Beats page**, not as a full page of their own:
+the app's left navigation stays (with **Beats** active) and the top bar stays (title "Beats",
+search and icons). The page fills the content area under the top bar; its own header row
+(§2.2) sits at the top of that area. Cancel (§17.2) returns to the beat list.
+
 ### 2.2 Header
 
 | Part | Spec |
@@ -720,3 +727,78 @@ page and must be kept. Plural pairs use `.one` / `.other`. Keys are prefixed `cr
 - **▸ Open** Location Status options.
 - **▸ Assumed** The first visit type in the list is each picked row's default type.
 - **▸ Assumed** Start Home → End Office at 9:00 AM is the default for every new day.
+
+---
+
+## 21. Edit Beat
+
+Edit Beat is the same screen as Create Beat, opened on a saved beat
+(`create-beat.html?edit=<beat>`). The prototype has two: `bd003`, opened from
+the **Edit** button on Beat Detail (the beat list's BP-003), and `bp003`, from
+the standalone BP-003 page. Beat Detail passes its Top-down / Bottom-up switch
+as `&model=top|bottom`, which decides whether the approval parts below apply. Everything in sections 1–20 works the same, except
+what is listed here.
+
+### 21.1 What changes on the screen
+
+| Part | Create Beat | Edit Beat |
+|---|---|---|
+| Header title | Create Beat | Edit Beat - {beat code} |
+| Assign Rep | Picked from the list | Shows the beat owner, locked (grey, no menu) |
+| Beat Duration | Empty | The beat's dates; can be changed under the usual rules (section 15) |
+| Days and visits | Empty | The beat's days and visits |
+| Edit / remove icons on a visit | On hover | Always shown |
+| Primary button | Save | **Save and Submit** (bottom-up) · Save (top-down) |
+| Primary button turns on | A day has a visit | Something has changed since the page opened |
+| Cancel / after saving | Goes to the beat list | Goes back to the beat |
+
+"Changed" means anything Save would send differs from what was loaded: dates,
+start/end location, start time, visit order, the Maintain Visit order box, or a
+visit added, removed, edited or moved. Undoing a change by hand (putting a
+value back) turns the button off again. Cancel asks for confirmation only when
+something has changed.
+
+### 21.2 Approval tags (bottom-up only)
+
+Tags show only once the manager has **completed the approval** (the beat is
+Approved, or Rejected as a whole). While a bottom-up beat is still Pending
+Approval, Edit Beat works exactly like top-down: no tags, plain Save, no
+confirmation. Beat Detail tells the editor which visits were rejected (all of
+them for a rejected beat) and which were resubmitted and not yet decided
+(those open as Pending Approval).
+
+Each visit shows a tag at the end of its type • minutes line:
+
+| Tag | Colour (bg / text) | When |
+|---|---|---|
+| Approved | #d1fae5 / #059669 | The manager approved it, and it is unchanged |
+| Rejected | #fee2e2 / #dc2626 | The manager rejected it, and it is unchanged |
+| Pending Approval | #fff3e0 / #e65100 | Added in this edit, or changed since the decision |
+
+A visit counts as changed when its visit type, minutes or description differ
+from the approved ones, or when it is on a different date (dragged to another
+day). Reordering within the same day keeps the tag. The tag is worked out from
+the current values, so putting a visit back the way it was (or dragging it back
+to its day) brings its Approved / Rejected tag back. Removing a visit needs no
+approval. Top-down beats show no tags.
+
+### 21.3 Save and Submit (bottom-up, approval completed)
+
+1. Empty days block saving, as in Create Beat (section 17.1).
+2. A confirmation opens: **Submit for approval?** — "Visits added and updated
+   will be held for manager's approval." — Cancel / **Submit**.
+3. Submit shows "Changes submitted for approval" and returns to the beat.
+   Only the Pending Approval visits go to the manager; the others keep their
+   decision (see the bottom-up approval flow on Beat Detail).
+
+Top-down: Save shows "Beat updated successfully" and returns to the beat, with
+no confirmation.
+
+### 21.4 Open items
+
+- **▸ Decided** The beat owner can't be changed while editing.
+- **▸ Assumed** A rejected visit dragged to another day also becomes Pending
+  Approval (the same rule as an approved one).
+- **▸ Prototype** BP-003's edit data has two days (the detail page shows one),
+  so cross-day dragging and the Rejected tag can be shown. Its dates start
+  three days from today so the beat is always upcoming.

@@ -19,14 +19,16 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ── Map ── */
   const fieldMap = new FieldMap('map-canvas', 'map-area');
   fieldMap._visiblePinsOverride = CB_RECORDS;
-  fieldMap.resize();
+  /* Field View's street map, with the records on its streets */
+  FieldViewMap.configure(fieldMap, { records: CB_RECORDS, layersButton: 'cb-layers', current: false });
   /* The toolbar's Filter narrows the same map — see create-beat-filter.js */
   window.cbMap = fieldMap;
 
   $('zoom-in').addEventListener('click', () =>
-    fieldMap.zoom(1.25, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2));
+    fieldMap.zoom(1.25, fieldMap.viewW / 2, fieldMap.viewH / 2));
   $('zoom-out').addEventListener('click', () =>
-    fieldMap.zoom(0.8, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2));
+    fieldMap.zoom(0.8, fieldMap.viewW / 2, fieldMap.viewH / 2));
+  $('cb-locate').addEventListener('click', () => fieldMap.centreOnCurrent());
 
   CbToolbar.init(fieldMap, {
     modules: [['all', 'All Modules'], ['leads', 'Leads'], ['contacts', 'Contacts'],
@@ -177,33 +179,62 @@ document.addEventListener('DOMContentLoaded', () => {
   const startIn = $('db-start');
   const endIn   = $('db-end');
 
-  /* DD/MM/YYYY, slashes added as the digits go in */
+  /* The dates use the browser's own picker, as on Create Beat
+     (create-beat-visits.js): a click opens the calendar, past days are
+     greyed out, and a first start date fills the end with the same day */
+  const t = (key, fallback) => (window.Strings ? Strings.t(key, {}, fallback) : fallback);
+  const pad = n => String(n).padStart(2, '0');
+  const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  /* the picker's value: yyyy-mm-dd, or '' */
   const parseDate = v => {
-    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
-    if (!m) return null;
-    const d = new Date(+m[3], +m[2] - 1, +m[1]);
-    return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
   };
 
+  /* Start: today on. End: the start on */
+  function limitDates() {
+    const from = parseDate(startIn.value);
+    startIn.min = isoDate(today());
+    endIn.min = isoDate(from && from > today() ? from : today());
+  }
+
+  /* A date typed past the picker's limits is still checked */
+  function dateProblem() {
+    const s = parseDate(startIn.value), e = parseDate(endIn.value);
+    if (s && s < today()) return { input: startIn, msg: t('createBeat.info.error.pastStart', "The start date can't be in the past") };
+    if (s && e && e < s) return { input: endIn, msg: t('createBeat.info.error.endBeforeStart', "The end date can't be before the start date") };
+    return null;
+  }
+
+  function showDateMsg() {
+    const problem = dateProblem();
+    [startIn, endIn].forEach(input =>
+      input.closest('.db-input').classList.toggle('is-invalid', !!problem && problem.input === input));
+    const msg = $('db-date-msg');
+    msg.hidden = !problem;
+    msg.textContent = problem ? problem.msg : '';
+  }
+
   [startIn, endIn].forEach(input => {
-    input.addEventListener('input', () => {
-      const digits = input.value.replace(/\D/g, '').slice(0, 8);
-      input.value = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
-      input.closest('.db-input').classList.remove('is-invalid');
-      refreshContinue();
+    input.addEventListener('click', () => {
+      try { input.showPicker(); } catch (err) { /* not offered here: typing still works */ }
     });
-    /* Marked only once the field is left, not while it is being typed */
-    input.addEventListener('blur', () => {
-      const bad = input.value !== '' && !dateOk(input);
-      input.closest('.db-input').classList.toggle('is-invalid', bad);
+    input.addEventListener('change', () => {
+      /* a first start date makes a one-day beat; a later end can be picked from there */
+      if (input === startIn && parseDate(startIn.value) && !endIn.value) endIn.value = startIn.value;
+      limitDates();
+      showDateMsg();
+      refreshContinue();
     });
   });
   nameIn.addEventListener('input', refreshContinue);
+  limitDates();
 
   /* The end may be left empty for a one-day beat, and may not come first */
   function dateOk(input) {
     const start = parseDate(startIn.value);
-    if (input === startIn) return !!start;
+    if (input === startIn) return !!start && start >= today();
     const end = parseDate(endIn.value);
     return !!end && (!start || end >= start);
   }
@@ -218,7 +249,159 @@ document.addEventListener('DOMContentLoaded', () => {
     continueBtn.classList.toggle('enabled', ok);
   }
 
-  $('cb-cancel').addEventListener('click', () => { window.location.href = 'index.html'; });
+  $('cb-cancel').addEventListener('click', () => { window.location.href = 'beat-list.html'; });
+
+  /* ── Distribution dialog ── */
+  /* What Continue opens, as in CRM: how the records are handed out, the
+     fallback start and end, and the reps. Distribute goes back to the
+     Beats list, which says the beats are being made. */
+  const REPS = ['Kevin Griffin', 'Savannah Nguyen', 'Kathryn Murphy', 'Cameron Williamson', 'Cody Fisher'];
+  /* Address Book entries (sample) */
+  const ADDRESSES = ['Head Office', 'North Warehouse', 'South Depot', 'City Distribution Hub'];
+  const MAX_DISTANCE = 10000;
+  const METHOD_INFO = {
+    equal: ['distribute.modal.method.equal.info', 'Split records evenly across all selected reps'],
+    dist:  ['distribute.modal.method.distance.info', 'Assign records to reps within a max distance per beat'],
+    shift: ['distribute.modal.method.shift.info', 'Assign records to reps within their shift hours'],
+  };
+  const tv = (key, vars, fallback) => (window.Strings ? Strings.t(key, vars, fallback) : fallback);
+
+  const overlay = $('dbm-overlay');
+  const methodIn = $('dbm-method'), distanceIn = $('dbm-distance');
+  const repsWrap = $('dbm-reps'), repsBtn = $('dbm-reps-btn'), repsList = $('dbm-reps-list');
+  const submitBtn = $('dbm-submit');
+  const chosenReps = new Set();
+  let saving = false;
+
+  function fillAddresses(select, key, fallback) {
+    select.innerHTML = `<option value="">${esc(tv(key, null, fallback))}</option>` +
+      ADDRESSES.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    select.value = '';
+    select.classList.add('is-placeholder');
+    select.onchange = () => select.classList.toggle('is-placeholder', !select.value);
+  }
+
+  function showMethod() {
+    const [key, fallback] = METHOD_INFO[methodIn.value];
+    $('dbm-method-info').textContent = tv(key, null, fallback);
+    $('dbm-distance-row').hidden = methodIn.value !== 'dist';
+    setMsg($('dbm-distance-msg'), '');
+    distanceIn.classList.remove('invalid');
+  }
+
+  function setMsg(el, text) {
+    el.hidden = !text;
+    el.textContent = text || '';
+  }
+
+  function renderReps() {
+    repsList.innerHTML = REPS.map((r, i) => `
+      <label class="dbm-rep"><input type="checkbox" value="${i}" ${chosenReps.has(r) ? 'checked' : ''} />${esc(r)}</label>`).join('');
+    const n = chosenReps.size;
+    $('dbm-reps-value').textContent = n === 0 ? tv('distribute.modal.reps.placeholder', null, 'Select Reps')
+      : n === 1 ? [...chosenReps][0]
+      : tv('distribute.modal.reps.count', { count: n }, `${n} reps selected`);
+    repsBtn.classList.toggle('is-placeholder', n === 0);
+  }
+
+  function setRepsOpen(open) {
+    repsList.hidden = !open;
+    repsWrap.classList.toggle('open', open);
+    repsBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  repsBtn.addEventListener('click', () => setRepsOpen(repsList.hidden));
+  repsList.addEventListener('change', e => {
+    const rep = REPS[Number(e.target.value)];
+    if (e.target.checked) chosenReps.add(rep); else chosenReps.delete(rep);
+    renderReps();
+    if (chosenReps.size) { repsWrap.classList.remove('invalid'); setMsg($('dbm-reps-msg'), ''); }
+  });
+  document.addEventListener('click', e => {
+    if (!repsList.hidden && !repsWrap.contains(e.target)) setRepsOpen(false);
+  });
+
+  methodIn.addEventListener('change', showMethod);
+  distanceIn.addEventListener('input', () => {
+    distanceIn.classList.remove('invalid');
+    setMsg($('dbm-distance-msg'), '');
+  });
+
+  function openDialog() {
+    const n = picked.size;
+    $('dbm-title').textContent = n === 1
+      ? tv('distribute.modal.title.one', null, 'Distribute Beat for 1 record')
+      : tv('distribute.modal.title.other', { count: n }, `Distribute Beat for ${n} records`);
+    methodIn.value = 'equal';
+    distanceIn.value = '50';
+    $('dbm-unit').value = 'km';
+    fillAddresses($('dbm-start'), 'distribute.modal.fallbackStart.placeholder', 'Start location');
+    fillAddresses($('dbm-end'), 'distribute.modal.fallbackEnd.placeholder', 'End location');
+    chosenReps.clear();
+    repsWrap.classList.remove('invalid');
+    setMsg($('dbm-reps-msg'), '');
+    setRepsOpen(false);
+    renderReps();
+    showMethod();
+    setSaving(false);
+    overlay.hidden = false;
+    methodIn.focus();
+  }
+
+  function closeDialog() {
+    if (saving) return;
+    overlay.hidden = true;
+    continueBtn.focus();
+  }
+
+  function setSaving(on) {
+    saving = on;
+    submitBtn.disabled = on;
+    $('dbm-cancel').disabled = on;
+    submitBtn.textContent = on
+      ? tv('distribute.modal.distributing', null, 'Distributing...')
+      : tv('distribute.modal.distribute', null, 'Distribute');
+  }
+
+  function distanceProblem() {
+    if (methodIn.value !== 'dist') return '';
+    const raw = distanceIn.value.trim();
+    const value = Number(raw);
+    if (!raw || isNaN(value)) return tv('distribute.modal.maxDistance.error.required', null, 'Enter the maximum distance per beat.');
+    if (value <= 0) return tv('distribute.modal.maxDistance.error.aboveZero', null, 'Maximum distance must be above 0.');
+    if (Math.floor(value) !== value) return tv('distribute.modal.maxDistance.error.whole', null, 'Maximum distance must be a whole number.');
+    if (value > MAX_DISTANCE) return tv('distribute.modal.maxDistance.error.limit', { max: MAX_DISTANCE }, `Maximum distance must be ${MAX_DISTANCE} or less.`);
+    return '';
+  }
+
+  continueBtn.addEventListener('click', () => {
+    if (!continueBtn.disabled) openDialog();
+  });
+  $('dbm-cancel').addEventListener('click', closeDialog);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeDialog(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || overlay.hidden) return;
+    if (!repsList.hidden) setRepsOpen(false); else closeDialog();
+  });
+
+  submitBtn.addEventListener('click', () => {
+    if (saving) return;
+    const distanceMsg = distanceProblem();
+    setMsg($('dbm-distance-msg'), distanceMsg);
+    distanceIn.classList.toggle('invalid', !!distanceMsg);
+    const repsMsg = chosenReps.size ? '' : tv('distribute.modal.reps.error.required', null, 'Select at least one rep to distribute.');
+    setMsg($('dbm-reps-msg'), repsMsg);
+    repsWrap.classList.toggle('invalid', !!repsMsg);
+    if (distanceMsg || repsMsg) return;
+    setSaving(true);
+    /* The prototype has no server: a short wait stands in for the save, then
+       the Beats list shows the message (src/beat-list.js reads it) */
+    setTimeout(() => {
+      sessionStorage.setItem('bp.flash', tv('distribute.toast.submitted', { name: nameIn.value.trim() },
+        `${nameIn.value.trim()} submitted. Beats are being generated, you will be notified once they are ready.`));
+      window.location.href = 'beat-list.html';
+    }, 800);
+  });
 
   renderPicked();
 });

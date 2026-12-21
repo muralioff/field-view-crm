@@ -20,5 +20,3 @@
 /* The Beat list's column hairline, which it leaves off its last column */
 .be-table th.be-col-last:not(.bl-check-col):not(.bl-col-settings)::after { display: none; }
 
-/* A gap under the toolbar, so the list does not sit against it */
-.bl-card { margin-top: 14px; }

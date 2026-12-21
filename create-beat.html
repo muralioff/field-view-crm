@@ -5,17 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Create Beat — Beat Planner</title>
   <link rel="stylesheet" href="src/fonts.css" />
+  <!-- The app shell: left navigation and top bar, as on the beat list -->
+  <link rel="stylesheet" href="src/sidebar.css" />
+  <link rel="stylesheet" href="src/topbar.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
   <link rel="stylesheet" href="src/record-picker.css" />
   <link rel="stylesheet" href="src/time-picker.css" />
   <link rel="stylesheet" href="src/day-chevron.css" />
   <link rel="stylesheet" href="src/style-create-beat.css" />
   <link rel="stylesheet" href="src/map-controls.css" />
+  <link rel="stylesheet" href="src/map-layers.css" />
   <!-- Content keys: the page's copy, from content/strings.json -->
   <script src="src/strings.js"></script>
 </head>
 <body>
-  <div class="cb-app">
+  <!-- Create Beat opens inside the Beats page: the app's left
+       navigation (Beats active) and top bar stay, and the page fills the
+       content area below the top bar -->
+  <div class="bp-app">
+    <aside id="app-sidebar" class="app-sidebar" data-active="beats"></aside>
+    <main class="bp-main">
+      <header class="bp-topbar">
+        <h1 class="bp-topbar-title" data-t="topbar.title">Beats</h1>
+        <div class="bp-search"><i class="ti ti-search" aria-hidden="true"></i><span data-t="topbar.search.placeholder">Search records</span></div>
+        <div class="bp-topbar-icons">
+          <button class="bp-tb-btn plus" aria-label="Add" data-t="topbar.add.ariaLabel" data-t-attr="aria-label"><i class="ti ti-plus"></i></button>
+          <button class="bp-tb-btn" aria-label="Zia" data-t="topbar.zia.ariaLabel" data-t-attr="aria-label"><i class="ti ti-sparkles"></i></button>
+          <button class="bp-tb-btn" aria-label="Notifications" data-t="topbar.notifications.ariaLabel" data-t-attr="aria-label"><i class="ti ti-bell"></i><span class="bp-tb-badge">5</span></button>
+          <button class="bp-tb-btn" aria-label="Calendar" data-t="topbar.calendar.ariaLabel" data-t-attr="aria-label"><i class="ti ti-calendar"></i></button>
+          <button class="bp-tb-btn" aria-label="Help" data-t="topbar.help.ariaLabel" data-t-attr="aria-label"><i class="ti ti-help-circle"></i></button>
+          <button class="bp-tb-btn" aria-label="Settings" data-t="topbar.settings.ariaLabel" data-t-attr="aria-label"><i class="ti ti-settings"></i></button>
+          <div class="bp-avatar-photo">M</div>
+          <button class="bp-tb-btn" aria-label="Apps" data-t="topbar.apps.ariaLabel" data-t-attr="aria-label"><i class="ti ti-grid-dots"></i></button>
+        </div>
+      </header>
+
+  <div class="cb-app cb-embedded">
 
     <!-- Header -->
     <header class="cb-header">
@@ -221,9 +246,11 @@
           <!-- Hovering a pin that is on a day names the visit -->
           <div class="cbv-pin-tip" id="cbv-pin-tip" role="tooltip" hidden></div>
 
-          <!-- Layers thumbnail -->
-          <button class="cb-layers" id="cb-layers" aria-label="Toggle layers">
-            <span class="cb-layers-label"><i class="ti ti-stack-2" aria-hidden="true"></i>Layers</span>
+          <!-- Layers: the thumbnail and its name are the view in use;
+               clicking switches Default ⇄ Satellite (src/map-layers.js) -->
+          <button class="cb-layers ml-btn" id="cb-layers" type="button" aria-pressed="false">
+            <img class="ml-btn-thumb" src="src/maps/layer-thumb-map.png" alt="" aria-hidden="true" />
+            <span class="cb-layers-label"><i class="ti ti-stack-2" aria-hidden="true"></i><span class="ml-btn-name">Default</span></span>
           </button>
 
           <!-- Floating controls -->
@@ -243,6 +270,8 @@
         </div>
       </div>
     </div>
+  </div>
+    </main>
   </div>
 
   <!-- Add Visit and Edit Visit (Figma 3192:93322, 3128:77178). One dialog:
@@ -331,8 +360,13 @@
   <!-- Success message, with Undo where an action can be taken back -->
   <div class="cbv-toast" id="cbv-toast" role="status" aria-live="polite"></div>
 
+  <script src="src/sidebar.js"></script>
   <script src="src/data.js"></script>
   <script src="src/map.js"></script>
+  <!-- The street map Field View and Beat Detail draw on, its streets and its layers -->
+  <script src="src/beat-routes.js"></script>
+  <script src="src/map-layers.js"></script>
+  <script src="src/field-view-map.js"></script>
   <script src="src/create-beat-records.js"></script>
   <script src="src/cb-menu.js"></script>
   <script src="src/cb-toolbar.js"></script>
@@ -343,19 +377,23 @@
       const fieldMap = new FieldMap('map-canvas', 'map-area');
       /* Create Beat's own records — enough per module to page through */
       fieldMap._visiblePinsOverride = CB_RECORDS;
-      fieldMap.resize();
+      /* Field View's street map, with Create Beat's records on its streets */
+      FieldViewMap.configure(fieldMap, { records: CB_RECORDS, layersButton: 'cb-layers', current: false });
       /* The toolbar's Filter narrows the same map — see create-beat-filter.js */
       window.cbMap = fieldMap;
 
       /* Zoom controls */
       document.getElementById('zoom-in').addEventListener('click', () => {
-        fieldMap.zoom(1.25, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2);
+        fieldMap.zoom(1.25, fieldMap.viewW / 2, fieldMap.viewH / 2);
       });
       document.getElementById('zoom-out').addEventListener('click', () => {
-        fieldMap.zoom(0.8, fieldMap.canvas.width / 2, fieldMap.canvas.height / 2);
+        fieldMap.zoom(0.8, fieldMap.viewW / 2, fieldMap.viewH / 2);
       });
 
       /* Module menu, pagination and Records per Page — see cb-toolbar.js */
+      /* Locate: back to where the map opens */
+      document.getElementById('cb-locate').addEventListener('click', () => fieldMap.centreOnCurrent());
+
       CbToolbar.init(fieldMap, {
         modules: [['leads', 'Leads'], ['contacts', 'Contacts'], ['deals', 'Deals'], ['vendors', 'Vendors']],
         selected: 'contacts',

@@ -95,7 +95,7 @@
     "notes": ""
   },
   "sidebar.folder.crmModules": {
-    "text": "CRM Modules",
+    "text": "Planner Modules",
     "where": "Left navigation · CRM Modules folder",
     "notes": ""
   },
@@ -205,7 +205,7 @@
     "notes": ""
   },
   "beatDetail.beatMenu.cancelBeat": {
-    "text": "Cancel Beat",
+    "text": "Cancel",
     "where": "Beat Detail · record header ⋯ menu · opens the Cancel Beat dialog",
     "notes": ""
   },
@@ -604,6 +604,11 @@
     "where": "Beat Detail · map · Layers menu (screen reader name)",
     "notes": ""
   },
+  "beatDetail.map.terrain.default": {
+    "text": "Default",
+    "where": "Beat Detail · map · Layers panel · street-map tile",
+    "notes": "Shown over the tile picture; keep it one short word"
+  },
   "beatDetail.map.terrain.map": {
     "text": "Map",
     "where": "Beat Detail · map · Layers menu option",
@@ -750,7 +755,7 @@
     "notes": ""
   },
   "beatDetail.info.beatOwner": {
-    "text": "Beat Owner",
+    "text": "Field Rep",
     "where": "Beat Detail · Show Details · field label",
     "notes": ""
   },
@@ -770,12 +775,12 @@
     "notes": ""
   },
   "beatDetail.info.completedDays": {
-    "text": "Completed Beat Days",
+    "text": "Completed Days",
     "where": "Beat Detail · Show Details · field label",
     "notes": ""
   },
   "beatDetail.info.completedVisits": {
-    "text": "Actual Completed Visits",
+    "text": "Completed Visits",
     "where": "Beat Detail · Show Details · field label",
     "notes": ""
   },
@@ -806,11 +811,6 @@
   },
   "beatDetail.info.tag": {
     "text": "Tag",
-    "where": "Beat Detail · Show Details · field label",
-    "notes": ""
-  },
-  "beatDetail.info.description": {
-    "text": "Description",
     "where": "Beat Detail · Show Details · field label",
     "notes": ""
   },
@@ -1150,7 +1150,7 @@
     "notes": ""
   },
   "rescheduleVisit.reason.label": {
-    "text": "Reschedule Reason",
+    "text": "Notes",
     "where": "Reschedule Visit dialog · field label",
     "notes": ""
   },
@@ -1180,7 +1180,7 @@
     "notes": ""
   },
   "transferVisit.rep.label": {
-    "text": "Sales Rep",
+    "text": "Field Rep",
     "where": "Transfer Visit dialog · field label",
     "notes": ""
   },
@@ -1190,7 +1190,7 @@
     "notes": ""
   },
   "transferVisit.reason.label": {
-    "text": "Transfer Reason",
+    "text": "Notes",
     "where": "Transfer Visit dialog · field label",
     "notes": ""
   },
@@ -1975,7 +1975,7 @@
     "notes": ""
   },
   "beatList.col.rep": {
-    "text": "Rep",
+    "text": "Field Rep",
     "where": "Beat List · column header",
     "notes": ""
   },
@@ -2723,6 +2723,61 @@
     "text": "Yes, Leave Page",
     "where": "Create Beat · Cancel confirmation · red button, goes to the beat list",
     "notes": ""
+  },
+  "createBeat.header.editTitle": {
+    "text": "Edit Beat - {beat}",
+    "where": "Edit Beat · header · page title",
+    "notes": "Keep {beat}, the beat's code (e.g. BP - 003)."
+  },
+  "createBeat.header.saveSubmit": {
+    "text": "Save and Submit",
+    "where": "Edit Beat (bottom-up) · header · primary button",
+    "notes": "Replaces Save when editing a bottom-up beat. Turns on once something has changed; asks for confirmation, then sends the changes for the manager's approval."
+  },
+  "createBeat.visit.status.approved": {
+    "text": "Approved",
+    "where": "Edit Beat (bottom-up) · day card · tag after a visit's name",
+    "notes": "The manager approved this visit."
+  },
+  "createBeat.visit.status.rejected": {
+    "text": "Rejected",
+    "where": "Edit Beat (bottom-up) · day card · tag after a visit's name",
+    "notes": "The manager rejected this visit."
+  },
+  "createBeat.visit.status.pending": {
+    "text": "Pending Approval",
+    "where": "Edit Beat (bottom-up) · day card · tag after a visit's name",
+    "notes": "A visit added, changed, or moved to another day since the last approval."
+  },
+  "createBeat.confirm.submit.title": {
+    "text": "Submit for approval?",
+    "where": "Edit Beat (bottom-up) · Save and Submit confirmation · title",
+    "notes": ""
+  },
+  "createBeat.confirm.submit.body": {
+    "text": "Visits added and updated will be held for manager's approval.",
+    "where": "Edit Beat (bottom-up) · Save and Submit confirmation · text",
+    "notes": ""
+  },
+  "createBeat.confirm.submit.cancel": {
+    "text": "Cancel",
+    "where": "Edit Beat (bottom-up) · Save and Submit confirmation · way-out button",
+    "notes": ""
+  },
+  "createBeat.confirm.submit.submit": {
+    "text": "Submit",
+    "where": "Edit Beat (bottom-up) · Save and Submit confirmation · primary button",
+    "notes": ""
+  },
+  "createBeat.toast.submitted": {
+    "text": "Changes submitted for approval",
+    "where": "Edit Beat (bottom-up) · message after Submit",
+    "notes": "The page then returns to the beat."
+  },
+  "createBeat.toast.updated": {
+    "text": "Beat updated successfully",
+    "where": "Edit Beat (top-down) · message after Save",
+    "notes": "The page then returns to the beat."
   },
   "createBeat.map.empty": {
     "text": "Choose a rep and dates to see records",
@@ -4303,5 +4358,185 @@
     "text": "{name}, {status}",
     "where": "Live Tracking · a rep's pin on the map (screen reader)",
     "notes": "Keep {name}, {status} (filled in by the page). {name} = the rep's name; {status} = the group they are in."
+  },
+  "beatDetail.info.plannedDays": {
+    "text": "Total Planned Days",
+    "where": "bp-detail-pages",
+    "notes": ""
+  },
+  "beatDetail.info.rejectionReason": {
+    "text": "Rejection Reason",
+    "where": "bp-detail-pages",
+    "notes": ""
+  },
+  "beatDetail.info.additionalInfo": {
+    "text": "Additional Information",
+    "where": "bp-detail-pages",
+    "notes": ""
+  },
+  "beatDetail.info.section.planned": {
+    "text": "Planned Information",
+    "where": "bp-detail-pages",
+    "notes": ""
+  },
+  "beatDetail.info.section.actual": {
+    "text": "Actual Information",
+    "where": "bp-detail-pages",
+    "notes": ""
+  },
+  "distribute.modal.title.one": {
+    "text": "Distribute Beat for 1 record",
+    "where": "Distribute Beat · Distribution dialog · title",
+    "notes": "Shown when one record is picked."
+  },
+  "distribute.modal.title.other": {
+    "text": "Distribute Beat for {count} records",
+    "where": "Distribute Beat · Distribution dialog · title",
+    "notes": "Keep {count}, the number of picked records."
+  },
+  "distribute.modal.method.label": {
+    "text": "Distribution Method",
+    "where": "Distribute Beat · Distribution dialog · field label",
+    "notes": ""
+  },
+  "distribute.modal.method.equal": {
+    "text": "Equal Distribution",
+    "where": "Distribute Beat · Distribution dialog · Distribution Method option",
+    "notes": ""
+  },
+  "distribute.modal.method.equal.info": {
+    "text": "Split records evenly across all selected reps",
+    "where": "Distribute Beat · Distribution dialog · under Distribution Method",
+    "notes": "Shown while Equal Distribution is chosen."
+  },
+  "distribute.modal.method.distance": {
+    "text": "Distance Based",
+    "where": "Distribute Beat · Distribution dialog · Distribution Method option",
+    "notes": ""
+  },
+  "distribute.modal.method.distance.info": {
+    "text": "Assign records to reps within a max distance per beat",
+    "where": "Distribute Beat · Distribution dialog · under Distribution Method",
+    "notes": "Shown while Distance Based is chosen."
+  },
+  "distribute.modal.method.shift": {
+    "text": "Shift hours Based",
+    "where": "Distribute Beat · Distribution dialog · Distribution Method option",
+    "notes": ""
+  },
+  "distribute.modal.method.shift.info": {
+    "text": "Assign records to reps within their shift hours",
+    "where": "Distribute Beat · Distribution dialog · under Distribution Method",
+    "notes": "Shown while Shift hours Based is chosen."
+  },
+  "distribute.modal.maxDistance.label": {
+    "text": "Max distance per beat",
+    "where": "Distribute Beat · Distribution dialog · field label",
+    "notes": "Only for Distance Based."
+  },
+  "distribute.modal.maxDistance.unit.km": {
+    "text": "km",
+    "where": "Distribute Beat · Distribution dialog · Max distance unit",
+    "notes": ""
+  },
+  "distribute.modal.maxDistance.unit.mi": {
+    "text": "mi",
+    "where": "Distribute Beat · Distribution dialog · Max distance unit",
+    "notes": ""
+  },
+  "distribute.modal.maxDistance.error.required": {
+    "text": "Enter the maximum distance per beat.",
+    "where": "Distribute Beat · Distribution dialog · under Max distance",
+    "notes": ""
+  },
+  "distribute.modal.maxDistance.error.aboveZero": {
+    "text": "Maximum distance must be above 0.",
+    "where": "Distribute Beat · Distribution dialog · under Max distance",
+    "notes": ""
+  },
+  "distribute.modal.maxDistance.error.whole": {
+    "text": "Maximum distance must be a whole number.",
+    "where": "Distribute Beat · Distribution dialog · under Max distance",
+    "notes": ""
+  },
+  "distribute.modal.maxDistance.error.limit": {
+    "text": "Maximum distance must be {max} or less.",
+    "where": "Distribute Beat · Distribution dialog · under Max distance",
+    "notes": "Keep {max}, the largest distance allowed."
+  },
+  "distribute.modal.fallbackStart.label": {
+    "text": "Fallback Start",
+    "where": "Distribute Beat · Distribution dialog · field label",
+    "notes": ""
+  },
+  "distribute.modal.fallbackStart.placeholder": {
+    "text": "Start location",
+    "where": "Distribute Beat · Distribution dialog · Fallback Start placeholder",
+    "notes": "An Address Book entry."
+  },
+  "distribute.modal.fallbackStart.info": {
+    "text": "If not set, the company address is used as the start location.",
+    "where": "Distribute Beat · Distribution dialog · Fallback Start info tooltip",
+    "notes": ""
+  },
+  "distribute.modal.fallbackEnd.label": {
+    "text": "Fallback End",
+    "where": "Distribute Beat · Distribution dialog · field label",
+    "notes": ""
+  },
+  "distribute.modal.fallbackEnd.placeholder": {
+    "text": "End location",
+    "where": "Distribute Beat · Distribution dialog · Fallback End placeholder",
+    "notes": "An Address Book entry."
+  },
+  "distribute.modal.fallbackEnd.info": {
+    "text": "If not set, the company address is used as the end location.",
+    "where": "Distribute Beat · Distribution dialog · Fallback End info tooltip",
+    "notes": ""
+  },
+  "distribute.modal.reps.label": {
+    "text": "Select Reps",
+    "where": "Distribute Beat · Distribution dialog · field label",
+    "notes": ""
+  },
+  "distribute.modal.reps.placeholder": {
+    "text": "Select Reps",
+    "where": "Distribute Beat · Distribution dialog · Select Reps placeholder",
+    "notes": ""
+  },
+  "distribute.modal.reps.count": {
+    "text": "{count} reps selected",
+    "where": "Distribute Beat · Distribution dialog · Select Reps, with two or more picked",
+    "notes": "Keep {count}."
+  },
+  "distribute.modal.reps.error.required": {
+    "text": "Select at least one rep to distribute.",
+    "where": "Distribute Beat · Distribution dialog · under Select Reps",
+    "notes": ""
+  },
+  "distribute.modal.note": {
+    "text": "Note: If a rep hasn't set a start and end point, the fallback points above are used. If those are not set either, the company location is used.",
+    "where": "Distribute Beat · Distribution dialog · note at the bottom",
+    "notes": ""
+  },
+  "distribute.modal.cancel": {
+    "text": "Cancel",
+    "where": "Distribute Beat · Distribution dialog · footer button",
+    "notes": ""
+  },
+  "distribute.modal.distribute": {
+    "text": "Distribute",
+    "where": "Distribute Beat · Distribution dialog · footer primary button",
+    "notes": ""
+  },
+  "distribute.modal.distributing": {
+    "text": "Distributing...",
+    "where": "Distribute Beat · Distribution dialog · footer primary button while saving",
+    "notes": ""
+  },
+  "distribute.toast.submitted": {
+    "text": "{name} submitted. Beats are being generated, you will be notified once they are ready.",
+    "where": "Beats list · message after Distribute",
+    "notes": "Keep {name}, the Distribution Name."
   }
 }

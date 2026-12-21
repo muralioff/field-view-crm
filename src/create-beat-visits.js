@@ -42,6 +42,7 @@ const CbVisits = (() => {
     { name: 'Client Meeting', mins: 30 },
     { name: 'Product Sales',  mins: 30 },
     { name: 'Product Demo',   mins: 45 },
+    { name: 'Stock Check',    mins: 20 },
   ];
   const typeMins = name => (VISIT_TYPES.find(v => v.name === name) || { mins: 10 }).mins;
   /* A visit's time is typed in whole minutes, as on Beat Detail */
@@ -64,6 +65,53 @@ const CbVisits = (() => {
   ];
 
   const MAX_DAYS = 30;
+
+  /* ── Edit Beat ──────────────────────────────────────
+     create-beat.html?edit=<beat> opens the same page on a saved beat.
+     A bottom-up beat has been through approval: each visit carries the
+     manager's Approved / Rejected, and a visit that is added, changed or
+     moved to another day shows Pending Approval until the manager reviews
+     it again. Save becomes Save and Submit. A top-down beat has no
+     approval: no tags, plain Save — and so does a bottom-up beat whose
+     approval isn't complete yet (?approval=done marks it complete). Its dates start a few days from today,
+     so the beat is still upcoming whenever the prototype is opened. */
+  const EDIT_BEATS = {
+    bp003: {
+      code: 'BP - 003', back: 'bp003.html', model: 'bottomup', rep: 'Priya Nair', startIn: 3,
+      days: [
+        [['Chris Wong', 'Order Delivery', 'approved'], ['Sam Iyer', 'Gate Approval', 'approved'],
+         ['Jordan Mills', 'Shop Delivery', 'approved']],
+        [['Meena Iyer', 'Order Approval', 'approved'], ['Rahul Shah', 'Product Demo', 'rejected']],
+      ],
+    },
+    /* Beat Detail's BP-003 (beat-detail.html, opened from the beat list).
+       Its model follows Beat Detail's Top-down / Bottom-up switch, passed
+       as ?model=top|bottom; once approval is done, &rejected= and
+       &awaiting= name the visits (by visit name, | between) that aren't
+       Approved. */
+    bd003: {
+      code: 'BP - 003', back: 'beat-detail.html', model: 'topdown', rep: 'Cameron Williamson', startIn: 3,
+      days: [
+        [['Alex Newman', 'Order Delivery', 'approved', 'Contacts'], ['Jordan Smith', 'Gate Approval', 'approved', 'Contacts'],
+         ['Taylor Smith', 'Shop Delivery', 'approved', 'Leads'], ['Morgan Kite', 'Order Approval', 'approved', 'Deals']],
+        [['Priya Raman', 'Order Delivery', 'approved', 'Contacts'], ['Vikram Shah', 'Stock Check', 'approved', 'Accounts'],
+         ['Ananya Rao', 'Order Approval', 'approved', 'Contacts'], ['Nisha Kumar', 'Shop Delivery', 'approved', 'Leads'],
+         ['Rohan Mehta', 'Order Delivery', 'approved', 'Leads'], ['Sara Thomas', 'Gate Approval', 'approved', 'Deals'],
+         ['Daniel Brooks', 'Stock Check', 'approved', 'Accounts']],
+        [['Arun Menon', 'Order Approval', 'approved', 'Deals'], ['Divya Nair', 'Gate Approval', 'approved', 'Contacts']],
+      ],
+    },
+  };
+  const params = new URLSearchParams(location.search);
+  const editKey = params.get('edit');
+  const EDIT = editKey ? EDIT_BEATS[editKey.toLowerCase()] || null : null;
+  const editModel = params.get('model');
+  /* The standalone BP-003 page is an approved bottom-up beat; Beat Detail
+     says itself whether its approval is done */
+  const APPROVAL = Boolean(EDIT && (editModel ? editModel === 'bottom' && params.get('approval') === 'done'
+    : EDIT.model === 'bottomup'));
+  const namesParam = key => (params.get(key) || '').split('|').filter(Boolean);
+  const REJECTED = namesParam('rejected'), AWAITING = namesParam('awaiting');
 
   /* ── State ──────────────────────────────────────────── */
   const state = {
@@ -282,7 +330,7 @@ const CbVisits = (() => {
   }
 
   function refreshSave() {
-    const ok = ready() && state.days.some(d => d.visits.length);
+    const ok = ready() && state.days.some(d => d.visits.length) && (!EDIT || isDirty());
     const btn = $('cb-save');
     btn.disabled = !ok;
     btn.classList.toggle('enabled', ok);
@@ -359,7 +407,7 @@ const CbVisits = (() => {
             </div>
           </div>
           <ol class="cbv-visits">
-            ${day.visits.map((v, vi) => visitHtml(v, vi)).join('')}
+            ${day.visits.map((v, vi) => visitHtml(v, vi, day)).join('')}
           </ol>
           <button class="cbv-add-row" type="button" data-act="add">
             <span class="cbv-add-icon" aria-hidden="true"><img src="src/add-visit.svg" alt="" /></span>
@@ -396,7 +444,25 @@ const CbVisits = (() => {
       </div>`;
   }
 
-  function visitHtml(v, vi) {
+  /* Bottom-up edit: the manager's decision, or Pending Approval for a
+     visit that is new, changed (type, minutes, description) or on another
+     day than the one approved. Putting it back as it was brings the
+     decision back. */
+  function visitStatus(v, day) {
+    if (!APPROVAL) return null;
+    const o = v.orig;
+    if (!o) return 'pending';
+    if (v.type !== o.type || v.mins !== o.mins || v.desc !== o.desc || isoDate(day.date) !== o.date) return 'pending';
+    return o.status;
+  }
+  const STATUS_KEY = {
+    approved: 'createBeat.visit.status.approved',
+    rejected: 'createBeat.visit.status.rejected',
+    pending: 'createBeat.visit.status.pending',
+  };
+
+  function visitHtml(v, vi, day) {
+    const status = visitStatus(v, day);
     return `
       <li class="cbv-visit" data-visit="${vi}">
         <button class="cbv-drag" type="button" data-act="move"
@@ -410,6 +476,7 @@ const CbVisits = (() => {
             <!-- Minutes, typed: the visit type's duration to start with -->
             <input class="cbv-mins" type="text" inputmode="numeric" maxlength="3" autocomplete="off"
                    value="${v.mins}" aria-label="${esc(t('createBeat.visit.duration.ariaLabel', { name: v.name, value: timeLabel(v) }))}" />
+            ${status ? `<span class="cbv-vtag is-${status}">${esc(t(STATUS_KEY[status]))}</span>` : ''}
           </div>
         </div>
         <div class="cbv-visit-acts">
@@ -432,7 +499,7 @@ const CbVisits = (() => {
       TimePicker.create(host, {
         value: day.at,
         ariaLabel: t('createBeat.day.startTime.ariaLabel', { value: day.at }),
-        onChange(display) { day.at = display; },
+        onChange(display) { day.at = display; refreshSave(); },
       });
       startPickers.set(day, host);
     }
@@ -1305,7 +1372,7 @@ const CbVisits = (() => {
       /* Records are not tied to a rep, so a new rep keeps every visit,
          day and setting. Whether the new rep can take those dates is
          checked when the beat is saved, on the server. */
-      onPick(rep) { if (rep !== state.rep) applyRep(rep); },
+      onPick(rep) { if (!EDIT && rep !== state.rep) applyRep(rep); },
     });
   }
 
@@ -1371,8 +1438,10 @@ const CbVisits = (() => {
     /* Cancel: straight back to the beat list, unless there is something
        to lose — then a Discard changes confirmation first */
     $('cb-cancel').addEventListener('click', () => {
-      const leave = () => { window.location.href = 'beat-list.html'; };
-      if (!state.days.some(d => d.visits.length) && !state.picked.length) { leave(); return; }
+      const leave = () => { window.location.href = EDIT ? EDIT.back : 'beat-list.html'; };
+      const nothingToLose = EDIT ? !isDirty() && !state.picked.length
+        : !state.days.some(d => d.visits.length) && !state.picked.length;
+      if (nothingToLose) { leave(); return; }
       confirmDialog({
         title: t('createBeat.confirm.leave.title'),
         body: `<p>${esc(t('createBeat.confirm.leave.body'))}</p>`,
@@ -1392,10 +1461,93 @@ const CbVisits = (() => {
         toast(t('createBeat.toast.emptyDays'), null, 'error');
         return;
       }
+      if (EDIT) { saveEdit(); return; }
       resetPage();
       toast(t('createBeat.toast.saved'));
     });
+    if (EDIT) loadEdit();
     render();
+  }
+
+  /* ── Edit Beat: load, change tracking, Save and Submit ── */
+  /* Everything Save would send, as one string: the page has changes when
+     it differs from what was loaded */
+  let baseline = null;
+  const snapshot = () => JSON.stringify(state.days.map(d => [isoDate(d.date), d.from, d.at, d.to, d.manual,
+    d.visits.map(v => [v.seq, v.type, v.mins, v.desc])]));
+  const isDirty = () => baseline != null && snapshot() !== baseline;
+
+  function loadEdit() {
+    document.body.classList.add('cb-is-edit');
+    const title = document.querySelector('.cb-title');
+    title.dataset.t = 'createBeat.header.editTitle';
+    title.dataset.tVarBeat = EDIT.code;
+    if (APPROVAL) $('cb-save').dataset.t = 'createBeat.header.saveSubmit';
+    Strings.apply(document.querySelector('.cb-header'));
+    document.title = `${title.textContent} — Beat Planner`;
+
+    /* The beat's owner: shown, not changed here */
+    state.rep = EDIT.rep;
+    const val = $('cb-rep-value');
+    val.textContent = EDIT.rep;
+    val.classList.remove('cb-placeholder');
+    val.removeAttribute('data-t');
+    const repBox = $('cb-assign-rep');
+    repBox.classList.add('is-disabled');
+    repBox.setAttribute('aria-disabled', 'true');
+    repBox.tabIndex = -1;
+    setDurationLocked(false);
+
+    const start = addDays(today(), EDIT.startIn);
+    const end = addDays(start, EDIT.days.length - 1);
+    $('cb-start-date').value = isoDate(start);
+    $('cb-end-date').value = isoDate(end);
+    limitDates();
+    state.start = start;
+    state.end = end;
+    buildDays();
+
+    /* Each visit sits on a prototype record of its module (Accounts has
+       none here, so it borrows Vendors') */
+    const used = new Set();
+    const recordFor = module => {
+      const m = CB_RECORDS.some(r => r.module === module) ? module : 'Vendors';
+      const rec = CB_RECORDS.find(r => r.module === m && !used.has(r));
+      used.add(rec);
+      return rec;
+    };
+    EDIT.days.forEach((visits, di) => {
+      const day = state.days[di];
+      visits.forEach(([name, type, status, module = 'Contacts']) => {
+        const v = makeVisit(recordFor(module), type);
+        v.name = visitName({ label: name });
+        v.module = module;
+        if (REJECTED.includes(v.name)) status = 'rejected';
+        else if (AWAITING.includes(v.name)) status = 'pending';
+        v.orig = { type: v.type, mins: v.mins, desc: v.desc, date: isoDate(day.date), status };
+        day.visits.push(v);
+      });
+    });
+    baseline = snapshot();
+  }
+
+  function saveEdit() {
+    const done = () => {
+      baseline = snapshot();
+      refreshSave();
+      toast(t(APPROVAL ? 'createBeat.toast.submitted' : 'createBeat.toast.updated'));
+      /* Back to the beat once the message has been seen */
+      setTimeout(() => { window.location.href = EDIT.back; }, 1500);
+    };
+    if (!APPROVAL) { done(); return; }
+    confirmDialog({
+      title: t('createBeat.confirm.submit.title'),
+      body: `<p>${esc(t('createBeat.confirm.submit.body'))}</p>`,
+      actions: [
+        { label: t('createBeat.confirm.submit.cancel'), run() {} },
+        { label: t('createBeat.confirm.submit.submit'), primary: true, run: done },
+      ],
+    });
   }
 
   return { init };
