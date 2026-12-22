@@ -2400,8 +2400,8 @@
     "notes": ""
   },
   "createBeat.day.addVisit": {
-    "text": "Add Visit",
-    "where": "Create Beat · day card · link and button",
+    "text": "Add Visits",
+    "where": "Create Beat · day card · link and button (opens the records list)",
     "notes": ""
   },
   "createBeat.day.at": {
@@ -4564,11 +4564,6 @@
     "where": "Create Beat · map · drawing tools group (screen reader name)",
     "notes": ""
   },
-  "createBeat.map.tool.rectangle": {
-    "text": "Rectangle",
-    "where": "Create Beat · map · drawing tool button (screen reader name and hint)",
-    "notes": ""
-  },
   "createBeat.map.tool.lasso": {
     "text": "Lasso",
     "where": "Create Beat · map · drawing tool button (screen reader name and hint)",
@@ -4577,11 +4572,6 @@
   "createBeat.map.tool.delete": {
     "text": "Delete shape",
     "where": "Create Beat · map · removes the drawn shape (screen reader name and hint)",
-    "notes": ""
-  },
-  "createBeat.map.tool.rectHint": {
-    "text": "Drag a rectangle around pins to select them",
-    "where": "Create Beat · map · hint while the Rectangle tool is on",
     "notes": ""
   },
   "createBeat.lasso.ariaLabel": {

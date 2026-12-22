@@ -310,7 +310,7 @@ const CbVisits = (() => {
     /* The map's empty state: a dimmed map and one line saying why. Its
        controls wait too. */
     $('cbv-map-empty').hidden = show;
-    ['cb-rect', 'cb-lasso', 'cb-locate', 'zoom-in', 'zoom-out', 'cb-layers'].forEach(id => { $(id).disabled = !show; });
+    ['cb-lasso', 'cb-locate', 'zoom-in', 'zoom-out', 'cb-layers'].forEach(id => { $(id).disabled = !show; });
     $('cb-shape-del').disabled = !show || !shape;
     if (!show && (lassoOn || shape)) setLassoOff();
     /* Days already built stay on screen, greyed, while a date is being
@@ -386,7 +386,7 @@ const CbVisits = (() => {
       body = `
         <div class="cbv-day-empty">
           <span>${esc(t('createBeat.day.empty'))}</span>
-          <button class="cbv-link" type="button" data-act="add">${esc(t('createBeat.day.addVisit'))}</button>
+          <button class="cbv-link" type="button" data-act="pick">${esc(t('createBeat.day.addVisit'))}</button>
         </div>`;
     } else if (open) {
       const from = address(day.from), to = address(day.to);
@@ -410,7 +410,7 @@ const CbVisits = (() => {
           <ol class="cbv-visits">
             ${day.visits.map((v, vi) => visitHtml(v, vi, day)).join('')}
           </ol>
-          <button class="cbv-add-row" type="button" data-act="add">
+          <button class="cbv-add-row" type="button" data-act="pick">
             <span class="cbv-add-icon" aria-hidden="true"><img src="src/add-visit.svg" alt="" /></span>
             <span class="cbv-link-text">${esc(t('createBeat.day.addVisit'))}</span>
           </button>
@@ -581,11 +581,16 @@ const CbVisits = (() => {
           if (state.open.has(i)) state.open.delete(i);
           else { state.open.add(i); state.selected = i; }
           break;
-        case 'add':
+        /* Add Visits — on an empty day or under a day's visits — opens the
+           records list, nothing ticked yet: the map page's records to
+           tick, as after a pin click */
+        case 'pick':
+          if (pickingBlocked()) return;
           state.selected = i;
           state.open.add(i);
+          state.picked = [];
+          state.view = 'picked';
           render();
-          openModal('add', i);
           return;
         case 'edit': openModal('edit', i, v); return;
         case 'remove': {
@@ -1250,63 +1255,150 @@ const CbVisits = (() => {
   }
 
   /* ── Map: pins, tooltip, lasso ─────────────────────── */
-  const pinImg = src => { const img = new Image(); img.onload = () => fieldMap.draw(); img.src = src; return img; };
-  let PIN;
-  const PIN_W = 24, PIN_H = 34.2857;
+  /* Soft pin (map-pins/soft-pin-svg, from the Figma "pins ref" files):
+     drawn from its 48 × 64 path, head centre 24,31, point at 24,60.4.
+     Two sizes so the chosen ones scan at a glance: a plain record's body
+     is 22 px across, a selected or planned one (any day) 28 px — the
+     map's hit box. */
+  const SOFT_PIN = new Path2D('M24.0045 9.91016C35.6017 9.91183 45.0025 19.2553 45.0025 30.8933C45.2136 39.4007 40.2147 44.3318 35.5428 48.9405C34.7682 49.7044 34.0026 50.4595 33.2714 51.2207C30.6049 53.9956 28.2898 56.7285 26.6404 58.7685C25.3049 60.4204 22.7042 60.4204 21.3686 58.7685C19.7192 56.7285 17.404 53.9956 14.7376 51.2207C14.0064 50.4595 13.2409 49.7044 12.4664 48.9405C7.79436 44.3318 2.79535 39.4007 3.00646 30.8933C3.00646 19.2553 12.4073 9.91183 24.0045 9.91016Z');
+  const PIN_K = 28 / 42;                     // path units → screen px: selected / planned
+  const PIN_K_OFF = 22 / 42;                 // a plain record, smaller
+  const PIN_TIP = 60.4;                      // the point, in path units
+  const PIN_H = (PIN_TIP - 9.9) * PIN_K;     // body height on screen, for the tooltip (planned pins)
+  const PIN_INK = '#4F5BEF', PIN_RING = '#D0D3F4', PIN_DISC = '#DEE0FE';
+  const PIN_NUM = 18;                        // day number, in path units: digits ~13 tall
 
-  /* Unselected (blue outline, blue dot) · Selected — ticked in Records
-     selected (purple, ring) · Selected, current day (purple, its number)
-     · Selected, other day (lighter purple, ring) */
+  /* Record (white, indigo edge, dot) · Selected — ticked in Records
+     selected (indigo, lavender outer ring, white disc, dot) · Planned on
+     the selected day (indigo, white disc, its number) · Planned on another
+     day (white, indigo edge, lavender disc, indigo number) */
   function pinState(rec) {
     if (state.view === 'picked' && state.picked.some(p => p.rec === rec && p.checked)) return { kind: 'picked' };
-    const day = curDay();
-    if (day) {
-      const n = day.visits.findIndex(v => v.rec === rec);
-      if (n > -1) return { kind: 'current', n: n + 1 };
-    }
-    if (state.days.some(d => onDay(d, rec))) return { kind: 'other' };
+    /* A planned pin carries its day's number — every Day 1 pin reads 1,
+       every Day 2 pin 2. The selected day's pins are full purple; other
+       days' are lighter. A record on several days shows the selected day,
+       else its first day. */
+    if (curDay() && onDay(curDay(), rec)) return { kind: 'current', n: state.selected + 1 };
+    const other = state.days.findIndex(d => onDay(d, rec));
+    if (other > -1) return { kind: 'other', n: other + 1 };
     return { kind: 'off' };
+  }
+
+  /* Pin motion. Hovering a pin grows it to 105% around its point;
+     hovering its row on the left (a visit in a day card, a record in the
+     records list) makes the pin hop once so the eye finds it. */
+  const PIN_HOVER = 1.05, GROW_MS = 120, HOP_MS = 560, HOP_PX = 7;
+  const motion = new Map();      // rec → { s: scale now, to: target scale, hop: start time }
+  let motionFrame = 0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function animatePins() {
+    if (motionFrame) return;
+    let last = performance.now();
+    const step = now => {
+      const dt = now - last; last = now;
+      let busy = false;
+      motion.forEach((m, rec) => {
+        if (m.s !== m.to) {
+          const d = (PIN_HOVER - 1) * dt / GROW_MS;
+          m.s = m.to > m.s ? Math.min(m.to, m.s + d) : Math.max(m.to, m.s - d);
+          busy = true;
+        }
+        if (m.hop != null) { if (now - m.hop >= HOP_MS) m.hop = null; else busy = true; }
+        if (m.s === 1 && m.to === 1 && m.hop == null) motion.delete(rec);
+      });
+      fieldMap.draw();
+      motionFrame = busy ? requestAnimationFrame(step) : 0;
+    };
+    motionFrame = requestAnimationFrame(step);
+  }
+  const pinMotion = rec => motion.get(rec) || (motion.set(rec, { s: 1, to: 1, hop: null }), motion.get(rec));
+  let grownPin = null;
+  function growPin(rec) {
+    if (rec === grownPin) return;
+    if (grownPin) pinMotion(grownPin).to = 1;
+    grownPin = rec;
+    if (rec) pinMotion(rec).to = PIN_HOVER;
+    if (reduceMotion.matches) motion.forEach(m => { m.s = m.to; });
+    animatePins();
+  }
+  function hopPin(rec) {
+    if (!rec || reduceMotion.matches || !ready()) return;
+    pinMotion(rec).hop = performance.now();
+    animatePins();
+  }
+  /* A hop: up and down, then a smaller bounce — its lift in screen px */
+  function hopLift(m) {
+    if (!m || m.hop == null) return 0;
+    const t = (performance.now() - m.hop) / HOP_MS;
+    if (t >= 1) return 0;
+    return t < 0.62 ? HOP_PX * Math.sin(Math.PI * t / 0.62) : HOP_PX * 0.3 * Math.sin(Math.PI * (t - 0.62) / 0.38);
   }
 
   function drawPin(ctx, pin, { x, tipY, scale }) {
     /* No pins until the rep and the dates are chosen */
     if (!ready()) return;
     const s = pinState(pin);
-    const w = PIN_W / scale, h = PIN_H / scale;
-    const top = tipY - h;
+    const m = motion.get(pin);
+    const k = (s.kind === 'off' ? PIN_K_OFF : PIN_K) / scale * (m ? m.s : 1);
+    tipY -= hopLift(m) / scale;
+    const hollow = s.kind === 'off' || s.kind === 'other';
+    const edge = PIN_INK;
+    const dot = (cx, cy, r, fill) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
     ctx.save();
-    if (s.kind === 'other') ctx.globalAlpha *= 0.8;
-    const img = s.kind === 'off' ? PIN.off : PIN.on;
-    if (img.complete) ctx.drawImage(img, x - w / 2, top, w, h);
-    ctx.beginPath();
+    /* Into the pin's own 48 × 64 units, its point on the record */
+    ctx.translate(x - 24 * k, tipY - PIN_TIP * k);
+    ctx.scale(k, k);
+    ctx.lineJoin = 'round';
+    /* Selected: a lavender ring outside the white edge */
+    if (s.kind === 'picked') { ctx.strokeStyle = PIN_RING; ctx.lineWidth = 6; ctx.stroke(SOFT_PIN); }
+    /* Body, with a soft shadow so it lifts off street and satellite alike */
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 1;
+    ctx.fillStyle = hollow ? '#fff' : PIN_INK;
+    ctx.fill(SOFT_PIN);
+    ctx.restore();
+    ctx.strokeStyle = hollow ? edge : '#fff';
+    ctx.lineWidth = s.kind === 'off' ? 3.2 : 3;
+    ctx.stroke(SOFT_PIN);
     if (s.kind === 'off') {
-      ctx.arc(x, top + 12 / scale, 6 / scale, 0, Math.PI * 2);
-      ctx.fillStyle = '#5464f2';
-      ctx.fill();
-    } else if (s.kind === 'current') {
-      ctx.arc(x, top + 12 / scale, 8.25 / scale, 0, Math.PI * 2);
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5 / scale;
-      ctx.stroke();
-      ctx.fillStyle = '#fff';
-      ctx.font = `600 ${(s.n > 9 ? 11 : 14) / scale}px 'Zoho Puvi', sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(s.n), x, top + 12.5 / scale);
+      dot(24, 31, 7, PIN_INK);
+    } else if (s.kind === 'picked') {
+      dot(24.1, 30.8, 9.65, '#fff');
+      dot(24.1, 30.8, 4.565, PIN_INK);
     } else {
-      ctx.arc(x, top + 12 / scale, 6 / scale, 0, Math.PI * 2);
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2 / scale;
-      ctx.stroke();
+      /* soft-pin-day 1 / next 1 — the selected day: indigo pin, white
+         disc, indigo number. soft-pin-day 2 — another day: white pin,
+         indigo edge, lavender disc with a faint inner shadow, indigo
+         number. One number size for 1 and 99 alike. */
+      if (s.kind === 'current') {
+        dot(24, 31, 15, '#fff');
+      } else {
+        dot(24, 31, 15, PIN_DISC);
+        /* Inner shadow: a ring just outside the disc, clipped to it, so
+           only its blur falls inside */
+        ctx.save();
+        ctx.beginPath(); ctx.arc(24, 31, 15, 0, Math.PI * 2); ctx.clip();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+        ctx.shadowBlur = 2;
+        ctx.beginPath(); ctx.arc(24, 31, 17, 0, Math.PI * 2);
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = PIN_INK;
+      ctx.font = `700 ${PIN_NUM}px 'Zoho Puvi', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(String(s.n), 24, 36.65);
     }
     ctx.restore();
   }
 
-  /* The drawing tools: Rectangle and Lasso. The shape, in world points,
-     stays on the map — under the pins — until a new shape replaces it or
-     Delete shape takes it away. */
-  let shape = null;          // [[x, y], …] the drawn shape (a rectangle is its 4 corners)
-  let tool = null;           // 'rect' | 'lasso' | null
+  /* The lasso. The shape, in world points, stays on the map — under the
+     pins — until a new shape replaces it or Delete shape takes it away. */
+  let shape = null;          // [[x, y], …] the drawn shape
+  let tool = null;           // 'lasso' | null
   let lassoOn = false;       // a drawing tool is on (the map draws instead of panning)
   let setLassoOff = () => {};
   function drawLasso(ctx, scale) {
@@ -1334,8 +1426,9 @@ const CbVisits = (() => {
   };
 
   function wireMap() {
-    PIN = { off: pinImg('src/create-beat/pin-off.svg'), on: pinImg('src/distribute/pin-selected.svg') };
     fieldMap.setPinRenderer(drawPin);
+    /* Pin numbers use Zoho Puvi: redraw once it has loaded */
+    document.fonts?.load("700 15px 'Zoho Puvi'").then(() => fieldMap.draw(), () => {});
     /* The selected day's visits keep their pins whatever the module menu,
        the Filter or the page shows; other days' visits show only where the
        toolbar shows them. Switching the selected day swaps them. Pins drawn,
@@ -1348,8 +1441,26 @@ const CbVisits = (() => {
       const extra = day.visits.map(v => v.rec).filter(r => r && r.x != null && !pins.includes(r));
       return extra.length ? pins.concat(extra) : pins;
     };
+    /* The bigger selected / planned pins draw over the small plain ones,
+       and win the click where they overlap */
+    const visible = fieldMap._visiblePins;
+    const byWeight = pins => {
+      if (!ready()) return pins;
+      const off = [], on = [];
+      pins.forEach(p => (pinState(p).kind === 'off' ? off : on).push(p));
+      return off.concat(on);
+    };
     const drawPins = fieldMap._drawPins.bind(fieldMap);
-    fieldMap._drawPins = () => { drawLasso(fieldMap.ctx, fieldMap.scale); drawPins(); };
+    fieldMap._drawPins = () => {
+      drawLasso(fieldMap.ctx, fieldMap.scale);
+      fieldMap._visiblePins = () => byWeight(visible());
+      try { drawPins(); } finally { fieldMap._visiblePins = visible; }
+    };
+    const pinAtScreen = fieldMap.pinAtScreen.bind(fieldMap);
+    fieldMap.pinAtScreen = (mx, my) => {
+      fieldMap._visiblePins = () => byWeight(visible()).reverse();
+      try { return pinAtScreen(mx, my); } finally { fieldMap._visiblePins = visible; }
+    };
 
     const canvas = fieldMap.canvas;
     const area = $('map-area');
@@ -1372,12 +1483,15 @@ const CbVisits = (() => {
     /* Before a rep and dates: the locked map says what is missing */
     $('cbv-map-empty').addEventListener('click', () => toast(t('createBeat.toast.pickLocked'), null, 'warning'));
 
-    /* Hover: the visit a pin already is, on whichever day */
+    /* Hover: the visit a pin already is, on whichever day. The card waits
+       until the pointer rests on a pin (HOVER_DELAY), so sweeping across
+       pins doesn't flash it; once a card is up, moving to the next pin
+       swaps it straight away. */
     const tip = $('cbv-pin-tip');
-    canvas.addEventListener('mousemove', e => {
-      const pin = !fieldMap.isDragging && !lassoOn ? pinAt(e) : null;
-      canvas.classList.toggle('cbv-over-pin', Boolean(pin) && ready());
-      const at = pin ? pinVisit(pin) : null;
+    const HOVER_DELAY = 350;
+    let hoverPin = null, hoverTimer = 0;
+    const showTip = pin => {
+      const at = pinVisit(pin);
       if (!at) { tip.hidden = true; return; }
       tip.innerHTML = `
         <p class="cbv-tip-title">${esc(t('createBeat.tooltip.title', { day: dayLabel(at.i), name: at.v.name }))}</p>
@@ -1387,12 +1501,48 @@ const CbVisits = (() => {
       const [sx, sy] = fieldMap.worldToScreen(pin.x, pin.y);
       tip.style.left = `${sx - 39}px`;
       tip.style.top = `${sy - PIN_H - tip.offsetHeight - 10}px`;
+    };
+    const hideTip = () => { clearTimeout(hoverTimer); hoverPin = null; tip.hidden = true; };
+    canvas.addEventListener('mousemove', e => {
+      const pin = !fieldMap.isDragging && !lassoOn ? pinAt(e) : null;
+      canvas.classList.toggle('cbv-over-pin', Boolean(pin) && ready());
+      growPin(pin && ready() ? pin : null);
+      const target = pin && pinVisit(pin) ? pin : null;
+      if (!target) { hideTip(); return; }
+      if (target === hoverPin) return;               // still resting on the same pin
+      clearTimeout(hoverTimer);
+      hoverPin = target;
+      if (!tip.hidden) { showTip(target); return; }  // a card is up: swap now
+      hoverTimer = setTimeout(() => { if (hoverPin === target && !lassoOn) showTip(target); }, HOVER_DELAY);
     });
-    canvas.addEventListener('mouseleave', () => { tip.hidden = true; });
-    canvas.addEventListener('mousedown', () => { tip.hidden = true; });
+    canvas.addEventListener('mouseleave', () => { hideTip(); growPin(null); });
 
-    /* ── Drawing tools: Rectangle, Lasso, Delete shape ── */
-    const btns = { rect: $('cb-rect'), lasso: $('cb-lasso') };
+    /* Hovering a row on the left hops its pin */
+    let hoveredRow = null, rowHopTimer = 0;
+    const ROW_HOP_DELAY = 600;
+    $('cb-panel').addEventListener('mouseover', e => {
+      const row = e.target.closest('.cbv-visit, .cbv-pick');
+      if (row === hoveredRow) return;
+      hoveredRow = row;
+      if (!row) return;
+      let rec = null;
+      if (row.matches('.cbv-pick')) rec = CB_RECORDS[Number(row.dataset.id)];
+      else {
+        const day = state.days[Number(row.closest('.cbv-day').dataset.day)];
+        const v = day && day.visits[Number(row.dataset.visit)];
+        rec = v && v.rec;
+      }
+      /* Only once the pointer rests on the row: scrolling the list slides
+         rows under a still pointer, and those passes shouldn't hop pins */
+      clearTimeout(rowHopTimer);
+      if (rec && fieldMap._visiblePins().includes(rec)) rowHopTimer = setTimeout(() => { if (hoveredRow === row) hopPin(rec); }, ROW_HOP_DELAY);
+    });
+    $('cb-panel').addEventListener('mouseleave', () => { hoveredRow = null; clearTimeout(rowHopTimer); });
+    $('cb-panel').addEventListener('scroll', () => clearTimeout(rowHopTimer), true);
+    canvas.addEventListener('mousedown', hideTip);
+
+    /* ── Drawing tools: Lasso, Delete shape ── */
+    const btns = { lasso: $('cb-lasso') };
     const delBtn = $('cb-shape-del');
     const hint = $('cbv-lasso-hint');
     const syncDel = () => { delBtn.disabled = !shape || !ready(); };
@@ -1405,7 +1555,6 @@ const CbVisits = (() => {
       });
       canvas.classList.toggle('cbv-lasso-mode', lassoOn);
       hint.hidden = !next;
-      if (next) hint.textContent = t(next === 'rect' ? 'createBeat.map.tool.rectHint' : 'createBeat.lasso.hint');
       tip.hidden = true;
     };
     Object.entries(btns).forEach(([k, b]) => b.addEventListener('click', () => setTool(tool === k ? null : k)));
@@ -1429,8 +1578,7 @@ const CbVisits = (() => {
     window.addEventListener('mousemove', e => {
       if (!drawing) return;
       const pt = fieldMap.screenToWorld(...local(e));
-      if (tool === 'rect') shape = [start, [pt[0], start[1]], pt, [start[0], pt[1]]];
-      else shape.push(pt);
+      shape.push(pt);
       fieldMap.draw();
     });
     window.addEventListener('mouseup', () => {

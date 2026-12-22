@@ -966,16 +966,17 @@ body {
   flex: 1;
   min-width: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 20px;
   color: var(--text-base);
   white-space: nowrap;
 }
-.cbv-day-title .dot { color: #9c9ca6; }
-.cbv-day-title .date { color: var(--text-label); }
+/* "Day N" is bold; the bullet and date keep their semibold */
+.cbv-day-title .dot { color: #9c9ca6; font-weight: 600; }
+.cbv-day-title .date { color: var(--text-label); font-weight: 600; }
 
 .cbv-day-count { flex-shrink: 0; font-size: 13px; line-height: 18px; color: var(--text-base); white-space: nowrap; }
-.cbv-day.is-open .cbv-day-count { padding-right: 6px; font-size: 14px; line-height: 20px; }
+.cbv-day.is-open .cbv-day-count { font-size: 14px; line-height: 20px; }
 
 /* Blue Ghost Btn (Preview) */
 .cbv-ghost {
@@ -1893,3 +1894,13 @@ body.cb-is-edit .cbv-visit-acts { opacity: 1; }
 /* The row that was clicked slides above the others */
 .cbv-pick.is-moving { z-index: 2; box-shadow: 0 2px 8px rgba(49, 57, 73, 0.15); }
 @media (prefers-reduced-motion: reduce) { .cbv-pick { transition: none !important; } }
+
+/* The pin hover card eases in once the pointer has rested on a pin */
+.cbv-pin-tip:not([hidden]) { animation: cbv-tip-in 120ms ease-out; }
+@keyframes cbv-tip-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cbv-pin-tip:not([hidden]) { animation: none; } }
+
+/* Open or folded, a day card's right-hand items share one edge: the visit
+   count and Preview's text end at the card's content edge (Preview keeps
+   its padded hit area, pulled out past that edge) */
+.cbv-stop-end .cbv-ghost { margin-right: -12px; }

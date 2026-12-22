@@ -26,7 +26,7 @@ lookup) and `src/time-picker.js` (time component). All copy is in content keys (
 | First state | Only **Assign Rep** works. Beat Duration is locked. The map is dimmed, shows no pins and its controls are off |
 | Dates | Browser date pickers. No past start; at most **30 days** counting the start. A first start date fills the end with the same date |
 | Days | One card per calendar date. One day is always **selected**; any number can be **open** |
-| Adding visits | Click a pin, lasso pins, or **Add Visit**. Picks go to a selection panel first, then to the selected day |
+| Adding visits | Click a pin, lasso pins, or **Add Visits**. Picks go to a selection panel first, then to the selected day |
 | A visit row | Number · name • module · visit type • minutes box · edit · remove. Drag handle on hover |
 | Reordering | Drag (within a day or across days) or ↑ / ↓ on the handle. A moved visit lands with a yellow fade |
 | Order flag | **Maintain Visit order** checkbox on days with 2+ visits. Ticked = the route isn't optimized on save |
@@ -111,7 +111,7 @@ The page opens in this state and unlocks step by step:
 - Centred pill: white, border `1px #e2e4ee`, radius 100px, `padding 7px 16px`, 13px / 18px, label
   colour, text "Choose a rep and dates to see records".
 - Map pins are **not drawn**.
-- Map controls — Rectangle, Lasso, Delete shape, locate, zoom in, zoom out, Layers — are
+- Map controls — Lasso, Delete shape, locate, zoom in, zoom out, Layers — are
   **disabled**: opacity 0.45, not-allowed cursor, no clicks.
 - Clicking the locked map shows a warning message: "Choose a rep and the beat dates before adding
   visits." 
@@ -203,7 +203,7 @@ One card per date, 15px apart, under the heading "Visits Information" (14px / 60
 |---|---|
 | Chevron | Shared day chevron: 12×6 triangle, 24×24 hit area (6px padding, −6px margin), radius 4. Points right when folded, down when open; rotates in 0.18s. Hover fill `rgba(97,110,136,0.12)`. Focus ring `2px #5464f2` |
 | Alignment | The chevron's centre sits on the **timeline rail** (§6.4): 14px into the card's content. The title starts 16px after that centre |
-| Title | "Day 1" 14px / 600 base · " • " `#9c9ca6` · "4 May" label colour |
+| Title | "Day 1" 14px / 700 base · " • " `#9c9ca6` 14px / 600 · "4 May" label colour 14px / 600 |
 | Count | Right edge, 14px / 400 base: "1 visit" / "4 visits"; nothing when the day is empty |
 
 ### 6.3 Open / fold / select rules
@@ -213,7 +213,7 @@ One card per date, 15px apart, under the heading "Visits Information" (14px / 60
 | Anywhere on the card | Opens **and** selects it | Selects it (stays open) | Nothing |
 | The chevron | Opens and selects it | Folds it | Folds it; **it stays selected** |
 | A control inside (dropdown, minutes, edit, remove, time) | — | Does only that control's action; does not select | Same |
-| Add Visit | — | Selects the day, then opens the dialog | Opens the dialog |
+| Add Visits | — | Selects the day, then opens the records list | Opens the records list |
 
 - A day is **always** selected (Day 1 at first). Folding never removes the selection.
 - Several days may be open at once (no accordion).
@@ -227,24 +227,27 @@ One card per date, 15px apart, under the heading "Visits Information" (14px / 60
 ①  Vikram Reddy Visit • Contacts             ← visits (§7)
    Order Delivery • [ 10 ]
 ②  …
-⊕  Add Visit
+⊕  Add Visits
 ◉  [Office ▾]                      Preview   ← end
    123 Maple Street, Springfield, IL 62…
 ☑  Maintain Visit order ⓘ                    ← order strip (§8), 2+ visits only
 ```
 
 - **Timeline rail**: 1px `#d6d6e3`, 13.5px from the content's left edge, from the start icon's
-  centre to the end icon's centre. Icons, numbers and the Add Visit circle sit **above** it.
+  centre to the end icon's centre. Icons, numbers and the Add Visits circle sit **above** it.
 - **Start / end icons**: 28px circles, white, border `1px #edf0f4`, 16px location icon
   (green start, red end). Icon to text: 14px.
 - **Start row**: `padding-top 8px`; address dropdown (93px) · "at" (14px label colour) · start
   time; address line under it, 14px / 20px label colour, 6px gap, 6px bottom padding.
 - **End row**: `padding 14px 0 6px`; address dropdown (93px); address line on one line with
   ellipsis; Preview at the right, bottom-aligned, 81px wide (§6.7).
-- **Add Visit row**: `padding 8px 0`; 28px circle, dashed `1px #abb3ff`, 12px blue plus; 16px gap;
-  "Add Visit" 14px / 500 blue, underline on hover. Opens the Add Visit dialog for that day.
+- **Add Visits row**: `padding 8px 0`; 28px circle, dashed `1px #abb3ff`, 12px blue plus; 16px gap;
+  "Add Visits" 14px / 500 blue, underline on hover. Opens the Records selected panel (§9.5) for that
+  day, nothing ticked.
 - **Empty open day** (no visits): 72px high, centred, 14px label colour:
-  "Pick records on the map or" + link "Add Visit".
+  "Pick records on the map or" + link "Add Visits". The link opens the **Records selected panel**
+  (§9.5) for that day with nothing ticked — the map page's records listed unticked, as if a pin had
+  been clicked. The "Add Visits" row under a day's visits does the same.
 
 ### 6.5 Address dropdowns (start / end)
 
@@ -365,6 +368,11 @@ optimization happens **only on save**, and skips days whose flag is on: those ke
 
 ### 9.1 Pins
 
+- Placement (prototype): pins sit on streets across the **whole map**. Each page of 50 records is
+  spread out on its own — every next pin takes the farthest of 16 random street points from the
+  pins already placed — so pins don't overlap. Street points come from `src/street-points.js`
+  (made by `tools/street_points.py`). In the product, pins sit at each record's real location.
+
 - Pins appear only once the rep and dates are valid (§3). One colour for every module.
 - Which records have pins: the toolbar's module, Filter and page decide (toolbar spec), **plus
   every visit of the selected day**, whatever its module, Filter match or page. Selecting another
@@ -373,19 +381,32 @@ optimization happens **only on save**, and skips days whose flag is on: those ke
   not counted). Example: Day 1 has 3 Deals and 2 Leads visits; with Deals in the module menu the map
   shows the Deals records plus Day 1's 2 Leads pins; selecting Day 2 hides those 2.
 - Hover cards, clicks and the lasso work on exactly the pins drawn.
-- Size 24 × 34.29px at every zoom level; the tip marks the location. Hit area 28px wide.
+- **Two sizes**, the same at every zoom level; the tip marks the location. A plain record (Unselected)
+  is **22px** across the body; every chosen pin — ticked in Records selected, planned on the selected
+  day or on another day — is **28px**, so the chosen ones scan at a glance. The bigger pins draw over
+  the small ones and win the hover and click where they overlap. Hit area 28px wide.
+- **Pin motion:** hovering a pin grows it to **105%** around its point (120ms) and back on leaving.
+  Hovering a row on the left — a visit in a day card or a record in the Records selected panel —
+  after the pointer **rests on the row for 600ms** (so scrolling the list doesn't set pins off),
+  makes that row's pin **hop** once (about 7px up and down, then a 2px bounce; 560ms in all) so
+  the eye finds it; nothing if the pin isn't on the map. No motion with reduced motion turned on.
 
 | State | When | Look |
 |---|---|---|
 | Unselected | Not on any day, not picked | White pin, `#5464F2` outline, 12px `#5464f2` dot |
 | Selected | Ticked in the Records selected panel (only while it is open) | `#C35BF4` pin, 14px white ring (2px) |
-| Selected, current day | On the **selected** day | `#C35BF4` pin, 18px white ring (1.5px), the visit's number in white 14px / 600 (11px when 10+) |
-| Selected, other day | On another day only | As Selected, at 80% opacity |
+| Selected, current day | On the **selected** day | `#C35BF4` pin, 18px white ring (1.5px), the **day's number** in white 14px / 600 (11px when 10+) — every Day 1 pin reads 1, every Day 2 pin 2 |
+| Selected, other day | On another day only | White pin, indigo edge (as Unselected), that day's number in indigo 700 instead of the dot — a record on several days shows its first day |
+
+Pins don't show the visit order; the order lives in the day card's list.
 
 Priority when several apply: Selected (panel) → current day → other day → unselected.
 
 ### 9.2 Hover card on a pin
 
+- Appears only after the pointer **rests on a pin for 350ms**, so sweeping across pins doesn't
+  flash it; eases in over 120ms (fade + 3px rise). Once a card is up, moving straight onto another
+  visit pin swaps it with no wait. Leaving the pin hides it at once.
 - Only for pins that are already visits. Shows the selected day's visit if the record is there,
   otherwise the first day that has it.
 - White, border `1px #cacaca`, radius 6, padding 15px, shadow `0 2px 4px rgba(0,0,0,0.3)`,
@@ -412,15 +433,14 @@ read-only beat or when the selected day has ended.
 
 A record **can** be on several days, but **never twice on the same day**.
 
-### 9.4 Drawing tools: Rectangle, Lasso, Delete shape
+### 9.4 Drawing tools: Lasso, Delete shape
 
-- Three buttons at the map's right edge, above locate and zoom: **Rectangle** (square icon),
-  **Lasso** (lasso icon), **Delete shape** (trash icon). Same 32px control buttons.
-- Rectangle and Lasso are toggles; only one is on at a time. On: active fill `#eef0fe`, blue icon,
-  crosshair cursor, a press on the map **draws** instead of panning, and a dark pill at the bottom
-  centre says "Drag a rectangle around pins to select them" / "Draw around pins to select them"
-  (`rgba(32,33,35,0.86)`, 12.5px white, radius 100px, `padding 7px 14px`). Click the button again
-  or press **Esc** to turn it off.
+- Two buttons at the map's right edge, above locate and zoom: **Lasso** (lasso icon) and
+  **Delete shape** (trash icon). Same 32px control buttons.
+- Lasso is a toggle. On: active fill `#eef0fe`, blue icon, crosshair cursor, a press on the map
+  **draws** instead of panning, and a dark pill at the bottom centre says "Draw around pins to
+  select them" (`rgba(32,33,35,0.86)`, 12.5px white, radius 100px, `padding 7px 14px`). Click the
+  button again or press **Esc** to turn it off.
 - The shape: stroke `2px #2D8CFF`, fill `#2D8CFF` at 20%. It **stays on the map** after release;
   a new shape replaces it. **Delete shape** removes it (disabled when there is none). Removing a
   shape doesn't untick anything.
@@ -526,13 +546,16 @@ A record **can** be on several days, but **never twice on the same day**.
 | Source | Goes to | Order |
 |---|---|---|
 | Pin click / lasso → Add Visits | The selected day (or the day chosen in the panel's dropdown) | End |
-| Add Visit (day card) | That day | End |
+| Add Visits (day card) → records list | That day | End |
 | Unassigned → Assign | The day chosen on the card (default: selected day) | End |
 | Drag | Wherever it is dropped | Chosen |
 
 ---
 
 ## 12. Add Visit and Edit Visit dialog
+
+> The day card no longer opens this dialog in Add mode — Add Visits opens the records list
+> (§9.5). Edit mode (a visit's Edit) still uses it; Add mode is kept for reference.
 
 ### 12.1 Shell
 

@@ -4,6 +4,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const fieldMap = new FieldMap('map-canvas', 'map-area');
   /* Field View draws on the Beat Detail street map (src/field-view-map.js) */
   if (typeof FieldViewMap !== 'undefined') FieldViewMap.configure(fieldMap);
+  /* Field View's pins are Soft selected pins (src/soft-pin.js) in the
+     module's colour, its pale tint for the ring (soft-pin-fv-*). Pages without soft-pin.js keep the old pin,
+     and the pick-mode preview pin stays as it was. */
+  if (typeof SoftPin !== 'undefined') {
+    const oldPin = fieldMap._drawSinglePin.bind(fieldMap);
+    fieldMap._drawSinglePin = function (wx, wy, color, yOff, isPreview) {
+      if (isPreview) return oldPin(wx, wy, color, yOff, isPreview);
+      SoftPin.draw(this.ctx, { x: wx, tipY: wy + yOff, scale: this.scale, kind: 'selected', color });
+    };
+    fieldMap.draw();
+    SoftPin.whenFontReady(fieldMap);   /* cluster counts */
+  }
   /* The box in CSS pixels — the canvas may be drawn at screen density */
   const mapMidX = () => (fieldMap.viewW || fieldMap.canvas.width) / 2;
   const mapMidY = () => (fieldMap.viewH || fieldMap.canvas.height) / 2;

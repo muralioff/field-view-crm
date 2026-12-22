@@ -1823,18 +1823,12 @@ Strings.ready.then(() => {
     });
   };
 
-  /* Map markers, from Figma (BP-Internal, Route Map 2:38120). A visit is a
-     pin standing on its point; Home and Office are rings centred on theirs.
+  /* Map markers: Soft pins (src/soft-pin.js, from the Figma "pins ref"
+     files). Every stop, Home and Office stands as a pin on its point.
      Drawn in screen pixels, so they keep their size at any zoom. */
-  /* Selected day: 24 × 34.29, filled, a white ring round the number */
-  const PIN = new Path2D('M24 12.2857C24 21.1429 13.1163 34.2857 12 34.2857C10.8837 34.2857 0 20.8571 0 12.2857C0 5.5005 5.37258 0 12 0C18.6274 0 24 5.5005 24 12.2857Z');
-  const PIN_W = 24, PIN_H = 34.2857;
-  /* Other days: 21 × 30, white with a grey outline and dot, no number */
-  const PIN_OFF = new Path2D('M10.5 0.875C15.7964 0.875 20.125 5.27667 20.125 10.75C20.125 12.5238 19.5757 14.5735 18.6895 16.6895C17.8073 18.7954 16.6146 20.912 15.3828 22.8037C14.1516 24.6946 12.8926 26.3431 11.8887 27.5117C11.3853 28.0977 10.9562 28.5512 10.6348 28.8506C10.5881 28.8941 10.5434 28.9311 10.5039 28.9658C10.4638 28.9299 10.4187 28.8909 10.3711 28.8457C10.0491 28.54 9.61911 28.0785 9.11523 27.4824C8.11047 26.2937 6.85126 24.6204 5.61914 22.7129C4.38635 20.8043 3.19227 18.678 2.30957 16.582C1.42204 14.4745 0.875 12.458 0.875 10.75C0.875 5.27667 5.20355 0.875 10.5 0.875Z');
-  const PIN_OFF_W = 21, PIN_OFF_H = 30;
   const PIN_GREY = '#979faf';
-  /* Home and Office: 24 across, 2px ring, 10 dot */
-  const PLACE_R = 12;
+  /* The Soft pin's head centre, in screen px above its tip */
+  const PIN_HEAD = (SoftPin.TIP - SoftPin.HEAD) * SoftPin.K;
 
   /* Into screen pixels with the origin on a world point */
   function atPoint(map, p) {
@@ -1866,78 +1860,42 @@ Strings.ready.then(() => {
      that far (0–1). `flip` (0–1, with `pop` and `ring`) is the turn from
      number to tick as a visit completes — see doneAnim(). */
   function drawVisitPin(map, p, color, face, pick, anim) {
+    const done = face.tick !== undefined;
+    softAt(map, p, done ? 'done' : 'day', { n: face.no, tick: face.tick }, pick, anim);
+  }
+
+  /* Every pin on this map is a Soft pin (src/soft-pin.js), drawn in screen
+     pixels with its tip on the point. `pick` grows it from the tip and
+     lifts it off the map with a shadow; `anim` turns it over (flipX),
+     swells it (pop) and ripples a ring off its head (ring). */
+  function softAt(map, p, kind, opts, pick, anim) {
     const { ctx } = map;
+    const K = SoftPin.K;
     ctx.save();
     atPoint(map, p);
     const k = (1 + (PIN_PICKED - 1) * pick) * (anim ? anim.pop : 1);
     ctx.scale(k, k);
-    ctx.translate(-PIN_W / 2, -PIN_H);
     /* A ring rippling out from the head as the tick lands */
     if (anim && anim.ring) {
-      ctx.beginPath(); ctx.arc(12, 12, 10 + 12 * anim.ring, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(18, 170, 103, ${0.45 * (1 - anim.ring)})`;
+      ctx.beginPath(); ctx.arc(0, -PIN_HEAD, 12 + 12 * anim.ring, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(15, 157, 88, ${0.45 * (1 - anim.ring)})`;
       ctx.lineWidth = 2 * (1 - anim.ring) + 0.5; ctx.stroke();
     }
     /* The turn: the pin narrows to its edge about its own centre line, so
        its tip stays on the point, and opens again showing the other face */
-    if (anim && anim.flipX < 1) {
-      ctx.translate(12, 0); ctx.scale(Math.max(0.001, anim.flipX), 1); ctx.translate(-12, 0);
-    }
-    /* A white rim keeps the pin clear of the route line under it: half
-       the stroke shows, outside the fill */
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round';
-    if (pick) {
-      /* Shadows ignore the transform: sized in device pixels */
-      ctx.shadowColor = `rgba(16, 24, 40, ${0.35 * pick})`;
-      ctx.shadowBlur = 8 * map.dpr;
-      ctx.shadowOffsetY = 3 * map.dpr;
-    }
-    ctx.stroke(PIN);
-    ctx.shadowColor = 'transparent';
-    ctx.fillStyle = color; ctx.fill(PIN);
-    if (face.tick !== undefined) strokeTick(ctx, face.tick);
-    else {
-      /* A light ring, so the number inside it carries the pin */
-      ctx.beginPath(); ctx.arc(12, 12, 8, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `700 ${face.no > 9 ? 9 : 11}px "Zoho Puvi", Puvi, system-ui, sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(face.no, 12, 12.5);
-    }
+    if (anim && anim.flipX < 1) ctx.scale(Math.max(0.001, anim.flipX), 1);
+    ctx.scale(K, K);
+    ctx.translate(-24, -SoftPin.TIP);
+    /* Shadows ignore the transform: sized in device pixels */
+    const shadow = pick ? { color: `rgba(16, 24, 40, ${0.35 * pick})`, blur: 8 * map.dpr, y: 3 * map.dpr } : null;
+    SoftPin.paint(ctx, kind, { ...opts, shadow });
     ctx.restore();
   }
 
-  /* Rejected, and missed or cancelled: a white pin, grey edge, a red disc
-     with a cross or a bar, and no number (Figma 58:568858, 58:568865) */
-  const PIN_MARK = new Path2D('M12 1C18.0531 1 23 6.03089 23 12.2861C22.9999 14.3132 22.3722 16.6552 21.3594 19.0732C20.3513 21.4801 18.9888 23.8996 17.5811 26.0615C16.1739 28.2225 14.7342 30.1068 13.5869 31.4424C13.0117 32.112 12.5216 32.6296 12.1543 32.9717C12.1005 33.0217 12.0493 33.0646 12.0039 33.1045C11.9581 33.0634 11.9069 33.0184 11.8525 32.9668C11.4845 32.6175 10.9938 32.0894 10.418 31.4082C9.26961 30.0496 7.83008 28.1372 6.42188 25.957C5.01299 23.7758 3.64844 21.3466 2.63965 18.9512C1.62534 16.5426 1.00009 14.2381 1 12.2861C1 6.03089 5.94692 1 12 1Z');
-  function drawMarkPin(map, p, mark, pick) {
-    const { ctx } = map;
-    ctx.save();
-    atPoint(map, p);
-    const k = 1 + (PIN_PICKED - 1) * pick;
-    ctx.scale(k, k);
-    ctx.translate(-PIN_W / 2, -PIN_H);
-    if (pick) {
-      ctx.shadowColor = `rgba(16, 24, 40, ${0.35 * pick})`;
-      ctx.shadowBlur = 8 * map.dpr;
-      ctx.shadowOffsetY = 3 * map.dpr;
-    }
-    ctx.fillStyle = '#ffffff'; ctx.fill(PIN_MARK);
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = PIN_GREY; ctx.lineWidth = 2; ctx.stroke(PIN_MARK);
-    ctx.beginPath(); ctx.arc(12, 12, 8, 0, Math.PI * 2);
-    ctx.fillStyle = '#ff5d5a'; ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
-    ctx.beginPath();
-    if (mark === 'cross') {
-      ctx.moveTo(8.67, 8.67); ctx.lineTo(15.33, 15.33);
-      ctx.moveTo(15.33, 8.67); ctx.lineTo(8.67, 15.33);
-    } else {
-      ctx.moveTo(7.29, 12); ctx.lineTo(16.71, 12);
-    }
-    ctx.stroke();
-    ctx.restore();
+  /* Rejected, missed or cancelled: the Soft pin with a cross or a bar, and
+     no number. `kind` is the visit's status. */
+  function drawMarkPin(map, p, kind, pick) {
+    softAt(map, p, kind, {}, pick, null);
   }
 
   /* A visit turning done on the selected day: the pin turns over like a
@@ -1962,40 +1920,16 @@ Strings.ready.then(() => {
     };
   }
 
-  /* An other day's pin: a slate grey dark enough not to read as disabled.
-     Hovered, it grows the same way (it opens that day). */
-  const PIN_OFF_GREY = '#616e88';
-
+  /* An other day's pin: white, light grey edge, an indigo dot, no number
+     (soft-pin-other-detail). Hovered, it grows the same way (it opens
+     that day). */
   function drawOffPin(map, p, pick) {
-    const { ctx } = map;
-    ctx.save();
-    atPoint(map, p);
-    const k = 1 + (PIN_PICKED - 1) * pick;
-    ctx.scale(k, k);
-    ctx.translate(-PIN_OFF_W / 2, -PIN_OFF_H);
-    if (pick) {
-      ctx.shadowColor = `rgba(16, 24, 40, ${0.3 * pick})`;
-      ctx.shadowBlur = 8 * map.dpr;
-      ctx.shadowOffsetY = 3 * map.dpr;
-    }
-    ctx.fillStyle = '#ffffff'; ctx.fill(PIN_OFF);
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = PIN_OFF_GREY; ctx.lineWidth = 1.75; ctx.stroke(PIN_OFF);
-    ctx.beginPath(); ctx.arc(10.5, 10.5, 5.25, 0, Math.PI * 2);
-    ctx.fillStyle = PIN_OFF_GREY; ctx.fill();
-    ctx.restore();
+    softAt(map, p, 'muted', {}, pick, null);
   }
 
-  function drawPlace(map, p, color) {
-    const { ctx } = map;
-    ctx.save();
-    atPoint(map, p);
-    ctx.beginPath(); ctx.arc(0, 0, PLACE_R, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2);
-    ctx.fillStyle = color; ctx.fill();
-    ctx.restore();
+  /* Home and Office: the Soft start (green, house) and end (red, flag) pins */
+  function drawPlace(map, p, kind) {
+    softAt(map, p, kind, {}, 0, null);
   }
 
   /* A fanned stack's visits draw round, not as pins: a disc where a pin's
@@ -2007,7 +1941,7 @@ Strings.ready.then(() => {
     ctx.save();
     atPoint(map, p);
     const k = 1 + (PIN_PICKED - 1) * pick;
-    ctx.translate(0, -(PIN_H - 12));
+    ctx.translate(0, -PIN_HEAD);
     ctx.scale(k, k);
     if (pick) {
       ctx.shadowColor = `rgba(16, 24, 40, ${0.35 * pick})`;
@@ -2034,7 +1968,7 @@ Strings.ready.then(() => {
     ctx.save();
     atPoint(map, p);
     const k = 1 + (PIN_PICKED - 1) * pick;
-    ctx.translate(0, -(PIN_H - 12));
+    ctx.translate(0, -PIN_HEAD);
     ctx.scale(k, k);
     ctx.beginPath(); ctx.arc(0, 0, ROUND_R, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff'; ctx.fill();
@@ -2054,18 +1988,20 @@ Strings.ready.then(() => {
     ctx.restore();
   }
 
-  /* Behind a folded stack's pin: two paler pins side by side along the
-     x-axis, so the stack reads at a glance */
+  /* Behind a folded stack's pin: two paler Soft pins side by side along
+     the x-axis, so the stack reads at a glance */
   function drawStackBack(map, p) {
     const { ctx } = map;
     [[6, 0], [3, 0]].forEach(([dx, dy], k) => {
       ctx.save();
       atPoint(map, p);
-      ctx.translate(dx - PIN_W / 2, dy - PIN_H);
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
-      ctx.stroke(PIN);
+      ctx.translate(dx, dy);
+      ctx.scale(SoftPin.K, SoftPin.K);
+      ctx.translate(-24, -SoftPin.TIP);
       ctx.fillStyle = k ? '#a9b1f7' : '#c9cefb';
-      ctx.fill(PIN);
+      ctx.fill(SoftPin.PATH);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.stroke(SoftPin.PATH);
       ctx.restore();
     });
   }
@@ -2076,7 +2012,7 @@ Strings.ready.then(() => {
     const k = 1 + (PIN_PICKED - 1) * pick;
     ctx.save();
     atPoint(map, p);
-    ctx.translate(11 * k, -31 * k);
+    ctx.translate(12 * k, -28 * k);   /* the Soft head's top right */
     ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
     ctx.fillStyle = '#313949'; ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -2098,7 +2034,7 @@ Strings.ready.then(() => {
     ctx.setLineDash([3 / map.scale, 3 / map.scale]);
     f.members.forEach(v => {
       const q = pinPoint(map, d, v);
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y - (PIN_H - 12) / map.scale); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y - PIN_HEAD / map.scale); ctx.stroke();
     });
     ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 / map.scale, 0, Math.PI * 2);
@@ -2167,8 +2103,7 @@ Strings.ready.then(() => {
             : shown === 'missed' || shown === 'cancelled' ? pk => drawRoundMark(this, at, 'bar', pk)
             : shown === 'done' ? pk => drawRoundVisit(this, at, DONE, { tick: anim ? anim.tick : 1 }, pk)
             : pk => drawRoundVisit(this, at, ACTIVE, { no: n }, pk))
-          : shown === 'rejected' ? pk => drawMarkPin(this, at, 'cross', pk)
-          : shown === 'missed' || shown === 'cancelled' ? pk => drawMarkPin(this, at, 'bar', pk)
+          : shown === 'rejected' || shown === 'missed' || shown === 'cancelled' ? pk => drawMarkPin(this, at, shown, pk)
           : shown === 'done' ? pk => (anim && !anim.back
             ? drawVisitPin(this, at, ACTIVE, { no: n }, pk, anim)
             : drawVisitPin(this, at, DONE, { tick: anim ? anim.tick : 1 }, pk, anim))
@@ -2183,8 +2118,8 @@ Strings.ready.then(() => {
       pins.filter(x => !x.pick && !x.lifted).forEach(x => x.draw(0));
       pins.filter(x => x.pick || x.lifted).sort((a, b) => a.pick - b.pick).forEach(x => x.draw(x.pick));
     });
-    drawPlace(this, this._beatHome,   '#12aa67');
-    drawPlace(this, this._beatOffice, '#ff5d5a');
+    drawPlace(this, this._beatHome,   'start');
+    drawPlace(this, this._beatOffice, 'end');
     /* Keep drawing while a pin is growing, shrinking or turning over */
     if ((pickMoving(this, now) || this._doneAnims.size || fanning) && !this._pickRaf) {
       this._pickRaf = requestAnimationFrame(() => { this._pickRaf = 0; this.draw(); });
@@ -2192,6 +2127,7 @@ Strings.ready.then(() => {
   };
 
   fieldMap.resize = function () { this.fit(); this.draw(); };
+  SoftPin.whenFontReady(fieldMap);   /* pin numbers in Zoho Puvi */
   return fieldMap;
   }
 
@@ -2210,7 +2146,7 @@ Strings.ready.then(() => {
 
   /* A visit pin's tip is on its point: its head is centred HEAD_UP screen
      pixels above it, and it stands VISIT_PIN_H tall (see drawVisitPin) */
-  const HEAD_UP = 22, VISIT_PIN_H = 35;
+  const HEAD_UP = 18, VISIT_PIN_H = 31;   /* the Soft pin, 26 px across */
 
   /* Which day a point landed on, or -1. Stops are tested before the lines
      between them, so a pin always wins over a route passing behind it. The

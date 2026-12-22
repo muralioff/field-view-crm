@@ -108,7 +108,9 @@ const FieldViewMap = (() => {
   /* Each module's records over the street points, in a fixed shuffled
      order, so a reload puts every record in the same place */
   function placeOnStreets(records) {
-    const pts = streetPoints();
+    /* The whole map's street points (src/street-points.js), else the
+       beat routes' streets */
+    const pts = (window.STREET_POINTS && window.STREET_POINTS.length) ? window.STREET_POINTS : streetPoints();
     if (!pts.length) return;
     let seed = 20261221;
     const rand = () => {
@@ -119,13 +121,28 @@ const FieldViewMap = (() => {
     };
     const byModule = {};
     records.forEach(r => { (byModule[r.module] = byModule[r.module] || []).push(r); });
+    /* A page of records (50) shows at once, so each page is spread out on
+       its own: every next pin takes the best of a few random street points
+       — the one farthest from the pins already placed (pins are taller than
+       wide, so vertical gaps count a little more). Few pins overlap. */
+    const PAGE = 50, TRIES = 16;
+    const gap = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.35);
     Object.values(byModule).forEach(list => {
-      const order = pts.slice();
-      for (let i = order.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        [order[i], order[j]] = [order[j], order[i]];
+      for (let start = 0; start < list.length; start += PAGE) {
+        const placed = [];
+        const free = pts.slice();
+        list.slice(start, start + PAGE).forEach(r => {
+          let best = -1, bestGap = -1;
+          for (let k = 0; k < TRIES && free.length; k++) {
+            const i = Math.floor(rand() * free.length);
+            const g = placed.length ? Math.min(...placed.map(p => gap(p, free[i]))) : 0;
+            if (g > bestGap) { bestGap = g; best = i; }
+          }
+          const [pt] = free.splice(best, 1);
+          placed.push(pt);
+          r.x = pt[0]; r.y = pt[1];
+        });
       }
-      list.forEach((r, i) => { const [x, y] = order[i % order.length]; r.x = x; r.y = y; });
     });
   }
 

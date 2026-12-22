@@ -103,12 +103,18 @@ const MapViewModes = (() => {
       return out;
     }
 
-    /* The cluster pin: the record pin's shape, solid in the module colour
-       with a white edge, the count in white where the dot would be */
+    /* The cluster pin: a Soft pin (src/soft-pin.js) solid in the module
+       colour, the count on its white disc. Pages without soft-pin.js keep
+       the record pin's shape with the count in white. */
     function drawCluster(ctx, g) {
       const s = fieldMap.scale;
-      const w = 28 / s, h = w * (34.2857 / 24), k = w / 24;
       const color = colorOf(g.members[0]);
+      const n = g.members.length;
+      if (typeof SoftPin !== 'undefined') {
+        SoftPin.draw(ctx, { x: g.x, tipY: g.y, scale: s, kind: 'day', color, n: n > 99 ? '99+' : n });
+        return;
+      }
+      const w = 28 / s, h = w * (34.2857 / 24), k = w / 24;
       ctx.save();
       /* ground shadow, as the single pins have */
       ctx.save();
@@ -124,7 +130,6 @@ const MapViewModes = (() => {
       ctx.lineWidth = 1.6;
       ctx.stroke(PIN);
       ctx.fillStyle = '#ffffff';
-      const n = g.members.length;
       ctx.font = `600 ${n > 99 ? 9 : 12}px 'Zoho Puvi', 'Puvi', -apple-system, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

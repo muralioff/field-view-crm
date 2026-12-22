@@ -19,7 +19,7 @@ createBeat.day.count.other,{count} visits,"Create Beat · day card · header, ri
 createBeat.day.expandAriaLabel,Show {day} visits,"Create Beat · day card · chevron, while folded (screen reader name)","Keep {day}, e.g. ""Day 1""."
 createBeat.day.collapseAriaLabel,Hide {day} visits,"Create Beat · day card · chevron, while open (screen reader name)","Keep {day}, e.g. ""Day 1""."
 createBeat.day.empty,Pick records on the map or,"Create Beat · day card · any day with no visits yet, before the Add Visit link",
-createBeat.day.addVisit,Add Visit,Create Beat · day card · link and button,
+createBeat.day.addVisit,Add Visits,Create Beat · day card · link and button (opens the records list),
 createBeat.day.at,at,Create Beat · day card · between the start location and the start time,
 createBeat.day.start.ariaLabel,Start location: {value},Create Beat · day card · start location dropdown (screen reader name),Keep {value}.
 createBeat.day.startTime.ariaLabel,Start time: {value},Create Beat · day card · start time dropdown (screen reader name),Keep {value}.
@@ -107,9 +107,7 @@ createBeat.toast.notAdded.other,{count} visits were not added.,Create Beat · wa
 createBeat.toast.visitLimit,A beat can hold up to {max} visits.,Create Beat · second sentence of the not-added message,Keep {max} (750).
 createBeat.toast.dayLimit,"A day can hold up to {max} visits. Move the extra visits to other days, then save.",Create Beat · red error message when Save finds a day over the limit,Keep {max} (48).
 createBeat.map.tool.groupAriaLabel,Drawing tools,Create Beat · map · drawing tools group (screen reader name),
-createBeat.map.tool.rectangle,Rectangle,Create Beat · map · drawing tool button (screen reader name and hint),
 createBeat.map.tool.lasso,Lasso,Create Beat · map · drawing tool button (screen reader name and hint),
 createBeat.map.tool.delete,Delete shape,Create Beat · map · removes the drawn shape (screen reader name and hint),
-createBeat.map.tool.rectHint,Drag a rectangle around pins to select them,Create Beat · map · hint while the Rectangle tool is on,
 createBeat.lasso.ariaLabel,Lasso select,Distribute Beat · map · lasso button (screen reader name and hint),
 createBeat.lasso.offAriaLabel,Back to cursor,Distribute Beat · map · lasso button while on (screen reader name and hint),

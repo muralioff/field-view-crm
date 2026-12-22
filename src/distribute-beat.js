@@ -40,34 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
   /* record → its visit type, in the order they were picked */
   const picked = new Map();
 
-  /* Figma Map-Pin, Unselected / Selected: the Bg asset with the circle
-     drawn over it — a 12px #5464F2 dot, or a 14px ring of 2px white */
-  const pinImg = src => {
-    const img = new Image();
-    img.onload = () => fieldMap.draw();
-    img.src = src;
-    return img;
-  };
-  const PIN = { off: pinImg('src/distribute/pin.svg'), on: pinImg('src/distribute/pin-selected.svg') };
-  const PIN_W = 24, PIN_H = 34.2857;
-
+  /* Soft pins (src/soft-pin.js): a record pin, or the selected pin once
+     it is picked */
   fieldMap.setPinRenderer((ctx, pin, { x, tipY, scale }) => {
-    const on = picked.has(pin);
-    const w = PIN_W / scale, h = PIN_H / scale;
-    const top = tipY - h;
-    const img = on ? PIN.on : PIN.off;
-    if (img.complete) ctx.drawImage(img, x - w / 2, top, w, h);
-
-    ctx.beginPath();
-    ctx.arc(x, top + 12 / scale, 6 / scale, 0, Math.PI * 2);
-    if (on) {
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2 / scale;
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = '#5464f2';
-      ctx.fill();
-    }
+    SoftPin.draw(ctx, { x, tipY, scale, kind: picked.has(pin) ? 'selected' : 'record' });
   });
 
   const canvas = fieldMap.canvas;
