@@ -855,32 +855,37 @@ const CbVisits = (() => {
       : t('createBeat.toast.alreadyPlanned.other', { names: names.join(', '), day: dayLabel(state.selected) }), null, 'warning');
   }
 
-  /* Tick records (a pin, a rectangle, a lasso). A tick never unticks;
-     each newly ticked row joins the bottom of the ticked group; a record
-     already on the target day is skipped and named in a toast. */
+  /* Tick records (a pin, a lasso). A tick never unticks; each newly
+     ticked row joins the bottom of the ticked group, and a row unticked
+     earlier is ticked again where it stands; a record already on the
+     target day is skipped and named in a toast. */
   function addToPicked(recs) {
     const day = curDay();
     const skipped = [];
     recs.forEach(rec => {
       if (onDay(day, rec)) { skipped.push(rec); return; }
-      if (state.picked.some(p => p.rec === rec)) return;
+      const had = state.picked.find(p => p.rec === rec);
+      if (had) { had.checked = true; return; }
       state.picked.push({ rec, type: VISIT_TYPES[0].name, checked: true });
     });
     toastPlanned(skipped);
     if (state.picked.length) state.view = 'picked';
   }
 
-  /* One click on a pin or a row: ticked → unticked, otherwise ticked */
+  /* One click on a pin or a row: ticked → unticked, otherwise ticked.
+     An unticked row keeps its place in the list (it isn't moved down),
+     so the list doesn't jump under the pointer. */
   function togglePick(rec) {
-    const i = state.picked.findIndex(p => p.rec === rec);
-    if (i > -1) state.picked.splice(i, 1);
+    const p = state.picked.find(x => x.rec === rec);
+    if (p && p.checked) p.checked = false;
     else addToPicked([rec]);
   }
+  const tickedPicks = () => state.picked.filter(p => p.checked);
 
   let flipFrom = null;   // { id: top } before a reorder, and the row clicked
 
   function renderPicked() {
-    const n = state.picked.length;
+    const n = tickedPicks().length;
     /* "4 records to [Day 1 • 15 Nov ▾]": the count runs into the day it goes to */
     $('cbv-picked-count').textContent = plural(['createBeat.picked.countTo.one', 'createBeat.picked.countTo.other'], n);
     $('cbv-picked-add').disabled = n === 0;
@@ -889,12 +894,13 @@ const CbVisits = (() => {
       label: t('createBeat.picked.day.ariaLabel', { day: opts[state.selected][1] }) })
       + CbMenu.html({ options: opts, selected: String(state.selected) });
 
-    /* Ticked first, in the order they were ticked; then every other record
-       on the map's page that isn't already a visit on the target day */
+    /* Ticked first, in the order they were ticked (a row unticked since
+       stays in its place); then every other record on the map's page that
+       isn't already a visit on the target day */
     const day = curDay();
-    const ticked = state.picked.map(p => p.rec);
-    const rows = state.picked.map(p => ({ rec: p.rec, type: p.type, on: true }))
-      .concat(pageRecords().filter(r => !ticked.includes(r) && !onDay(day, r)).map(rec => ({ rec, on: false })));
+    const listed = state.picked.map(p => p.rec);
+    const rows = state.picked.map(p => ({ rec: p.rec, type: p.type, on: p.checked }))
+      .concat(pageRecords().filter(r => !listed.includes(r) && !onDay(day, r)).map(rec => ({ rec, on: false })));
 
     const list = $('cbv-picked-list');
     list.innerHTML = rows.map(r => {
@@ -997,7 +1003,11 @@ const CbVisits = (() => {
     /* A new page, module or filter: the ticked rows stay, the unticked
        part is rebuilt from the records now on the map */
     const setPage = fieldMap.setPageWindow.bind(fieldMap);
-    fieldMap.setPageWindow = (...args) => { setPage(...args); if (state.view === 'picked') renderPicked(); };
+    fieldMap.setPageWindow = (...args) => {
+      setPage(...args);
+      state.picked = tickedPicks();   // rows unticked in place give up their place
+      if (state.view === 'picked') renderPicked();
+    };
 
     /* Apply to all: every row, ticked or not */
     const applyWrap = $('cbv-apply-wrap');
@@ -1014,8 +1024,9 @@ const CbVisits = (() => {
     });
     $('cbv-picked-add').addEventListener('click', () => {
       const day = curDay();
-      const dupes = state.picked.filter(p => onDay(day, p.rec)).map(p => p.rec);
-      let adding = state.picked.filter(p => !onDay(day, p.rec));
+      const ticked = tickedPicks();
+      const dupes = ticked.filter(p => onDay(day, p.rec)).map(p => p.rec);
+      let adding = ticked.filter(p => !onDay(day, p.rec));
       /* A new beat holds at most 750 visits; the rest are left out */
       let left = 0;
       if (!EDIT) {
@@ -1698,8 +1709,8 @@ const CbVisits = (() => {
        to lose — then a Discard changes confirmation first */
     $('cb-cancel').addEventListener('click', () => {
       const leave = () => { window.location.href = EDIT ? EDIT.back : 'beat-list.html'; };
-      const nothingToLose = EDIT ? !isDirty() && !state.picked.length
-        : !state.days.some(d => d.visits.length) && !state.picked.length;
+      const nothingToLose = EDIT ? !isDirty() && !tickedPicks().length
+        : !state.days.some(d => d.visits.length) && !tickedPicks().length;
       if (nothingToLose) { leave(); return; }
       confirmDialog({
         title: t('createBeat.confirm.leave.title'),

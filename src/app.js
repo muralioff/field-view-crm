@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fieldMap = new FieldMap('map-canvas', 'map-area');
   /* Field View draws on the Beat Detail street map (src/field-view-map.js) */
   if (typeof FieldViewMap !== 'undefined') FieldViewMap.configure(fieldMap);
+  if (typeof FieldViewPager !== 'undefined') FieldViewPager.attach(fieldMap);
   /* Field View's pins are Soft selected pins (src/soft-pin.js) in the
      module's colour, its pale tint for the ring (soft-pin-fv-*). Pages without soft-pin.js keep the old pin,
      and the pick-mode preview pin stays as it was. */

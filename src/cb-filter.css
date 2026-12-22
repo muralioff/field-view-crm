@@ -496,3 +496,76 @@
   cursor: not-allowed;
 }
 
+
+/* ── Field View: record pagination and Records per Page ──
+   Copied from style-create-beat.css (.cb-pagination, .cb-settings-btn,
+   .cb-perpage), with its tokens set here. Keep in step. */
+.map-topbar-right { display: flex; align-items: center; gap: 12px; }
+.map-topbar-sep { width: 1px; height: 20px; background: #e5e7eb; }
+
+.fv-pager {
+  --text-base:    #313949;
+  --text-label:   #616e88;
+  --text-heading: #202123;
+  --card-shadow:  0 2px 8px rgba(0, 0, 0, 0.15);
+  --menu-outline: #ced0e1;
+  --menu-hover:   #f2f5fe;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-base);
+}
+
+.fv-pager .cb-pagination { display: flex; align-items: center; }
+.fv-pager .cb-page-arrow {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 30px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fv-pager .cb-page-arrow:hover { background: #f1f0f7; }
+.fv-pager .cb-page-arrow img { display: block; width: 24px; height: 24px; }
+.fv-pager .cb-page-arrow:disabled { cursor: default; }
+.fv-pager .cb-page-arrow:disabled:hover { background: transparent; }
+.fv-pager .cb-page-arrow.is-mirrored img { transform: scaleX(-1); }
+
+/* Semibold 13 / 24, with Bold numbers and a Medium label-grey "to" */
+.fv-pager .cb-page-info {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.fv-pager .cb-page-info b    { font-weight: 700; }
+.fv-pager .cb-page-info span { font-weight: 500; color: var(--text-label); }
+
+.fv-pager .cb-settings-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fv-pager .cb-settings-btn:hover,
+.fv-pager .cb-settings-btn[aria-expanded="true"] { background: #f1f0f7; }
+.fv-pager .cb-perpage > .cb-menu { left: auto; right: 0; }
+
+.fv-pager .cb-bullets { position: relative; display: block; width: 16px; height: 16px; }
+.fv-pager .cb-bullets img { position: absolute; display: block; }
+.fv-pager .cb-bullets-lines { left: 5.36px; top: 3.25px; }
+.fv-pager .cb-bullets-dot { left: 2px; }
+.fv-pager .cb-bullets-dot.d1 { top: 3px; }
+.fv-pager .cb-bullets-dot.d2 { top: 7px; }
+.fv-pager .cb-bullets-dot.d3 { top: 11px; }

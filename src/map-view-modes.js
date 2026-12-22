@@ -5,13 +5,13 @@
    above the locate button opens a menu of the three views, the one in use
    ticked; the control's icon is the view in use.
 
-   Cluster (Screen 1, the default) — pins of one module that would sit on
+   Cluster (Screen 1) — pins of one module that would sit on
      top of each other at the current zoom become one pin in the module's
      colour with the count inside. Zooming in splits them; clicking one
      zooms in on it.
    Heatmap (Screen 2) — no pins; where records are dense the map glows,
      green through yellow to red.
-   Pins (Screen 3) — every record its own pin, as the map has always drawn.
+   Pins (Screen 3, the default) — every record its own pin.
 
    Attached by src/field-view-map.js when the page has #fv-view-wrap.
    ============================================================ */
@@ -53,7 +53,7 @@ const MapViewModes = (() => {
   })();
 
   function attach(fieldMap, { wrap, maxScale = 1.6 }) {
-    let mode = 'cluster';
+    let mode = 'pins';
     const btn = wrap.querySelector('.mv-btn');
     wrap.insertAdjacentHTML('beforeend', CbMenu.html({ options: MODES, selected: mode }));
 

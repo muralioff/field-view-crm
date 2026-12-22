@@ -15,14 +15,16 @@
                          View's clusters, the count in the module colour
              'other'     white pin, indigo edge, lavender disc, its number
                          (soft-pin-day 2)
-             'muted'     white pin, light grey edge, indigo dot, no number —
+             'muted'     white pin, grey edge, grey dot, no number —
                          the beat detail map's other days (soft-pin-other-detail)
              'done'      green pin, white disc, a tick
              'missed'    red pin, white disc, a bar
              'rejected'  red pin, white disc, a cross
              'cancelled' grey pin, white disc, a bar
-             'start'     green pin, white disc, a house (soft-pin-start)
-             'end'       red pin, white disc, a flag (soft-pin-end)
+             'start'     pastel green pin, white disc, a deep green house
+                         (soft-pin-start)
+             'end'       pastel red pin, white disc, a deep red flag
+                         (soft-pin-end)
      color — the record pin's edge and dot, the day pin's body; indigo
              when left out
      n     — the number, for 'day' and 'other' (three characters, e.g.
@@ -51,8 +53,10 @@ const SoftPin = (() => {
     missed:    { body: '#E5484D', mark: 'bar' },
     rejected:  { body: '#E5484D', mark: 'cross' },
     cancelled: { body: '#8A93A6', mark: 'bar' },
-    start:     { body: '#0F9D58', mark: 'home' },
-    end:       { body: '#E5484D', mark: 'flag' },
+    /* Pastel, so Home and Office never read as a done or missed visit;
+       the icon in a deep shade of the same colour */
+    start:     { body: '#8FD9B2', ink: '#0B7A43', mark: 'home' },
+    end:       { body: '#F5A9AB', ink: '#C42F35', mark: 'flag' },
   };
   /* Start and end icons, exactly as drawn in the Figma pins */
   const ICON = {
@@ -63,7 +67,7 @@ const SoftPin = (() => {
   const TICK = [[-6, 0.5], [-2, 4.5], [6.5, -4]];
   const TICK_LEN = Math.hypot(4, 4) + Math.hypot(8.5, 8.5);
 
-  const MUTED = '#A7AEBB';
+  const MUTED = '#6B7385';                 // grey edge, ~4.8:1 on white
   /* A pale tint of a colour, for the selected pin's outer ring: indigo's
      comes out near its Figma #D0D3F4 */
   const tint = (hex, t = 0.72) => '#' + [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
@@ -113,13 +117,13 @@ const SoftPin = (() => {
     ctx.lineWidth = kind === 'record' || kind === 'muted' ? 3.2 : 3;
     ctx.stroke(PATH);
     if (kind === 'record' || kind === 'muted') {
-      dot(ctx, 24, 31, 7, kind === 'muted' ? INK : color);
+      dot(ctx, 24, 31, 7, kind === 'muted' ? MUTED : color);
     } else if (kind === 'selected') {
       dot(ctx, 24.1, 30.8, 9.65, '#fff');
       dot(ctx, 24.1, 30.8, 4.565, color);
     } else if (st) {
       dot(ctx, 24, HEAD, 13, '#fff');
-      mark(ctx, st.mark, body, tick);
+      mark(ctx, st.mark, st.ink || body, tick);
     } else {
       if (kind === 'day') {
         dot(ctx, 24, 31, 15, '#fff');

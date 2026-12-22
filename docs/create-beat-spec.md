@@ -464,7 +464,11 @@ A record **can** be on several days, but **never twice on the same day**.
   type by default) shows **only on ticked rows**.
 - Clicking **anywhere on a row** (except the visit type dropdown) ticks or unticks it; the pin
   follows. Space / Enter on the checkbox does the same.
-- **Reorder animation**: when a tick moves rows, each row slides from its old place to its new
+- **Unticking doesn't rearrange the list**: the row stays where it is, unticked (its visit type
+  dropdown hides), and ticking it again ticks it in that same place. Only ticking a row from the
+  unticked group moves it (to the bottom of the ticked group). Rows unticked in place give up
+  their place on a new page, module or filter.
+- **Reorder animation**: when ticking moves rows, each row slides from its old place to its new
   one in **300ms** (ease); the clicked row slides **above** the others (raised, light shadow).
   No animation with reduced motion.
 - A new page, module or filter: ticked rows stay on top; the unticked rows are rebuilt from the

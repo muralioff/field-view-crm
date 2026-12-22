@@ -231,8 +231,11 @@ class FieldMap {
      what the map's "back to the day" control asks for. */
   fitBounds(points, pad = 70) {
     if (!points || !points.length) return;
-    const w = this.canvas.width - pad * 2;
-    const h = this.canvas.height - pad * 2;
+    /* In CSS pixels where the page tracks them (a high-density canvas is
+       larger than what shows), else the canvas's own size */
+    const W = this.viewW || this.canvas.width, H = this.viewH || this.canvas.height;
+    const w = W - pad * 2;
+    const h = H - pad * 2;
     if (w <= 0 || h <= 0) return;
     const xs = points.map(p => p.x);
     const ys = points.map(p => p.y);
@@ -241,8 +244,8 @@ class FieldMap {
     const spanX = Math.max(maxX - minX, 1);
     const spanY = Math.max(maxY - minY, 1);
     this.scale = Math.max(0.4, Math.min(5, Math.min(w / spanX, h / spanY)));
-    this.panX = this.canvas.width / 2 - ((minX + maxX) / 2) * this.scale;
-    this.panY = this.canvas.height / 2 - ((minY + maxY) / 2) * this.scale;
+    this.panX = W / 2 - ((minX + maxX) / 2) * this.scale;
+    this.panY = H / 2 - ((minY + maxY) / 2) * this.scale;
     this._clamp();
     this.draw();
   }

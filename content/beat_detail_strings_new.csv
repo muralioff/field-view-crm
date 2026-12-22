@@ -69,3 +69,4 @@ distribute.modal.overflow.label,Distribute Overflow,Distribute Beat · Distribut
 distribute.modal.overflow.info,Records that don't fit within the selected reps' limits are shared out among them anyway.,Distribute Beat · Distribution dialog · Distribute Overflow info tooltip,"Figma has no text for this tooltip; placeholder wording, needs PM review."
 distribute.modal.reps.remove.ariaLabel,Remove {name},Distribute Beat · Distribution dialog · Reps · tag close button (screen reader),"Keep {name}, the rep's name."
 distribute.modal.reps.none,All reps are selected.,Distribute Beat · Distribution dialog · Reps list when empty,
+beatDetail.map.returnToRoute,Show {day}'s route,Beat Detail · map · round button when the selected day's route is out of view (screen reader and tooltip),Keep {day}

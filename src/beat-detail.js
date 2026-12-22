@@ -227,14 +227,14 @@ Strings.ready.then(() => {
      ones into status 'rejected', and visits never reviewed count as
      rejected.
 
-     After approval, before the beat starts, the rep can Resubmit: an edit
-     of the whole beat (simulated here; BU.editing) in which visits are
-     edited or added. Sending it makes just those visits Pending Approval
-     (status 'awaiting') while the beat stays Approved. BU.review then runs
+     After approval, before the beat starts, the rep changes the beat on
+     the Edit Beat page (Edit → create-beat.html?edit=…, Save and Submit);
+     there is no Resubmit here. What they send comes back as Pending
+     Approval (status 'awaiting') while the beat stays Approved. BU.review runs
      'waiting' → 'reviewing' (the manager's second round, on the awaiting
      visits only) → '' once completed. */
   const SUBMITTED_AT = '7:00 AM';
-  const BU = { phase: 'pending', review: '', editing: false, snapshot: null,
+  const BU = { phase: 'pending', review: '',
                rejectReason: '', rejectedAt: '', approvedAt: '', notes: [], updatedAt: SUBMITTED_AT };
   /* A review is running: the first approval, or a resubmission's */
   const inReview = () => isBU() && (BU.phase === 'approving' || BU.review === 'reviewing');
@@ -481,7 +481,7 @@ Strings.ready.then(() => {
     if (SIM.viewer !== 'owner') return null;
     /* Bottom-up: a beat is worked only once it is approved, and not while
        the rep is editing it or the manager is reviewing a resubmission */
-    if (isBU() && (BU.phase !== 'approved' || BU.editing || BU.review === 'reviewing')) return null;
+    if (isBU() && (BU.phase !== 'approved' || BU.review === 'reviewing')) return null;
     if (DAYS[i].status === 'active') {
       return { act: 'end', label: t('beatDetail.day.action.end'), cls: 'bd-day-act-end' };
     }
@@ -508,8 +508,8 @@ Strings.ready.then(() => {
     if (isBU()) {
       if (BU.phase === 'rejected') return { label: t('bottomUp.status.rejected'), cls: 'bd-missed' };
       if (BU.phase !== 'approved') return { label: t('bottomUp.status.pendingApproval'), cls: 'bd-progress' };
-      /* Approved until the rep starts it — through any resubmission too */
-      if (!beatStarted()) return { label: t('bottomUp.status.approved'), cls: 'bd-done' };
+      /* Once approved, the beat reads like any other: Upcoming until the
+         rep starts it */
     }
     /* Every day missed (skipped empty ones aside) reads Missed; any day
        worked and the rest closed reads Completed */
@@ -549,12 +549,7 @@ Strings.ready.then(() => {
   /* Bottom-up adds three that show at once: Rejected; Approved, only while
      a review runs (it goes once the approval is completed); and Pending
      Approval on a resubmitted visit until the manager decides it */
-  /* Edited while the rep prepares a resubmission: it will go for approval,
-     so it reads Pending Approval from the moment the edit is saved (Cancel
-     undoes the edit, and with it the tag) */
-  const editedForResubmit = visit => isBU() && BU.editing && visit.edited && visit.status !== 'done';
   const tagFor = (day, visit) => {
-    if (editedForResubmit(visit)) return VISIT_TAG.awaiting;
     if (visit.status === 'rejected' || (isBU() && visit.approval === 'rejected')) return VISIT_TAG.rejected;
     if (inReview() && inScope(visit) && visit.approval === 'approved') return VISIT_TAG.approved;
     if (visit.status === 'awaiting') return VISIT_TAG.awaiting;
@@ -871,6 +866,42 @@ Strings.ready.then(() => {
   /* The whole list is rebuilt on every change, so the details column would
      jump back to the top each time a day is folded. Hold its scroll. */
   const scroller = daysEl.closest('.bp-details');
+
+  /* ── Hop a visit's pin from its row (Create Beat's hop) ─ */
+  /* Resting the pointer on a visit row in the list makes its pin on the
+     map hop once — up and down, then a smaller bounce — so the eye finds
+     it. Only after the pointer rests, so scrolling rows under a still
+     pointer hops nothing. A visit inside a folded stack hops the stack. */
+  const HOP_MS = 560, HOP_PX = 7, ROW_HOP_DELAY = 600;
+  function hopLift(map, key, now) {
+    const start = map._hops.get(key);
+    if (start === undefined) return 0;
+    const t = (now - start) / HOP_MS;
+    if (t >= 1) { map._hops.delete(key); return 0; }
+    return t < 0.62 ? HOP_PX * Math.sin(Math.PI * t / 0.62) : HOP_PX * 0.3 * Math.sin(Math.PI * (t - 0.62) / 0.38);
+  }
+  function hopVisit(d, v) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (d !== fieldMap._activeBeatDay) return;          /* only pins on the map's day stand up */
+    const visit = DAYS[d].visits[v];
+    if (!visit || offRoute(visit) && visit.status !== 'rejected') return;
+    const st = stackFor(d, v);
+    const shown = st && hiddenInStack(fieldMap, d, v) ? st.members[0] : v;
+    fieldMap._hops.set(`${d}:${shown}`, performance.now());
+    fieldMap.draw();
+  }
+  let hopRow = null, hopTimer = 0;
+  daysEl.addEventListener('mouseover', e => {
+    const row = e.target.closest('.bd-visit');
+    if (row === hopRow) return;
+    hopRow = row;
+    clearTimeout(hopTimer);
+    if (!row) return;
+    const d = Number(row.closest('.bd-day').dataset.day), v = Number(row.dataset.visit);
+    hopTimer = setTimeout(() => { if (hopRow === row) hopVisit(d, v); }, ROW_HOP_DELAY);
+  });
+  daysEl.addEventListener('mouseleave', () => { hopRow = null; clearTimeout(hopTimer); });
+  if (scroller) scroller.addEventListener('scroll', () => clearTimeout(hopTimer), { passive: true });
 
   /* ── Related lists under Notes, and the summary's counts (Type 2) ── */
   const money = n => `$${n.toFixed(2)}`;
@@ -1577,7 +1608,6 @@ Strings.ready.then(() => {
       comments: avDesc.value.trim(),
       status: 'pending',
       ...(isBU() && isManager() ? { approval: 'approved', addedByManager: true } : {}),
-      ...(isBU() && BU.editing ? { edited: true } : {}),
     });
     /* Every visit keeps a pin, so the map's numbers stay in step */
     const last = day.pins[day.pins.length - 1] || BEAT_HOME;
@@ -1673,6 +1703,7 @@ Strings.ready.then(() => {
   fieldMap._popPin = null;             /* the visit whose card is showing */
   fieldMap._lastStatus = new Map();    /* 'day:visit' → status at the last draw */
   fieldMap._doneAnims = new Map();     /* 'day:visit' → when its turn to done began */
+  fieldMap._hops = new Map();          /* 'day:visit' → when its hop began */
   fieldMap._fan = null;                /* the stack fanned out: { day, key, members } */
 
   /* Panning or zooming folds a fanned stack back */
@@ -1814,10 +1845,15 @@ Strings.ready.then(() => {
       else {
         /* A fanned stack is what matters for now: the route steps back */
         if (this._fan && this._fan.day === i) ctx.globalAlpha = 1 - 0.65 * fanProgress(this);
-        /* What has been driven goes grey; what is still ahead keeps the
-           link colour, drawn over it where the two meet */
-        legs.filter(l => l.driven).forEach(l => stroke(l.pts, PIN_GREY, 4));
-        legs.filter(l => !l.driven).forEach(l => stroke(l.pts, '#5464f2', 4));
+        /* A completed day, selected, shows its whole route in colour: there
+           is nothing left ahead to tell apart from what was driven */
+        if (DAYS[i].status === 'done') legs.forEach(l => stroke(l.pts, '#5464f2', 4));
+        else {
+          /* What has been driven goes grey; what is still ahead keeps the
+             link colour, drawn over it where the two meet */
+          legs.filter(l => l.driven).forEach(l => stroke(l.pts, PIN_GREY, 4));
+          legs.filter(l => !l.driven).forEach(l => stroke(l.pts, '#5464f2', 4));
+        }
       }
       ctx.restore();
     });
@@ -1868,12 +1904,12 @@ Strings.ready.then(() => {
      pixels with its tip on the point. `pick` grows it from the tip and
      lifts it off the map with a shadow; `anim` turns it over (flipX),
      swells it (pop) and ripples a ring off its head (ring). */
-  function softAt(map, p, kind, opts, pick, anim) {
+  function softAt(map, p, kind, opts, pick, anim, size = 1) {
     const { ctx } = map;
     const K = SoftPin.K;
     ctx.save();
     atPoint(map, p);
-    const k = (1 + (PIN_PICKED - 1) * pick) * (anim ? anim.pop : 1);
+    const k = (1 + (PIN_PICKED - 1) * pick) * (anim ? anim.pop : 1) * size;
     ctx.scale(k, k);
     /* A ring rippling out from the head as the tick lands */
     if (anim && anim.ring) {
@@ -1920,11 +1956,11 @@ Strings.ready.then(() => {
     };
   }
 
-  /* An other day's pin: white, light grey edge, an indigo dot, no number
+  /* An other day's pin: white, a grey edge and grey dot, no number
      (soft-pin-other-detail). Hovered, it grows the same way (it opens
      that day). */
   function drawOffPin(map, p, pick) {
-    softAt(map, p, 'muted', {}, pick, null);
+    softAt(map, p, 'muted', {}, pick, null, OFF_PIN_SIZE);
   }
 
   /* Home and Office: the Soft start (green, house) and end (red, flag) pins */
@@ -2089,7 +2125,10 @@ Strings.ready.then(() => {
         const st = onIt ? info.stackOf[vi] : null;
         const open = Boolean(st && fan && fan.key === st.key);
         if (st && !open && st.members[0] !== vi) return;
-        const at = open ? pinPoint(this, i, vi) : p;
+        const base = open ? pinPoint(this, i, vi) : p;
+        /* A row rested on in the list hops its pin once (as in Create Beat) */
+        const lift = hopLift(this, key, now);
+        const at = lift ? { x: base.x, y: base.y - lift / this.scale } : base;
         const n = no;
         /* A folded stack takes the colour of its next visit not yet
            settled, so a finished stop never hides work still to do */
@@ -2121,7 +2160,7 @@ Strings.ready.then(() => {
     drawPlace(this, this._beatHome,   'start');
     drawPlace(this, this._beatOffice, 'end');
     /* Keep drawing while a pin is growing, shrinking or turning over */
-    if ((pickMoving(this, now) || this._doneAnims.size || fanning) && !this._pickRaf) {
+    if ((pickMoving(this, now) || this._doneAnims.size || fanning || this._hops.size) && !this._pickRaf) {
       this._pickRaf = requestAnimationFrame(() => { this._pickRaf = 0; this.draw(); });
     }
   };
@@ -2147,6 +2186,11 @@ Strings.ready.then(() => {
   /* A visit pin's tip is on its point: its head is centred HEAD_UP screen
      pixels above it, and it stands VISIT_PIN_H tall (see drawVisitPin) */
   const HEAD_UP = 18, VISIT_PIN_H = 31;   /* the Soft pin, 26 px across */
+  /* Other days' pins stand smaller than the selected day's, so the day
+     in view leads and the rest read as background (drawOffPin) */
+  const OFF_PIN_SIZE = 0.72;
+  /* Other days' pins are drawn smaller, so their heads sit lower */
+  const headUp = (map, d) => (d === map._activeBeatDay ? HEAD_UP : HEAD_UP * OFF_PIN_SIZE);
 
   /* Which day a point landed on, or -1. Stops are tested before the lines
      between them, so a pin always wins over a route passing behind it. The
@@ -2157,7 +2201,7 @@ Strings.ready.then(() => {
 
     const pinTol = 15 / map.scale;
     DAYS.forEach((day, i) => day.pins.forEach(p => {
-      const d = Math.hypot(p.x - wx, p.y - HEAD_UP / map.scale - wy);
+      const d = Math.hypot(p.x - wx, p.y - headUp(map, i) / map.scale - wy);
       if (d <= pinTol && d < best) { best = d; hit = i; }
     }));
     if (hit !== -1) return hit;
@@ -2181,7 +2225,7 @@ Strings.ready.then(() => {
     DAYS.forEach((day, d) => day.pins.forEach((_, v) => {
       if (!day.visits[v] || hiddenInStack(map, d, v)) return;
       const p = pinPoint(map, d, v);
-      const dist = Math.hypot(p.x - wx, p.y - HEAD_UP / map.scale - wy);
+      const dist = Math.hypot(p.x - wx, p.y - headUp(map, d) / map.scale - wy);
       if (dist <= tol && dist < best) { best = dist; hit = { day: d, visit: v }; }
     }));
     return hit;
@@ -3539,10 +3583,8 @@ Strings.ready.then(() => {
   function openEdit(d, v) {
     vaTarget = { d, v };
     const visit = vaVisit();
-    /* Type and length can change on a visit not yet started; editing for a
-       resubmission also reopens the rejected and resubmitted ones */
-    const open = visit.status === 'pending'
-      || (isBU() && BU.editing && (visit.status === 'rejected' || visit.status === 'awaiting'));
+    /* Type and length can change on a visit not yet started */
+    const open = visit.status === 'pending';
     $('va-edit-title').textContent = t('editVisit.title', { name: visit.name });
     $('va-edit-go').textContent = t('editVisit.submit');
     fill(ed.type, VISIT_TYPES.map(v => [v, v]), t('visitForm.placeholder.selectVisitType'), visit.type);
@@ -3600,11 +3642,7 @@ Strings.ready.then(() => {
       }
     }
     const day = DAYS[d];
-    if (isBU() && BU.editing) {
-      /* Part of the resubmission: it goes for approval once sent */
-      visit.edited = true;
-      toast(t('bottomUp.toast.editedForResubmit', { name: visit.name }));
-    } else if (isBU() && isManager()) {
+    if (isBU() && isManager()) {
       /* The manager's edit leaves the visit undecided and tells the rep */
       if (inReview()) delete visit.approval;
       notify('rep', t('bottomUp.note.edited', { manager: MANAGER, name: visit.name }));
@@ -3644,8 +3682,6 @@ Strings.ready.then(() => {
       if (!mgr || !inScope(visit)) return [];
       return visit.approval === 'approved' ? ['reject'] : visit.approval === 'rejected' ? ['approve'] : [];
     }
-    /* Editing for a resubmission: any visit can change */
-    if (BU.editing) return !mgr && visit.status !== 'done' ? ['edit'] : [];
     /* Earlier results, and visits waiting on the manager, are read-only */
     if (visit.status === 'rejected' || visit.status === 'awaiting') return [];
     if (mgr) return visit.status === 'pending' || visit.status === 'active' ? ['reassign'] : [];
@@ -3654,13 +3690,12 @@ Strings.ready.then(() => {
 
   /* Who can add visits when: the rep before the review starts; nobody
      during a review; the manager while the approved beat waits to start;
-     the rep while editing a resubmission, and once the beat runs */
+     the rep once the beat runs */
   function canAddVisit() {
     if (!isBU()) return true;
     const mgr = isManager();
     if (BU.phase === 'pending') return !mgr;
     if (BU.phase === 'rejected' || inReview()) return false;
-    if (BU.editing) return !mgr;
     return beatStarted() ? !mgr : mgr;
   }
 
@@ -3681,7 +3716,7 @@ Strings.ready.then(() => {
   /* The reason follows the address, and stays when addresses are hidden */
   function reasonLineHtml(visit) {
     const rejected = visit.status === 'rejected' || (inReview() && inScope(visit) && visit.approval === 'rejected');
-    if (!rejected || !visit.rejectReason || editedForResubmit(visit)) return '';
+    if (!rejected || !visit.rejectReason) return '';
     return `<p class="bd-visit-reason"><b>${escape(t('bottomUp.visit.reasonLabel'))}</b> ${escape(visit.rejectReason)}</p>`;
   }
 
@@ -3722,12 +3757,6 @@ Strings.ready.then(() => {
       headHtml = `<button class="bp-btn primary bd-btn-primary" type="button" data-bu-act="start">${escape(t('bottomUp.action.startApproval'))}</button>`;
     } else if (isBU() && isManager() && inReview()) {
       headHtml = `<button class="bp-btn primary bd-btn-primary" type="button" data-bu-act="complete">${escape(t('bottomUp.action.completeApproval'))}</button>`;
-    } else if (isBU() && !isManager() && BU.editing) {
-      headHtml = `
-        <button class="bp-btn default" type="button" data-bu-act="edit-cancel">${escape(t('common.button.cancel'))}</button>
-        <button class="bp-btn primary bd-btn-primary" type="button" data-bu-act="edit-send">${escape(t('bottomUp.action.sendForApproval'))}</button>`;
-    } else if (isBU() && !isManager() && canResubmit()) {
-      headHtml = `<button class="bp-btn primary bd-btn-primary" type="button" data-bu-act="resubmit">${escape(t('bottomUp.action.resubmit'))}</button>`;
     }
     head.innerHTML = headHtml;
     head.hidden = !headHtml;
@@ -3752,8 +3781,6 @@ Strings.ready.then(() => {
         ? `${escape(t('bottomUp.waiting.manager'))} <span class="bu-wait-count">${left}</span>`
         : escape(t('bottomUp.waiting.rep'));
       html = `<span class="bu-wait">${APPROVAL_ICON}<span>${waiting}</span></span>${lastUpdate}`;
-    } else if (isBU() && BU.editing && !isManager()) {
-      html = `<span class="bu-wait">${APPROVAL_ICON}<span>${escape(t('bottomUp.editing.note'))}</span></span>`;
     }
     acts.innerHTML = html;
     acts.hidden = !html;
@@ -3786,19 +3813,13 @@ Strings.ready.then(() => {
     if (e.key === 'Escape' && menu && !menu.hidden) { setSplitMenu(false); $('bu-split-more').focus(); }
   });
 
-  /* Resubmit is the rep's while the beat is approved and not started, and
-     nothing they sent is still waiting on the manager */
-  const canResubmit = () => isBU() && BU.phase === 'approved' && !beatStarted() && !BU.review && !BU.editing && !beatCancelled;
-
   function resetApproval() {
     BU.phase = 'pending';
     BU.review = '';
-    BU.editing = false;
-    BU.snapshot = null;
     BU.rejectReason = BU.rejectedAt = BU.approvedAt = '';
     BU.notes = [];
     BU.updatedAt = SUBMITTED_AT;
-    DAYS.forEach(d => d.visits.forEach(v => { delete v.approval; delete v.rejectReason; delete v.edited; }));
+    DAYS.forEach(d => d.visits.forEach(v => { delete v.approval; delete v.rejectReason; }));
   }
 
   /* Re-optimizing after approval: the approved visits keep their order on
@@ -4005,49 +4026,11 @@ Strings.ready.then(() => {
       BU.updatedAt = clock();
       toast(t('bottomUp.toast.approvalStarted'));
       afterChange();
-    } else if (act === 'resubmit') {
-      /* Stands in for the beat's edit screen: the rep edits or adds visits
-         here, then sends them. Cancel puts everything back. */
-      BU.editing = true;
-      BU.snapshot = DAYS.map(d => ({ visits: JSON.parse(JSON.stringify(d.visits)), pins: JSON.parse(JSON.stringify(d.pins)) }));
-      toast(t('bottomUp.toast.editingStarted'));
-      afterChange();
-    } else if (act === 'edit-cancel') {
-      BU.snapshot.forEach((snap, i) => {
-        DAYS[i].visits.splice(0, DAYS[i].visits.length, ...snap.visits);
-        DAYS[i].pins.splice(0, DAYS[i].pins.length, ...snap.pins);
-      });
-      BU.editing = false;
-      BU.snapshot = null;
-      toast(t('bottomUp.toast.editingCancelled'));
-      afterChange();
-    } else if (act === 'edit-send') {
-      sendResubmission();
     } else if (act === 'reject-beat') {
       openReason({ kind: 'beat' });
     } else if (act === 'complete') {
       openComplete();
     }
-  }
-
-  /* Only what was edited or added goes; every other visit keeps its
-     earlier result, and the beat stays Approved */
-  function sendResubmission() {
-    const sent = DAYS.flatMap(d => d.visits).filter(v => v.edited && v.status !== 'done');
-    if (!sent.length) { toast(t('bottomUp.toast.nothingToSend')); return; }
-    sent.forEach(v => {
-      v.status = 'awaiting';
-      delete v.approval; delete v.rejectReason; delete v.edited;
-    });
-    DAYS.forEach(reorderDay);
-    BU.editing = false;
-    BU.snapshot = null;
-    BU.review = 'waiting';
-    BU.updatedAt = clock();
-    const n = sent.length;
-    notify('manager', t(n === 1 ? 'bottomUp.note.resubmitted.one' : 'bottomUp.note.resubmitted.other', { rep: THIS_REP, count: n }));
-    afterChange();
-    toast(t(n === 1 ? 'bottomUp.toast.resubmitted.one' : 'bottomUp.toast.resubmitted.other', { count: n, manager: MANAGER }));
   }
 
   /* Complete Beat Approval (Figma 2936:107703). With visits still
@@ -4356,6 +4339,39 @@ Strings.ready.then(() => {
     fieldMap._activeBeatDay = day;
     fieldMap.fitBounds(dayPoints(day));
   });
+
+  /* The way back: once the selected day's route (its stops, Home and
+     Office) is wholly off the map, a round button rides the map's edge on
+     the side the route lies, its arrow pointing at it. A click fits the
+     whole route back in view; it goes as soon as any of it shows again. */
+  const returnBtn = $('bd-map-return');
+  const RETURN_PAD = 34;               /* the button's centre, in from the edge */
+  function placeReturn() {
+    const map = fieldMap, day = map._activeBeatDay;
+    const pts = DAYS[day] ? dayPoints(day) : [];
+    if (!pts.length || !map.viewW) { returnBtn.hidden = true; return; }
+    const scr = pts.map(p => map.worldToScreen(p.x, p.y));
+    const inView = scr.some(([x, y]) => x >= 0 && x <= map.viewW && y >= 0 && y <= map.viewH);
+    returnBtn.hidden = inView;
+    if (inView) return;
+    /* Towards the route's middle, from the map's centre, stopped at the edge */
+    const cx = map.viewW / 2, cy = map.viewH / 2;
+    const mx = scr.reduce((n, [x]) => n + x, 0) / scr.length - cx;
+    const my = scr.reduce((n, [, y]) => n + y, 0) / scr.length - cy;
+    const k = Math.min((cx - RETURN_PAD) / Math.max(Math.abs(mx), 1e-6), (cy - RETURN_PAD) / Math.max(Math.abs(my), 1e-6));
+    returnBtn.style.left = `${cx + mx * k}px`;
+    returnBtn.style.top = `${cy + my * k}px`;
+    returnBtn.querySelector('i').style.transform = `rotate(${Math.atan2(mx, -my)}rad)`;
+    const label = t('beatDetail.map.returnToRoute', { day: DAYS[day].label });
+    returnBtn.setAttribute('aria-label', label);
+    returnBtn.title = label;
+  }
+  returnBtn.addEventListener('click', () => {
+    fieldMap.fitBounds(dayPoints(fieldMap._activeBeatDay));
+  });
+  const drawBeforeReturn = fieldMap.draw;
+  fieldMap.draw = function () { drawBeforeReturn.call(this); placeReturn(); };
+  placeReturn();
 
   /* Layers: Default ⇄ Satellite (src/map-layers.js). The satellite
      picture is fetched the first time it is picked. */

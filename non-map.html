@@ -121,10 +121,39 @@
             </div>
           </div>
           </div>
-          <button class="warn-badge" id="non-mappable-btn" aria-haspopup="true" aria-expanded="false">
-            <span class="warn-icon">⚠</span>
-            <span class="warn-label">Non Mappable Records</span>
-          </button>
+          <div class="map-topbar-right">
+            <button class="warn-badge" id="non-mappable-btn" aria-haspopup="true" aria-expanded="false">
+              <span class="warn-icon">⚠</span>
+              <span class="warn-label">Non Mappable Records</span>
+            </button>
+            <span class="map-topbar-sep" aria-hidden="true"></span>
+            <!-- The map loads at most 50 records at a time: Create Beat's
+                 pagination and Records per Page (src/field-view-pager.js) -->
+            <div class="fv-pager" id="fv-pager">
+              <div class="cb-pagination">
+                <button class="cb-page-arrow" id="fv-prev" type="button" aria-label="Previous page" disabled>
+                  <img src="src/cb-filter/arrow-back-disabled.svg" alt="" aria-hidden="true" />
+                </button>
+                <span class="cb-page-info"><b id="fv-page-from">1</b> <span>to</span> <b id="fv-page-to">50</b></span>
+                <button class="cb-page-arrow" id="fv-next" type="button" aria-label="Next page">
+                  <img src="src/cb-filter/arrow-next.svg" alt="" aria-hidden="true" />
+                </button>
+              </div>
+              <div class="cb-module-wrap cb-perpage" id="fv-perpage">
+                <button class="cb-settings-btn" id="fv-settings" type="button"
+                        aria-haspopup="listbox" aria-expanded="false" aria-controls="fv-perpage-list"
+                        aria-label="Records per Page: 50" title="Records per Page: 50">
+                  <span class="cb-bullets" aria-hidden="true">
+                    <img class="cb-bullets-lines" src="src/cb-filter/bullets-lines.svg" alt="" />
+                    <img class="cb-bullets-dot d1" src="src/cb-filter/bullets-dot.svg" alt="" />
+                    <img class="cb-bullets-dot d2" src="src/cb-filter/bullets-dot.svg" alt="" />
+                    <img class="cb-bullets-dot d3" src="src/cb-filter/bullets-dot.svg" alt="" />
+                  </span>
+                </button>
+                <!-- menu: CbMenu, titled "Records per Page" -->
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Map Canvas Area -->
@@ -333,6 +362,7 @@
   <script src="src/map-view-modes.js"></script>
   <script src="src/field-view-map.js"></script>
   <script src="src/create-beat-filter.js"></script>
+  <script src="src/field-view-pager.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>
