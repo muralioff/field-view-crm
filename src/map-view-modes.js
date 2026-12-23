@@ -5,10 +5,10 @@
    above the locate button opens a menu of the three views, the one in use
    ticked; the control's icon is the view in use.
 
-   Cluster (Screen 1) — pins of one module that would sit on
-     top of each other at the current zoom become one pin in the module's
-     colour with the count inside. Zooming in splits them; clicking one
-     zooms in on it.
+   Cluster (Screen 1) — pins of one module that would sit on top of each
+     other at the current zoom become one cluster puck, the Soft pin set's,
+     in the module's colour with the count inside and no tail. Zooming in splits them; clicking one zooms in
+     on it.
    Heatmap (Screen 2) — no pins; where records are dense the map glows,
      green through yellow to red.
    Pins (Screen 3, the default) — every record its own pin.
@@ -29,9 +29,6 @@ const MapViewModes = (() => {
   const CLUSTER_PX = 40;
   /* A record's glow on the heatmap, in screen pixels, and how much it adds */
   const HEAT_R = 48, HEAT_A = 0.56;
-
-  /* The record pin's outline (map.js _makePinSvg), 24 × 34.29 */
-  const PIN = new Path2D('M24 12.2857C24 21.1429 13.1163 34.2857 12 34.2857C10.8837 34.2857 0 20.8571 0 12.2857C0 5.5005 5.37258 0 12 0C18.6274 0 24 5.5005 24 12.2857Z');
 
   /* Green → yellow → orange → red, by how much glow has built up */
   const PALETTE = (() => {
@@ -103,38 +100,13 @@ const MapViewModes = (() => {
       return out;
     }
 
-    /* The cluster pin: a Soft pin (src/soft-pin.js) solid in the module
-       colour, the count on its white disc. Pages without soft-pin.js keep
-       the record pin's shape with the count in white. */
+    /* The cluster pin: the Soft pin set's cluster puck (soft-pin-cluster,
+       src/soft-pin.js) in the module's colour, the count in white, no
+       tail — centred on its records */
     function drawCluster(ctx, g) {
-      const s = fieldMap.scale;
-      const color = colorOf(g.members[0]);
       const n = g.members.length;
-      if (typeof SoftPin !== 'undefined') {
-        SoftPin.draw(ctx, { x: g.x, tipY: g.y, scale: s, kind: 'day', color, n: n > 99 ? '99+' : n });
-        return;
-      }
-      const w = 28 / s, h = w * (34.2857 / 24), k = w / 24;
-      ctx.save();
-      /* ground shadow, as the single pins have */
-      ctx.save();
-      ctx.translate(g.x, g.y); ctx.scale(1, 0.15);
-      ctx.beginPath(); ctx.arc(0, 0, w * 0.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fill();
-      ctx.restore();
-      ctx.translate(g.x - w / 2, g.y - h);
-      ctx.scale(k, k);
-      ctx.fillStyle = color;
-      ctx.fill(PIN);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.6;
-      ctx.stroke(PIN);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `600 ${n > 99 ? 9 : 12}px 'Zoho Puvi', 'Puvi', -apple-system, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(n > 99 ? '99+' : String(n), 12, 12.6);
-      ctx.restore();
+      SoftPin.cluster(ctx, { x: g.x, y: g.y, scale: fieldMap.scale, n: n > 99 ? '99+' : n,
+                             color: colorOf(g.members[0]) });
     }
 
     function drawClusters() {
@@ -205,9 +177,9 @@ const MapViewModes = (() => {
     function clusterAt(mx, my) {
       if (mode !== 'cluster' || !fieldMap._clusters) return null;
       const [wx, wy] = fieldMap.screenToWorld(mx, my);
-      const w = 28 / fieldMap.scale, h = w * (34.2857 / 24);
+      const r = SoftPin.CLUSTER_PX / 2 / fieldMap.scale;
       return fieldMap._clusters.find(g => g.members.length > 1 &&
-        wx >= g.x - w / 2 && wx <= g.x + w / 2 && wy <= g.y && wy >= g.y - h) || null;
+        Math.hypot(wx - g.x, wy - g.y) <= r) || null;
     }
 
     fieldMap.pinAtScreen = function (mx, my) {
@@ -234,7 +206,7 @@ const MapViewModes = (() => {
       if (!g) return;
       fieldMap.scale = Math.min(maxScale, fieldMap.scale * 2);
       fieldMap.panX = fieldMap.viewW / 2 - g.x * fieldMap.scale;
-      fieldMap.panY = fieldMap.viewH / 2 - (g.y - 14 / fieldMap.scale) * fieldMap.scale;
+      fieldMap.panY = fieldMap.viewH / 2 - g.y * fieldMap.scale;
       fieldMap._clamp();
       fieldMap.draw();
     });

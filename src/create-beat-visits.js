@@ -303,7 +303,19 @@ const CbVisits = (() => {
     /* Order only means something with two visits or more */
     state.days.forEach(d => { if (d.visits.length < 2) d.manual = false; });
     const panel = $('cb-panel');
-    ['info', 'picked', 'unassigned'].forEach(v => { $(`cbv-${v}`).hidden = state.view !== v; });
+    ['info', 'picked', 'unassigned'].forEach(v => {
+      const el = $(`cbv-${v}`), was = el.hidden;
+      el.hidden = state.view !== v;
+      /* The view coming in glides in like a page turn: forward (Beats
+         Information → a list) it comes from the right; back to Beats
+         Information, from the left */
+      if (was && !el.hidden) {
+        el.classList.remove('cbv-slide-in', 'is-back');
+        void el.offsetWidth;
+        el.classList.add('cbv-slide-in');
+        el.classList.toggle('is-back', v === 'info');
+      }
+    });
     panel.classList.toggle('is-sheet', state.view !== 'info');
 
     const show = ready();
@@ -311,8 +323,8 @@ const CbVisits = (() => {
        controls wait too. */
     $('cbv-map-empty').hidden = show;
     ['cb-lasso', 'cb-locate', 'zoom-in', 'zoom-out', 'cb-layers'].forEach(id => { $(id).disabled = !show; });
-    $('cb-shape-del').disabled = !show || !shape;
-    if (!show && (lassoOn || shape)) setLassoOff();
+    if (!show && lassoOn) setLassoOff();
+    syncCoach(show);
     /* Days already built stay on screen, greyed, while a date is being
        changed; they come back to life once the dates are whole again */
     $('cbv-visits').hidden = !state.days.length;
@@ -1406,12 +1418,13 @@ const CbVisits = (() => {
     ctx.restore();
   }
 
-  /* The lasso. The shape, in world points, stays on the map — under the
-     pins — until a new shape replaces it or Delete shape takes it away. */
+  /* The lasso. The shape, in world points, shows under the pins only while
+     it is being drawn; on release its pins are ticked and it goes. */
   let shape = null;          // [[x, y], …] the drawn shape
   let tool = null;           // 'lasso' | null
   let lassoOn = false;       // a drawing tool is on (the map draws instead of panning)
   let setLassoOff = () => {};
+  let syncCoach = () => {};      // the Lasso callout follows the map being open
   function drawLasso(ctx, scale) {
     if (!shape || shape.length < 2) return;
     ctx.save();
@@ -1419,11 +1432,13 @@ const CbVisits = (() => {
     ctx.moveTo(shape[0][0], shape[0][1]);
     shape.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
     ctx.closePath();
-    ctx.fillStyle = 'rgba(45, 140, 255, 0.2)';
+    /* Distribute's lasso: a dashed indigo line, a faint indigo fill */
+    ctx.fillStyle = 'rgba(84, 100, 242, 0.08)';
     ctx.fill();
-    ctx.lineWidth = 2 / scale;
+    ctx.setLineDash([4 / scale, 4 / scale]);
+    ctx.lineWidth = 1.5 / scale;
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#2D8CFF';
+    ctx.strokeStyle = '#5464f2';
     ctx.stroke();
     ctx.restore();
   }
@@ -1552,30 +1567,68 @@ const CbVisits = (() => {
     $('cb-panel').addEventListener('scroll', () => clearTimeout(rowHopTimer), true);
     canvas.addEventListener('mousedown', hideTip);
 
-    /* ── Drawing tools: Lasso, Delete shape ── */
+    /* ── Lasso: one button, two tools (as on Distribute). Off, it offers
+       the lasso; on, its icon turns to the pointer, to go back. The lasso
+       stays on after a draw, so several shapes can be drawn in a row. ── */
     const btns = { lasso: $('cb-lasso') };
-    const delBtn = $('cb-shape-del');
     const hint = $('cbv-lasso-hint');
-    const syncDel = () => { delBtn.disabled = !shape || !ready(); };
     const setTool = next => {
       tool = next;
       lassoOn = Boolean(next);
-      Object.entries(btns).forEach(([k, b]) => {
-        b.classList.toggle('is-active', k === next);
-        b.setAttribute('aria-pressed', String(k === next));
-      });
+      const b = btns.lasso;
+      b.classList.toggle('is-active', lassoOn);
+      b.setAttribute('aria-pressed', String(lassoOn));
+      b.querySelector('i').className = `ti ${lassoOn ? 'ti-pointer' : 'ti-lasso'}`;
+      const label = t(lassoOn ? 'createBeat.lasso.offAriaLabel' : 'createBeat.lasso.ariaLabel');
+      b.setAttribute('aria-label', label);
+      b.title = label;
       canvas.classList.toggle('cbv-lasso-mode', lassoOn);
       hint.hidden = !next;
       tip.hidden = true;
     };
-    Object.entries(btns).forEach(([k, b]) => b.addEventListener('click', () => setTool(tool === k ? null : k)));
-    delBtn.addEventListener('click', () => { shape = null; syncDel(); fieldMap.draw(); });
-    setLassoOff = () => { setTool(null); shape = null; syncDel(); };
+    btns.lasso.addEventListener('click', () => setTool(lassoOn ? null : 'lasso'));
+
+    /* ── Lasso callout ──
+       The first time the map opens up (rep and dates chosen), a card
+       points at the Lasso: a looping picture of a lasso picking pins, and
+       Got it. Got it — or using the Lasso — puts it away for good (kept in
+       this browser). ?lassoTip=1 shows it again, for reviews. */
+    const coach = $('cbv-lasso-coach');
+    const COACH_KEY = 'beatPlanner.createBeat.lassoTipSeen';
+    const seen = () => { try { return localStorage.getItem(COACH_KEY) === '1'; } catch (_) { return false; } };
+    if (new URLSearchParams(location.search).get('lassoTip') === '1') { try { localStorage.removeItem(COACH_KEY); } catch (_) {} }
+    const placeCoach = () => {
+      if (coach.hidden) return;
+      const a = area.getBoundingClientRect(), b = btns.lasso.getBoundingClientRect();
+      const h = coach.offsetHeight, GAP = 14, EDGE = 12;
+      /* The arrow sits on the white part, beside the title: never on the
+         picture's edge */
+      const white = coach.querySelector('.cbv-coach-media').offsetHeight;
+      const cy = b.top + b.height / 2 - a.top;                 // the button's centre, in the map
+      const top = Math.max(EDGE, Math.min(cy - (white + 30), a.height - h - EDGE));
+      coach.style.top = `${top}px`;
+      coach.style.right = `${a.right - b.left + GAP}px`;
+      coach.style.setProperty('--arrow-y', `${Math.max(white + 18, Math.min(cy - top, h - 24))}px`);
+    };
+    const dismissCoach = () => {
+      try { localStorage.setItem(COACH_KEY, '1'); } catch (_) {}
+      coach.hidden = true;
+    };
+    syncCoach = open => {
+      const want = open && !seen();
+      if (want === !coach.hidden) return;
+      coach.hidden = !want;
+      placeCoach();
+    };
+    $('cbv-coach-ok').addEventListener('click', () => { dismissCoach(); btns.lasso.focus(); });
+    btns.lasso.addEventListener('click', () => { if (!coach.hidden) dismissCoach(); });
+    window.addEventListener('resize', placeCoach);
+    setLassoOff = () => { setTool(null); shape = null; fieldMap.draw(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && lassoOn && !modal) setTool(null); });
 
     /* While a tool is on, a press draws instead of panning: taken in the
-       capture phase, before the map's own handler sees it. A new shape
-       replaces the last; when it's done, every pin inside is ticked. */
+       capture phase, before the map's own handler sees it. When the shape
+       is let go, every pin inside is ticked and the shape goes. */
     let drawing = false, start = null;
     area.addEventListener('mousedown', e => {
       if (!lassoOn || e.target !== canvas || e.button !== 0) return;
@@ -1600,11 +1653,10 @@ const CbVisits = (() => {
         const inside = fieldMap._visiblePins().filter(p => inPolygon(p.x, p.y, shape));
         if (state.view === 'picked') captureRows(null);
         addToPicked(inside);
-      } else shape = null;
-      syncDel();
+      }
+      shape = null;
       render();
     });
-    syncDel();
   }
 
   /* The visit a record is: on the selected day first, else the first day */

@@ -109,6 +109,12 @@
                 <input type="checkbox" id="bd-sim-keys" />
                 Show content keys
               </label>
+              <!-- Off by default, so the callout does not come back on every
+                   reload; turned on, it points at the day's Start -->
+              <label class="bd-sim-check" data-t="beatDetail.sim.startCallout">
+                <input type="checkbox" id="bd-sim-callout" />
+                Show Start day callout
+              </label>
               <div class="bd-sim-foot">
                 <span class="bd-sim-note" data-t="beatDetail.sim.hours">Business hours 09:00 AM – 07:00 PM</span>
                 <button class="bd-sim-reset" type="button" id="bd-sim-reset" data-t="beatDetail.sim.reset">Reset beat</button>
@@ -833,6 +839,19 @@
   </div>
 
   <div class="bd-toast" id="bd-toast" role="status" aria-live="polite"></div>
+
+  <!-- Coachmark (Figma BP-Internal 259:80932) on the day's Start -->
+  <div class="bd-coach" id="bd-coach" role="dialog" aria-labelledby="bd-coach-title" aria-describedby="bd-coach-text" hidden>
+    <span class="bd-coach-arrow" aria-hidden="true"></span>
+    <div class="bd-coach-head">
+      <img src="src/coachmark-spark.svg" alt="" width="18" height="19" aria-hidden="true" />
+      <p class="bd-coach-title" id="bd-coach-title" data-t="coachmark.start.title">Start your day here</p>
+    </div>
+    <p class="bd-coach-text" id="bd-coach-text" data-t="coachmark.start.text">Tap Start as you head out to log your day's start time.</p>
+    <div class="bd-coach-foot">
+      <button class="bd-coach-ok" type="button" id="bd-coach-ok" data-t="coachmark.start.gotIt">Got it</button>
+    </div>
+  </div>
 
   <script src="src/data.js"></script>
   <script src="src/map.js"></script>

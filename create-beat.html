@@ -246,6 +246,98 @@
           <!-- Hovering a pin that is on a day names the visit -->
           <div class="cbv-pin-tip" id="cbv-pin-tip" role="tooltip" hidden></div>
 
+          <!-- Lasso callout: shown once, the first time the map opens up
+               (rep and dates chosen), pointing at the Lasso button. Its
+               media loops a lasso drawn around pins that then turn selected.
+               Got it (or using the Lasso) puts it away for good. -->
+          <div class="cbv-coach" id="cbv-lasso-coach" role="dialog" aria-modal="false"
+               aria-labelledby="cbv-coach-title" aria-describedby="cbv-coach-body" hidden>
+            <div class="cbv-coach-media">
+              <div class="cbv-coach-map" role="img" data-t="createBeat.lassoTip.mediaAlt" data-t-attr="aria-label"
+                   aria-label="A lasso drawn around pins on the map selects them all">
+                <svg class="cbv-coach-svg" viewBox="0 0 296 164" aria-hidden="true">
+                  <defs>
+                    <path id="cbv-coach-pin" d="M24.0045 9.91016C35.6017 9.91183 45.0025 19.2553 45.0025 30.8933C45.2136 39.4007 40.2147 44.3318 35.5428 48.9405C34.7682 49.7044 34.0026 50.4595 33.2714 51.2207C30.6049 53.9956 28.2898 56.7285 26.6404 58.7685C25.3049 60.4204 22.7042 60.4204 21.3686 58.7685C19.7192 56.7285 17.404 53.9956 14.7376 51.2207C14.0064 50.4595 13.2409 49.7044 12.4664 48.9405C7.79436 44.3318 2.79535 39.4007 3.00646 30.8933C3.00646 19.2553 12.4073 9.91183 24.0045 9.91016Z"/>
+                    <!-- A plain record: white, indigo edge, indigo dot -->
+                    <g id="cbv-coach-off">
+                      <use href="#cbv-coach-pin" fill="#fff" stroke="#4F5BEF" stroke-width="3.2"/>
+                      <circle cx="24" cy="31" r="7" fill="#4F5BEF"/>
+                    </g>
+                    <!-- Selected: indigo, lavender ring, white disc, indigo dot -->
+                    <g id="cbv-coach-on">
+                      <use href="#cbv-coach-pin" fill="none" stroke="#D0D3F4" stroke-width="6"/>
+                      <use href="#cbv-coach-pin" fill="#4F5BEF" stroke="#fff" stroke-width="3"/>
+                      <circle cx="24.1" cy="30.8" r="9.65" fill="#fff"/>
+                      <circle cx="24.1" cy="30.8" r="4.565" fill="#4F5BEF"/>
+                    </g>
+                  </defs>
+                  <!-- The map: a drawn stand-in, not a real map — green ground,
+                       white roads, a park, a few lighter blocks -->
+                  <g class="cbv-coach-art">
+                    <rect width="296" height="164" fill="#D7EFDF"/>
+                    <g fill="#E6F6EC">
+                      <rect x="76" y="8" width="44" height="26" rx="4"/>
+                      <rect x="226" y="66" width="40" height="30" rx="4"/>
+                      <rect x="120" y="130" width="36" height="24" rx="4"/>
+                      <rect x="16" y="22" width="30" height="20" rx="4"/>
+                      <rect x="170" y="2" width="34" height="18" rx="4"/>
+                    </g>
+                    <rect x="6" y="98" width="62" height="54" rx="12" fill="#BFE5CC"/>
+                    <g fill="#A6D9B7">
+                      <circle cx="22" cy="114" r="6"/><circle cx="40" cy="124" r="7"/>
+                      <circle cx="54" cy="110" r="5"/><circle cx="28" cy="138" r="5"/>
+                    </g>
+                    <g fill="none" stroke="#fff" stroke-linecap="round">
+                      <g stroke-width="4">
+                        <path d="M-10 34 L306 12"/>
+                        <path d="M-10 160 L306 138"/>
+                        <path d="M150 -10 L168 174"/>
+                        <path d="M-10 86 L124 64"/>
+                      </g>
+                      <g stroke-width="7">
+                        <path d="M-10 124 L306 58"/>
+                        <path d="M58 -10 L128 174"/>
+                        <path d="M212 -10 L252 174"/>
+                      </g>
+                    </g>
+                  </g>
+                  <!-- The lasso (Distribute's dashed indigo line): drawn, filled,
+                       held, then cleared. The dashes show through a solid
+                       stroke that is drawn on, so the line grows as it's drawn. -->
+                  <mask id="cbv-coach-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="296" height="164">
+                    <path class="cbv-coach-reveal" pathLength="1" d="M92 40 C128 22 196 24 222 46 C246 66 236 104 204 120 C170 138 108 136 82 114 C58 94 62 56 92 40 Z"/>
+                  </mask>
+                  <g class="cbv-coach-shape">
+                    <path class="cbv-coach-fill" d="M92 40 C128 22 196 24 222 46 C246 66 236 104 204 120 C170 138 108 136 82 114 C58 94 62 56 92 40 Z"/>
+                    <path class="cbv-coach-lasso" d="M92 40 C128 22 196 24 222 46 C246 66 236 104 204 120 C170 138 108 136 82 114 C58 94 62 56 92 40 Z" mask="url(#cbv-coach-reveal)"/>
+                  </g>
+                  <!-- Pins: four inside the loop turn selected, three outside stay -->
+                  <g class="cbv-coach-pins">
+                    <g class="pin" transform="translate(112 44) scale(0.4) translate(-24 -60.4)"><use href="#cbv-coach-off"/><use class="on" style="--i:0" href="#cbv-coach-on"/></g>
+                    <g class="pin" transform="translate(168 58) scale(0.4) translate(-24 -60.4)"><use href="#cbv-coach-off"/><use class="on" style="--i:1" href="#cbv-coach-on"/></g>
+                    <g class="pin" transform="translate(130 102) scale(0.4) translate(-24 -60.4)"><use href="#cbv-coach-off"/><use class="on" style="--i:2" href="#cbv-coach-on"/></g>
+                    <g class="pin" transform="translate(200 98) scale(0.4) translate(-24 -60.4)"><use href="#cbv-coach-off"/><use class="on" style="--i:3" href="#cbv-coach-on"/></g>
+                    <g class="pin" transform="translate(36 70) scale(0.4) translate(-24 -60.4)"><use href="#cbv-coach-off"/></g>
+                    <g class="pin" transform="translate(262 40) scale(0.4) translate(-24 -60.4)"><use href="#cbv-coach-off"/></g>
+                    <g class="pin" transform="translate(258 146) scale(0.4) translate(-24 -60.4)"><use href="#cbv-coach-off"/></g>
+                  </g>
+                  <!-- The pointer that draws the loop -->
+                  <g class="cbv-coach-cursor">
+                    <path d="M0 0 L0 15 L4 11.4 L6.8 17.6 L9.4 16.4 L6.7 10.4 L11.6 10.4 Z" fill="#1f2433" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="cbv-coach-text">
+              <h3 class="cbv-coach-title" id="cbv-coach-title" data-t="createBeat.lassoTip.title">Select many records at once</h3>
+              <p class="cbv-coach-body" id="cbv-coach-body" data-t="createBeat.lassoTip.body">Turn on the Lasso and draw around pins on the map to select all of them together.</p>
+            </div>
+            <div class="cbv-coach-foot">
+              <button class="cb-btn cbf-btn-primary cbv-coach-ok" id="cbv-coach-ok" type="button" data-t="createBeat.lassoTip.gotIt">Got it</button>
+            </div>
+            <span class="cbv-coach-arrow" aria-hidden="true"></span>
+          </div>
+
           <!-- Layers: the thumbnail and its name are the view in use;
                clicking switches Default ⇄ Satellite (src/map-layers.js) -->
           <button class="cb-layers ml-btn" id="cb-layers" type="button" aria-pressed="false">
@@ -255,15 +347,12 @@
 
           <!-- Floating controls -->
           <div class="cb-map-controls">
-            <!-- Drawing tools: Lasso, Delete shape -->
-            <div class="cbv-tools" role="group" data-t="createBeat.map.tool.groupAriaLabel" data-t-attr="aria-label" aria-label="Drawing tools">
-              <button class="cb-ctrl-btn" id="cb-lasso" type="button" aria-pressed="false"
-                      data-t="createBeat.map.tool.lasso" data-t-attr="aria-label title" aria-label="Lasso" title="Lasso">
-                <i class="ti ti-lasso" aria-hidden="true"></i></button>
-              <button class="cb-ctrl-btn" id="cb-shape-del" type="button" disabled
-                      data-t="createBeat.map.tool.delete" data-t-attr="aria-label title" aria-label="Delete shape" title="Delete shape">
-                <i class="ti ti-trash" aria-hidden="true"></i></button>
-            </div>
+            <!-- Lasso: one button, two tools (as on Distribute) — off it offers
+                 the lasso, on it shows the pointer to go back -->
+            <button class="cb-ctrl-btn" id="cb-lasso" type="button" aria-pressed="false"
+                    data-t="createBeat.lasso.ariaLabel" data-t-attr="aria-label title" aria-label="Lasso select" title="Lasso select">
+              <i class="ti ti-lasso" aria-hidden="true"></i>
+            </button>
             <button class="cb-ctrl-btn" id="cb-locate" aria-label="Locate">
               <i class="ti ti-current-location" aria-hidden="true"></i>
             </button>

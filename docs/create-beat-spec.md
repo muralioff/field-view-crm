@@ -111,7 +111,7 @@ The page opens in this state and unlocks step by step:
 - Centred pill: white, border `1px #e2e4ee`, radius 100px, `padding 7px 16px`, 13px / 18px, label
   colour, text "Choose a rep and dates to see records".
 - Map pins are **not drawn**.
-- Map controls — Lasso, Delete shape, locate, zoom in, zoom out, Layers — are
+- Map controls — Lasso, locate, zoom in, zoom out, Layers — are
   **disabled**: opacity 0.45, not-allowed cursor, no clicks.
 - Clicking the locked map shows a warning message: "Choose a rep and the beat dates before adding
   visits." 
@@ -433,24 +433,55 @@ read-only beat or when the selected day has ended.
 
 A record **can** be on several days, but **never twice on the same day**.
 
-### 9.4 Drawing tools: Lasso, Delete shape
+### 9.4 Lasso
 
-- Two buttons at the map's right edge, above locate and zoom: **Lasso** (lasso icon) and
-  **Delete shape** (trash icon). Same 32px control buttons.
-- Lasso is a toggle. On: active fill `#eef0fe`, blue icon, crosshair cursor, a press on the map
-  **draws** instead of panning, and a dark pill at the bottom centre says "Draw around pins to
-  select them" (`rgba(32,33,35,0.86)`, 12.5px white, radius 100px, `padding 7px 14px`). Click the
-  button again or press **Esc** to turn it off.
-- The shape: stroke `2px #2D8CFF`, fill `#2D8CFF` at 20%. It **stays on the map** after release;
-  a new shape replaces it. **Delete shape** removes it (disabled when there is none). Removing a
-  shape doesn't untick anything.
-- On release, every visible pin inside the shape is **ticked** (a shape only adds, never unticks).
-  Pins already on the target day are skipped and named in one warning message: "{names} are
+- **One button** at the map's right edge, above locate and zoom (32px control button), the same
+  as on Distribute Beat. **Off**, it shows the **lasso** icon ("Lasso select"); **on**, its icon
+  turns to the **pointer** ("Back to cursor") — clicking it goes back to the normal cursor.
+  **Esc** does the same.
+- On: active fill `#eef0fe`, blue icon, crosshair cursor, a press on the map **draws** instead of
+  panning, and a dark pill at the bottom centre says "Draw around pins to select them"
+  (`rgba(32,33,35,0.86)`, 12.5px white, radius 100px, `padding 7px 14px`).
+- The shape (as on Distribute): **dashed** stroke `1.5px #5464f2` (4px dash, 4px gap), fill
+  `#5464f2` at 8%, shown **only while drawing**. On
+  release, every visible pin inside is **ticked** (a shape only adds, never unticks) and the
+  shape goes. The lasso **stays on**, so several shapes can be drawn in a row. There is no
+  Delete shape.
+- Pins already on the target day are skipped and named in one warning message: "{names} are
   already planned on Day 1."
-- The tools turn off and the shape clears when the map locks (§3).
+- The lasso turns off when the map locks (§3).
+
+#### Lasso callout (shown once)
+
+- **When:** the first time the map opens up — the rep and valid dates are chosen and the pins
+  appear. Not before (the map is locked then). It hides again if the map locks.
+- **Where:** a card to the **left of the Lasso button**, 14px from it; its arrow (on the card's
+  right edge, on the white part beside the title) points at the button. The card stays inside the
+  map, 12px from its edges.
+- **Card:** 320px, white, radius 16, a firm shadow and hairline edge so it lifts off the map;
+  fades and slides in (220ms).
+  - **Picture:** a **drawn map illustration** (not the map image) edge to edge across the top
+    (178px tall, no frame): soft green ground `#D7EFDF`, white roads (7px main, 4px minor), a
+    park patch with a few trees and some lighter blocks — so it reads apart from the real map
+    behind the card. Pins are drawn small (about 19px across) with the real pins' soft shadow,
+    and keep their real colours, as does the lasso. It **loops every 5.6s**: a pointer draws the
+    **dashed** lasso (the dashes grow behind the pointer), the shape fills, the four pins turn
+    **Selected** one after another, it holds, then clears. Three pins outside stay plain. With
+    reduced motion it's the finished picture, still.
+  - **Title** "Select many records at once" 16px / 600; **text** "Turn on the Lasso and draw
+    around pins on the map to select all of them together." 14px label colour.
+  - **Got it**: the Primary Button (blue gradient, as Create Beat Plan on the beat list), right.
+    No close icon, no step counter.
+- **Dismissed for good** (remembered in the browser) by **Got it** — focus goes to the Lasso
+  button — or by **using the Lasso**. Prototype only: `create-beat.html?lassoTip=1` shows it
+  again.
 
 ### 9.5 Records selected panel
 
+- **Opening and closing** (also Unassigned visits): like a page turn. Going forward, the panel
+  slides in **from the right** (24px) and fades up in 280ms; going back to Beats Information
+  (Cancel, Add Visits), Beats Information slides in **from the left**. No motion with reduced
+  motion.
 - Header: **"4 records to [Day 1 • 15 Nov ▾]"** — the count of **ticked** rows (15px / 600,
   ellipsis) reads into a day dropdown (small, 128px), 8px apart; **Apply to all ▾** on the right.
   "1 record to" for one.

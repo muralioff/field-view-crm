@@ -106,8 +106,9 @@ createBeat.toast.notAdded.one,{count} visit was not added.,Create Beat · warnin
 createBeat.toast.notAdded.other,{count} visits were not added.,Create Beat · warning message when Add Visits goes past the beat limit (followed by toast.visitLimit),Keep {count}.
 createBeat.toast.visitLimit,A beat can hold up to {max} visits.,Create Beat · second sentence of the not-added message,Keep {max} (750).
 createBeat.toast.dayLimit,"A day can hold up to {max} visits. Move the extra visits to other days, then save.",Create Beat · red error message when Save finds a day over the limit,Keep {max} (48).
-createBeat.map.tool.groupAriaLabel,Drawing tools,Create Beat · map · drawing tools group (screen reader name),
-createBeat.map.tool.lasso,Lasso,Create Beat · map · drawing tool button (screen reader name and hint),
-createBeat.map.tool.delete,Delete shape,Create Beat · map · removes the drawn shape (screen reader name and hint),
+createBeat.lassoTip.title,Select many records at once,Create Beat · map · Lasso callout (shown once) · title,
+createBeat.lassoTip.body,Turn on the Lasso and draw around pins on the map to select all of them together.,Create Beat · map · Lasso callout · description,
+createBeat.lassoTip.gotIt,Got it,Create Beat · map · Lasso callout · button that closes it for good,
+createBeat.lassoTip.mediaAlt,A lasso drawn around pins on the map selects them all,Create Beat · map · Lasso callout · the looping picture (screen reader name),
 createBeat.lasso.ariaLabel,Lasso select,Distribute Beat · map · lasso button (screen reader name and hint),
 createBeat.lasso.offAriaLabel,Back to cursor,Distribute Beat · map · lasso button while on (screen reader name and hint),

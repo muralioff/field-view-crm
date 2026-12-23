@@ -11,8 +11,7 @@
                          a pale tint of it for the ring — Field View's pins,
                          in the module colour (soft-pin-fv-*)
              'day'       indigo pin, white disc, its number (soft-pin-day 1);
-                         with a color, that colour instead of indigo — Field
-                         View's clusters, the count in the module colour
+                         with a color, that colour instead of indigo
              'other'     white pin, indigo edge, lavender disc, its number
                          (soft-pin-day 2)
              'muted'     white pin, grey edge, grey dot, no number —
@@ -29,6 +28,12 @@
              when left out
      n     — the number, for 'day' and 'other' (three characters, e.g.
              '99+', set smaller)
+
+   SoftPin.cluster(ctx, { x, y, scale, n, color }) draws the cluster puck
+   (soft-pin-cluster): a disc in a pale halo of its colour, white rim,
+   the count in white, no tail. Indigo when color is left out; Field View
+   passes the module colour. It is centred on x, y and drawn 37 px
+   across on screen — the 48-unit box at 1.25 × the pin's width.
 
    SoftPin.paint(ctx, kind, { color, n, tick, shadow }) draws the same pin
    in its own 48 × 64 units, for a caller that sets up the transform itself
@@ -156,11 +161,68 @@ const SoftPin = (() => {
     ctx.restore();
   }
 
+  /* The cluster puck, in its own 48 × 48 units, centre 24,24 */
+  const CLUSTER_PX = 37;
+  function cluster(ctx, { x, y, scale, n, color = INK }) {
+    const k = CLUSTER_PX / 48 / scale;
+    const label = String(n);
+    ctx.save();
+    ctx.translate(x - 24 * k, y - 24 * k);
+    ctx.scale(k, k);
+    /* one drop shadow under the whole puck, as the SVG's feDropShadow */
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+    ctx.shadowBlur = 3.2;
+    ctx.shadowOffsetY = 2;
+    ctx.globalAlpha = 0.25;
+    dot(ctx, 24, 24, 23, color);
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = 'transparent';
+    dot(ctx, 24, 24, 16.5, color);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = `700 ${label.length > 2 ? 11 : 15}px 'Zoho Puvi', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(label, 24, label.length > 2 ? 28 : 29.5);
+    ctx.restore();
+  }
+
+  /* Home and Office: a round marker centred on its point, so it never
+     reads as a visit (map-pins: soft-pin-start / soft-pin-end). Solid, as
+     the pins are: a filled body with a white edge and the soft shadow, a
+     white disc, the house or flag in the body colour. In its own 48 × 48
+     units, centre 24,24. */
+  const PLACE_PX = 36;                       // on screen, across
+  const PLACE = {
+    start: { icon: 'home', at: [24.1, 30], color: '#0F9D58' },
+    end:   { icon: 'flag', at: [24.6, 31], color: '#E5484D' },
+  };
+  function place(ctx, { x, y, scale, kind }) {
+    const pl = PLACE[kind];
+    const k = PLACE_PX / 48 / scale;
+    ctx.save();
+    ctx.translate(x - 24 * k, y - 24 * k);
+    ctx.scale(k, k);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+    dot(ctx, 24, 24, 19.5, pl.color);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(24, 24, 19.5, 0, Math.PI * 2);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    dot(ctx, 24, 24, 13, '#fff');
+    ctx.translate(24, 24.4); ctx.scale(0.92, 0.92); ctx.translate(-pl.at[0], -pl.at[1]);
+    ctx.strokeStyle = pl.color; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.stroke(ICON[pl.icon]);
+    ctx.restore();
+  }
+
   /* Redraws a map once Zoho Puvi has loaded, so numbers aren't drawn in
      the fallback font */
   function whenFontReady(map) {
     document.fonts?.load(`700 ${NUM}px 'Zoho Puvi'`).then(() => map.draw(), () => {});
   }
 
-  return { draw, paint, whenFontReady, PATH, INK, K, TIP, HEAD };
+  return { draw, paint, cluster, place, whenFontReady, PATH, INK, K, TIP, HEAD, CLUSTER_PX, PLACE_PX };
 })();

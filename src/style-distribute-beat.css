@@ -207,6 +207,18 @@
 .db-rec-remove img { position: absolute; top: -0.75px; left: -0.75px; display: block; width: 9.5px; height: 9.5px; max-width: none; }
 .db-rec-remove:hover { background: #f1f0f7; }
 
+/* No records picked yet: what to do, centred under the fields */
+.db-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 120px 20px 0;
+  text-align: center;
+}
+.db-empty[hidden] { display: none; }
+.db-empty p { font-size: 14px; line-height: 20px; color: var(--text-label); }
+
 /* ── Map ────────────────────────────────────────────── */
 .map-area canvas.db-over-pin { cursor: pointer; }
 

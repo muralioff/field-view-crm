@@ -174,6 +174,64 @@
 .bd-day.expanded .bp-day-body { display: block; }
 .bd-day.expanded .bp-day-header { margin-bottom: 0; }
 
+/* ── Pinned day header (design-handoff/beat-detail-pinned-day-header.md) ──
+   An open day's header sticks 10px under the top of the Visits panel (the
+   panel's padding) while its visits scroll beneath, and its own card pushes
+   it away at the end of the day. Three layers:
+   · the header: sticky, white, laid 1px out over the card's border;
+   · ::before, a white mask over the 10px gap above it and the corners
+     behind its rounded border, so nothing scrolling shows through;
+   · ::after, the card's top and side border drawn on the header, so the
+     border pins with it, in the card's state colour.
+   Nothing between the header and the panel may set overflow. */
+.bd-day .bp-day-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;                       /* over the row circles (1) and tints */
+  margin: -1px -1px 0;
+  background: #fff;
+  border: 1px solid transparent;
+  border-bottom-width: 0;
+  border-radius: 10px 10px 0 0;
+}
+.bd-day .bp-day-header::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -12px;                       /* gap 10 + border 1 + 1 */
+  height: 22px;                     /* 12 above + 10 into the 12px top padding */
+  background: #fff;
+  pointer-events: none;
+  z-index: -1;
+}
+.bd-day .bp-day-header::after {
+  content: '';
+  position: absolute;
+  inset: -1px -1px 0;
+  border: 1px solid #dcdbee;
+  border-bottom-width: 0;
+  border-radius: 10px 10px 0 0;
+  pointer-events: none;
+}
+/* Folded: the header is the whole card, rounded all round */
+.bd-day:not(.expanded) .bp-day-header,
+.bd-day:not(.expanded) .bp-day-header::after { border-bottom-width: 1px; border-radius: 10px; }
+.bd-day:not(.expanded) .bp-day-header { margin-bottom: -1px; }
+.bd-day:not(.expanded) .bp-day-header::after { bottom: -1px; }
+/* The header lets go 10px before the card's rounded bottom corners */
+.bd-day.expanded { padding-bottom: 10px; }
+/* …taken off the list's own end, so the card is no taller: the Office
+   row's 16 becomes 6, and the rejected group's 12 becomes 2 */
+.bd-day.expanded .bd-timeline > .bd-place-office:last-child { padding-bottom: 6px; }
+.bd-day.expanded .bd-offroute:last-child { margin-bottom: 2px; }
+/* State colours, on the header's border too. Selected is 2px: the card's
+   border plus its inset ring, so the header's line is 2px wide inward. */
+.bd-day.done .bp-day-header::after { border-color: #d7e2ed; }
+.bd-day.active .bp-day-header::after { border-color: var(--primary); }
+.bd-day.selected .bp-day-header::after { border-color: var(--primary); border-width: 2px 2px 0; }
+.bd-day.selected:not(.expanded) .bp-day-header::after { border-bottom-width: 2px; }
+
 
 /* ── Toast ───────────────────────────────────────────── */
 /* Message box (Figma 5988:150020): pale green, hairline border, the tick,
@@ -2668,7 +2726,20 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bu-icon:focus-visible { outline: 2px solid var(--bd-link); outline-offset: 2px; }
 
 /* A visit off the route: no number, a quiet circle */
-.bp-visit-num.bu-off { color: #b4bacb; border-color: #e0e3ee; }
+.bp-visit-num.bu-off { color: #7d869c; border-color: #b4bccd; }
+/* Its dash is drawn, not typed, so it sits on the circle's exact centre
+   (a text dash rides on the font's baseline and lands low) */
+.bp-visit-num.bu-off::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -4px;
+  border-radius: 1px;
+  background: currentColor;
+}
 
 /* Rejected tag (Figma 3479:109250): #FFECEC pill, Medium 13 #F14949 */
 .bp-visit-tag.bu-tag-rejected { background: #ffecec; color: #f14949; }
@@ -2870,3 +2941,65 @@ select.bd-input:has(option[value=""]:checked) { color: #7c8bae; }
 .bd-revise-info-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; line-height: 20px; color: #313949; }
 .bd-revise-info-text i { flex-shrink: 0; font-size: 18px; color: #e0383e; }
 .bd-revise-info .bd-day-act-revise { flex-shrink: 0; height: 28px; border-radius: 4px; font-size: 13px; cursor: pointer; }
+
+/* Visits off the route (rejected, or waiting on the manager): listed
+   under the day, after the Office, so the route reads unbroken from the
+   last visit to the Office. A rule and a small heading set them apart;
+   no timeline line runs through them. */
+.bd-offroute { margin: 4px 0 12px; padding-top: 12px; border-top: 1px dashed #b4bccd; }
+.bd-offroute-title { margin: 0 0 6px 47px;   /* in line with the visit names: 28 circle + 9 gap + 10 text inset */
+   font-size: 13px; font-weight: 500; line-height: 18px; color: var(--label); }
+.bd-offroute .bd-row::before,
+.bd-offroute .bd-row::after { display: none; }
+.bd-offroute .bd-visit + .bd-visit { margin-top: 10px; }
+
+/* ── Coachmark (Figma BP-Internal 259:80932) ──────────── */
+/* A violet card, 15 padding, 10px corners; spark + Semibold 15 title,
+   Regular 14/22 text, 8 apart; a small Got it, 10 below. The arrow sits on the card's top. */
+.bd-coach {
+  position: fixed;
+  z-index: 85;
+  width: 280px;
+  max-width: calc(100vw - 16px);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(116deg, #6a54d3 -5.6%, #4854f9 100.6%);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(40, 36, 120, 0.28);
+  color: #fff;
+  animation: bd-coach-in 0.2s ease-out;
+}
+.bd-coach[hidden] { display: none; }
+.bd-coach-arrow {
+  position: absolute;
+  top: -6px;
+  left: calc(var(--arrow-x, 40px) - 6px);
+  width: 12px;
+  height: 12px;
+  background: #6655d8;
+  transform: rotate(45deg);
+  border-radius: 2px 0 0 0;
+}
+.bd-coach-head { display: flex; align-items: flex-start; gap: 8px; }
+.bd-coach-head img { flex-shrink: 0; width: 18px; height: auto; }
+.bd-coach-title { font-size: 15px; font-weight: 600; line-height: normal; }
+.bd-coach-text { margin-top: -2px; font-size: 14px; line-height: 22px; }
+.bd-coach-foot { display: flex; align-items: center; justify-content: flex-end; gap: 15px; }
+.bd-coach-ok {
+  height: 27px;
+  padding: 0 12px;
+  background: #4955f8;
+  border: 1px solid #edf0f4;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+}
+.bd-coach-ok:hover { background: #3f4bea; }
+.bd-coach-ok:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@keyframes bd-coach-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bd-coach { animation: none; } }

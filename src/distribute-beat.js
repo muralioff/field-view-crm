@@ -175,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = [...picked];
     const n = list.length;
     $('db-selected').hidden = n === 0;
+    $('db-empty').hidden = n > 0;
     $('db-count').textContent = `${n} Record${n === 1 ? '' : 's'} selected`;
     listEl.innerHTML = list.map(([pin, type], i) => rowHtml(pin, type, i)).join('');
     fieldMap.draw();
@@ -429,7 +430,6 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="dbm-opt-text"><span class="dbm-opt-title">${esc(r.name)}</span><span class="dbm-opt-sub">${esc(r.email)}</span></span>
         </li>`).join('')
       : `<li class="dbm-opt-empty">${esc(tv('distribute.modal.reps.none', null, 'All reps are selected.'))}</li>`;
-    $('dbm-note').hidden = chosenReps.length === 0;
     if (chosenReps.length) { repsDd.classList.remove('invalid'); setMsg($('dbm-reps-msg'), ''); }
   }
   repsBox.addEventListener('click', e => {

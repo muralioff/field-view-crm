@@ -707,7 +707,7 @@ Strings.ready.then(() => {
     return `
       <div class="bd-row bd-visit ${reasonLineHtml(visit) ? 'bu-rejected-row' : ''} ${reached ? 'reached' : ''} ${isCurrent ? 'bd-current' : ''} ${settle ? 'bd-settleable' : ''} ${isFocused ? 'bd-focus' : ''}"
            data-visit="${i}" ${settle ? `title="${escape(t('beatDetail.visit.completeHint'))}"` : ''}>
-        <span class="bd-rail ${visit.status === 'active' ? 'bd-pulsing' : ''}"><span class="bp-visit-num ${visit.status}${no ? '' : ' bu-off'}">${no || '–'}</span></span>
+        <span class="bd-rail ${visit.status === 'active' ? 'bd-pulsing' : ''}"><span class="bp-visit-num ${visit.status}${no ? '' : ' bu-off'}">${no || ''}</span></span>
         <div class="bd-text">
           <p class="bd-visit-head">
             <span class="bd-visit-name"><span class="vname" data-trunc>${escape(visit.name)}</span></span>
@@ -754,12 +754,14 @@ Strings.ready.then(() => {
     const canAdd = index === selectedDay && day.status !== 'done' && canAddVisit();
 
     const rows = [placeHtml(HOME, 'home', upto >= 0, 'first', index)];
-    /* Numbered along the route; a visit off it (rejected, or waiting on
-       the manager) stays in the list with no leg and no number */
+    /* Numbered along the route. A visit off it (rejected, or waiting on
+       the manager) leaves the timeline, so the last visit leads straight
+       on to the Office; it is listed under the day instead. */
     let prev = HOME, no = 0;
     const { no: numbers, stackOf } = routeInfo(index);
+    const off = [];
     day.visits.forEach((v, i) => {
-      if (offRoute(v)) { rows.push(visitHtml(v, i, day, false, false, 0)); return; }
+      if (offRoute(v)) { off.push(visitHtml(v, i, day, false, false, 0)); return; }
       /* the leg into this stop, then the stop itself — one sharing a spot
          with an earlier visit says which */
       const st = stackOf[i];
@@ -781,7 +783,12 @@ Strings.ready.then(() => {
         </div>`);
     }
     rows.push(placeHtml({ ...OFFICE, time: officeTime(prev, allDone) }, 'office', allDone, 'last', index));
-    return `<div class="bd-timeline">${rows.join('')}</div>`;
+    const offHtml = off.length ? `
+      <section class="bd-offroute" aria-label="${escape(t('beatDetail.timeline.offRoute', { n: off.length }))}">
+        <p class="bd-offroute-title">${escape(t('beatDetail.timeline.offRoute', { n: off.length }))}</p>
+        ${off.join('')}
+      </section>` : '';
+    return `<div class="bd-timeline">${rows.join('')}</div>${offHtml}`;
   }
 
   /* When the day reaches the Office: the last stop's end, plus the drive
@@ -1841,7 +1848,12 @@ Strings.ready.then(() => {
       const legs = dayLegs(i);
       ctx.save();
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      if (!active) legs.forEach(l => stroke(l.pts, PIN_GREY, 3));
+      /* Other days: the grey line on a white casing, so it reads on the
+         street map and on satellite alike */
+      if (!active) {
+        legs.forEach(l => stroke(l.pts, 'rgba(255, 255, 255, 0.85)', 5.5));
+        legs.forEach(l => stroke(l.pts, OFF_ROUTE, 3));
+      }
       else {
         /* A fanned stack is what matters for now: the route steps back */
         if (this._fan && this._fan.day === i) ctx.globalAlpha = 1 - 0.65 * fanProgress(this);
@@ -1860,9 +1872,13 @@ Strings.ready.then(() => {
   };
 
   /* Map markers: Soft pins (src/soft-pin.js, from the Figma "pins ref"
-     files). Every stop, Home and Office stands as a pin on its point.
+     files). Every stop stands as a pin on its point; Home and Office are
+     round markers centred on theirs.
      Drawn in screen pixels, so they keep their size at any zoom. */
   const PIN_GREY = '#979faf';
+  /* Other days' routes: the grey they always had, on a white casing that
+     keeps them visible on satellite */
+  const OFF_ROUTE = '#979faf';
   /* The Soft pin's head centre, in screen px above its tip */
   const PIN_HEAD = (SoftPin.TIP - SoftPin.HEAD) * SoftPin.K;
 
@@ -1963,9 +1979,10 @@ Strings.ready.then(() => {
     softAt(map, p, 'muted', {}, pick, null, OFF_PIN_SIZE);
   }
 
-  /* Home and Office: the Soft start (green, house) and end (red, flag) pins */
+  /* Home and Office: round, solid markers centred on their points
+     (SoftPin.place), so they never read as a visit */
   function drawPlace(map, p, kind) {
-    softAt(map, p, kind, {}, 0, null);
+    SoftPin.place(map.ctx, { x: p.x, y: p.y, scale: map.scale, kind });
   }
 
   /* A fanned stack's visits draw round, not as pins: a disc where a pin's
@@ -2231,9 +2248,10 @@ Strings.ready.then(() => {
     return hit;
   }
 
-  /* Home and Office are rings centred on their point, 26 across with the
-     stroke. A hit anywhere on the ring counts, for the day on the map. */
-  const RING_R = 13;
+  /* Home and Office are round markers centred on their point
+     (SoftPin.place, PLACE_PX across). A hit anywhere on one counts, for
+     the day on the map. */
+  const RING_R = SoftPin.PLACE_PX / 2;
   function placeAt(map, mx, my) {
     for (const [kind, pt] of [['home', BEAT_HOME], ['office', BEAT_OFFICE]]) {
       const [sx, sy] = map.worldToScreen(pt.x, pt.y);
@@ -2284,7 +2302,11 @@ Strings.ready.then(() => {
     const row = daysEl.querySelector('.bd-focus');
     if (!row || !scroller) return;
     const box = scroller.getBoundingClientRect(), r = row.getBoundingClientRect();
-    if (r.top >= box.top && r.bottom <= box.bottom) return;
+    /* The day's header pins over the top of the list, so a row under it
+       is not in view (10 floating gap + 8 room) */
+    const head = row.closest('.bd-day')?.querySelector('.bp-day-header');
+    const top = box.top + (head ? head.offsetHeight : 0) + 18;
+    if (r.top >= top && r.bottom <= box.bottom - 8) return;
     scroller.scrollTop += r.top - box.top - (box.height - r.height) / 2;
   }
 
@@ -2703,10 +2725,10 @@ Strings.ready.then(() => {
   const hideTruncTip = () => { clearTimeout(truncTimer); truncTip.hidden = true; };
 
   /* Below the element, or above it when there is no room */
-  /* The approve and reject buttons take the black tooltip (Figma
-     6996:570505), centred on them */
+  /* The approve and reject buttons, and the address switch, take the
+     black tooltip (Figma 6996:570505), centred on them */
   function placeTruncTip(el, above = false) {
-    const dark = el.classList.contains('bu-icon');
+    const dark = el.classList.contains('bu-icon') || el.id === 'bd-addr-link';
     truncTip.classList.toggle('bd-tip-dark', dark);
     truncTip.hidden = false;
     const r = el.getBoundingClientRect();
@@ -4497,6 +4519,41 @@ Strings.ready.then(() => {
     try { localStorage.setItem(KEYS_KEY, on ? '1' : '0'); } catch { /* private mode */ }
   }
   simKeys.addEventListener('change', () => setShowKeys(simKeys.checked));
+
+  /* ── Start day callout (prototype switch) ──────────── */
+  /* A coachmark under the day's Start, shown only while the simulator's
+     "Show Start day callout" is on — off by default, so it does not come
+     back on every reload. Got it puts it away and turns the switch off. */
+  const COACH_KEY = 'bd-start-callout';
+  const coach = $('bd-coach'), simCallout = $('bd-sim-callout');
+  let coachOn = false;
+  try { coachOn = localStorage.getItem(COACH_KEY) === '1'; } catch { /* private mode */ }
+  simCallout.checked = coachOn;
+  function placeCoach() {
+    const btn = coachOn && daysEl.querySelector('.bd-day-act-start:not(.is-blocked)');
+    const r = btn && btn.getBoundingClientRect();
+    if (!r || !r.width || r.bottom < 0 || r.top > window.innerHeight) { coach.hidden = true; return; }
+    coach.hidden = false;
+    const w = coach.offsetWidth;
+    /* Under the button, its arrow on the button's middle */
+    const left = Math.min(Math.max(8, r.right - w + 16), window.innerWidth - w - 8);
+    coach.style.left = `${left}px`;
+    coach.style.top = `${r.bottom + 12}px`;
+    coach.style.setProperty('--arrow-x', `${r.left + r.width / 2 - left}px`);
+  }
+  function setCoach(on) {
+    coachOn = on;
+    simCallout.checked = on;
+    try { localStorage.setItem(COACH_KEY, on ? '1' : '0'); } catch { /* private mode */ }
+    placeCoach();
+  }
+  simCallout.addEventListener('change', () => setCoach(simCallout.checked));
+  $('bd-coach-ok').addEventListener('click', () => setCoach(false));
+  window.addEventListener('resize', placeCoach);
+  document.addEventListener('scroll', placeCoach, true);
+  const renderBeforeCoach = render;
+  render = function () { renderBeforeCoach(); placeCoach(); };
+  placeCoach();
   let keysSaved = '0';
   try { keysSaved = localStorage.getItem(KEYS_KEY) || '0'; } catch { /* private mode */ }
   setShowKeys(keysSaved === '1');

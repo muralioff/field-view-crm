@@ -4499,19 +4499,24 @@
     "where": "Create Beat · red error message when Save finds a day over the limit",
     "notes": "Keep {max} (48)."
   },
-  "createBeat.map.tool.groupAriaLabel": {
-    "text": "Drawing tools",
-    "where": "Create Beat · map · drawing tools group (screen reader name)",
+  "createBeat.lassoTip.title": {
+    "text": "Select many records at once",
+    "where": "Create Beat · map · Lasso callout (shown once) · title",
     "notes": ""
   },
-  "createBeat.map.tool.lasso": {
-    "text": "Lasso",
-    "where": "Create Beat · map · drawing tool button (screen reader name and hint)",
+  "createBeat.lassoTip.body": {
+    "text": "Turn on the Lasso and draw around pins on the map to select all of them together.",
+    "where": "Create Beat · map · Lasso callout · description",
     "notes": ""
   },
-  "createBeat.map.tool.delete": {
-    "text": "Delete shape",
-    "where": "Create Beat · map · removes the drawn shape (screen reader name and hint)",
+  "createBeat.lassoTip.gotIt": {
+    "text": "Got it",
+    "where": "Create Beat · map · Lasso callout · button that closes it for good",
+    "notes": ""
+  },
+  "createBeat.lassoTip.mediaAlt": {
+    "text": "A lasso drawn around pins on the map selects them all",
+    "where": "Create Beat · map · Lasso callout · the looping picture (screen reader name)",
     "notes": ""
   },
   "createBeat.lasso.ariaLabel": {
@@ -4528,5 +4533,35 @@
     "text": "Show {day}'s route",
     "where": "Beat Detail · map · round button when the selected day's route is out of view (screen reader and tooltip)",
     "notes": "Keep {day}"
+  },
+  "beatDetail.timeline.offRoute": {
+    "text": "Rejected visits ({n})",
+    "where": "Beat Detail · day card · heading over its rejected (or awaiting) visits, under the Office",
+    "notes": "Keep {n}"
+  },
+  "beatDetail.sim.startCallout": {
+    "text": "Show Start day callout",
+    "where": "Simulate today panel · switch for the Start day coachmark (prototype only)",
+    "notes": ""
+  },
+  "coachmark.start.title": {
+    "text": "Start your day here",
+    "where": "Coachmark on the day's Start · title",
+    "notes": "Placeholder copy — PM to confirm"
+  },
+  "coachmark.start.text": {
+    "text": "Tap Start as you head out to log your day's start time.",
+    "where": "Coachmark on the day's Start · text",
+    "notes": "Placeholder copy — PM to confirm"
+  },
+  "coachmark.start.gotIt": {
+    "text": "Got it",
+    "where": "Coachmark on the day's Start · button",
+    "notes": "Placeholder copy — PM to confirm"
+  },
+  "distribute.empty": {
+    "text": "Select records on map for distribution",
+    "where": "Distribute Beat · left panel · empty state before any record is picked",
+    "notes": ""
   }
 }
