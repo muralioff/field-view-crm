@@ -219,6 +219,9 @@
 .bd-day:not(.expanded) .bp-day-header::after { border-bottom-width: 1px; border-radius: 10px; }
 .bd-day:not(.expanded) .bp-day-header { margin-bottom: -1px; }
 .bd-day:not(.expanded) .bp-day-header::after { bottom: -1px; }
+/* The mask reaches 11px above its card, so cards sit 15 apart (as in the
+   handoff); at 8 it painted over the bottom edge of the card above */
+.bd-day { margin-bottom: 15px; }
 /* The header lets go 10px before the card's rounded bottom corners */
 .bd-day.expanded { padding-bottom: 10px; }
 /* …taken off the list's own end, so the card is no taller: the Office
