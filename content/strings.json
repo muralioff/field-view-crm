@@ -404,6 +404,11 @@
     "where": "Beat Detail · day row · red tag after Cancel Beat",
     "notes": ""
   },
+  "beatDetail.day.tag.partiallyCompleted": {
+    "text": "Partially Completed",
+    "where": "Beat Detail · day row · green tag on a finished day with missed or cancelled visits",
+    "notes": ""
+  },
   "beatDetail.day.action.start": {
     "text": "Start",
     "where": "Beat Detail · day row · Start button (Type 3 layout)",
@@ -1584,6 +1589,11 @@
     "where": "Beat Detail · bottom-up · tag beside a rejected visit’s name",
     "notes": ""
   },
+  "bottomUp.day.tag.rejected": {
+    "text": "Rejected",
+    "where": "Beat Detail · bottom-up · day row · red tag on every day when the whole beat is rejected",
+    "notes": ""
+  },
   "bottomUp.tag.awaiting": {
     "text": "Pending Approval",
     "where": "Beat Detail · bottom-up · tag beside a resubmitted or rep-added visit waiting for the manager",
@@ -1861,7 +1871,7 @@
   },
   "bottomUp.complete.beatDetailsNone": {
     "notes": "",
-    "text": "No visits left on the beat",
+    "text": "All visits are rejected",
     "where": "Complete Beat Approval dialog · info box when every visit would be rejected"
   },
   "bottomUp.complete.beatDetailsOneDay": {
@@ -2180,7 +2190,7 @@
     "notes": ""
   },
   "bottomUp.complete.reason.help": {
-    "text": "Shared reason for all rejected visits. Shown to the rep.",
+    "text": "This reason applies to all rejected Visits.",
     "where": "Complete Beat Approval dialog · under the reason field",
     "notes": ""
   },
@@ -2619,6 +2629,11 @@
     "where": "Create Beat · Visit dialogs and day card · after the visit minutes",
     "notes": ""
   },
+  "createBeat.modal.time.placeholder": {
+    "text": "Minutes",
+    "where": "Create Beat · visit row minutes field and Edit Visit popup Visit Time, placeholder when empty",
+    "notes": ""
+  },
   "createBeat.modal.error.timeMin": {
     "text": "Visit time must be at least 1 min",
     "where": "Create Beat · Visit dialogs · under Visit Time",
@@ -2775,12 +2790,12 @@
     "notes": ""
   },
   "createBeat.toast.visitsOnDays": {
-    "text": "Some of these days have visits. Move the visits to other days, then change the dates.",
+    "text": "Some Visits fall outside the new Beat dates. Move them to a different date, then try again.",
     "where": "Create Beat · warning message when a date change would drop days that have visits (the old dates come back)",
     "notes": ""
   },
   "createBeat.toast.emptyDays": {
-    "text": "Some days have no visits. Add visits to every day, or change the dates to leave the empty days out.",
+    "text": "Every day in this Beat needs a Visit. Add Visits to empty days, or change the Beat dates to exclude them.",
     "where": "Create Beat · red error message when Save is clicked with empty days",
     "notes": ""
   },
@@ -4334,6 +4349,11 @@
     "where": "bp-detail-pages",
     "notes": ""
   },
+  "beatDetail.info.cancellationReason": {
+    "text": "Cancellation Reason",
+    "where": "Beat Detail · Show Details · field under Beat Status, on a cancelled beat",
+    "notes": ""
+  },
   "beatDetail.info.additionalInfo": {
     "text": "Additional Information",
     "where": "bp-detail-pages",
@@ -4455,7 +4475,7 @@
     "notes": ""
   },
   "distribute.modal.note": {
-    "text": "Reps without a preferred start or end location use the fallback location.",
+    "text": "Reps without a preferred start or end location start and end at the organization address.",
     "where": "Distribute Beat · Distribution dialog · note at the bottom",
     "notes": ""
   },
@@ -4595,7 +4615,7 @@
     "notes": "Placeholder copy — PM to confirm"
   },
   "distribute.empty": {
-    "text": "Select records on map for distribution",
+    "text": "Select records on the map to distribute.",
     "where": "Distribute Beat · left panel · empty state before any record is picked",
     "notes": ""
   }

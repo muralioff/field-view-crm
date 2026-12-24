@@ -90,7 +90,7 @@
 
         <!-- Until a record is picked: what to do next -->
         <div class="db-empty" id="db-empty" role="status">
-          <p data-t="distribute.empty">Select records on map for distribution</p>
+          <p data-t="distribute.empty">Select records on the map to distribute.</p>
         </div>
 
         <!-- The records picked on the map, each with its visit type -->
@@ -285,31 +285,7 @@
             <span class="cbm-msg" id="dbm-reps-msg" role="alert" hidden></span>
           </div>
         </div>
-        <div class="cbm-field">
-          <label id="dbm-start-label" data-t="distribute.modal.fallbackStart.label">Fallback Start Location</label>
-          <div class="cbm-control">
-            <div class="dbm-dd" id="dbm-start" data-value="home">
-              <button class="dbm-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dbm-start-label dbm-start-value">
-                <span class="dbm-dd-value" id="dbm-start-value"></span>
-              </button>
-              <ul class="dbm-dd-menu" role="listbox" aria-labelledby="dbm-start-label"></ul>
-            </div>
-            <span class="dbm-address" id="dbm-start-address"></span>
-          </div>
-        </div>
-        <div class="cbm-field">
-          <label id="dbm-end-label" data-t="distribute.modal.fallbackEnd.label">Fallback End Location</label>
-          <div class="cbm-control">
-            <div class="dbm-dd" id="dbm-end" data-value="office">
-              <button class="dbm-dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dbm-end-label dbm-end-value">
-                <span class="dbm-dd-value" id="dbm-end-value"></span>
-              </button>
-              <ul class="dbm-dd-menu" role="listbox" aria-labelledby="dbm-end-label"></ul>
-            </div>
-            <span class="dbm-address" id="dbm-end-address"></span>
-          </div>
-        </div>
-        <p class="dbm-note" id="dbm-note"><b data-t="common.note.label">Note:</b> <span data-t="distribute.modal.note">Reps without a preferred start or end location use the fallback location.</span></p>
+        <p class="dbm-note" id="dbm-note"><b data-t="common.note.label">Note:</b> <span data-t="distribute.modal.note">Reps without a preferred start or end location start and end at the organization address.</span></p>
       </div>
       <footer class="cbm-foot">
         <button class="cb-btn cbf-btn-default" type="button" id="dbm-cancel" data-t="distribute.modal.cancel">Cancel</button>

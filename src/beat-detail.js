@@ -497,6 +497,13 @@ Strings.ready.then(() => {
     return null;
   }
 
+  /* A bottom-up beat turned down as a whole (its badge reads Rejected) */
+  function beatRejected() {
+    if (!isBU() || beatCancelled) return false;
+    if (BU.phase === 'rejected') return true;
+    return BU.phase === 'approved' && !BU.review && BU.resubmitRejected;
+  }
+
   /* The record's own badge — a solid pill, not the pastel tags the days and
      visits use (Figma 2383:48054 · 2055:44440 · 2055:44842) */
   function beatStatus() {
@@ -536,7 +543,27 @@ Strings.ready.then(() => {
     done:   { label: t('beatDetail.day.tag.completed'), cls: 'approved' },
     missed: { label: t('beatDetail.day.tag.missed'),    cls: 'rejected' },
     cancelled: { label: t('beatDetail.day.tag.cancelled'), cls: 'rejected' },
+    partial:   { label: t('beatDetail.day.tag.partiallyCompleted'), cls: 'approved' },
+    rejected:  { label: t('bottomUp.day.tag.rejected'), cls: 'rejected bu-tag-rejected' },
   };
+  /* The day row's tag. A finished day with any visit missed or cancelled
+     reads Partially Completed (green, as the beat's own badge does) — if
+     at least one visit was completed; with none completed it reads
+     Cancelled (or Missed, when every visit was missed), as the beat's
+     badge does. A bottom-up beat rejected as a whole tags every day
+     Rejected. */
+  function dayTagFor(day) {
+    if (beatRejected()) return DAY_TAG.rejected;
+    if (day.status === 'done') {
+      const visits = onRoute(day);
+      const short = visits.filter(v => v.status === 'missed' || v.status === 'cancelled');
+      if (short.length) {
+        if (visits.some(v => v.status === 'done')) return DAY_TAG.partial;
+        return short.some(v => v.status === 'cancelled') ? DAY_TAG.cancelled : DAY_TAG.missed;
+      }
+    }
+    return DAY_TAG[day.status];
+  }
 
   /* A visit the rep has not reached yet carries no tag — the tags arrive one
      at a time as the day moves through the stops. `pending` is deliberately
@@ -809,7 +836,7 @@ Strings.ready.then(() => {
   }
 
   function dayHtml(day, index) {
-    const tag = DAY_TAG[day.status];
+    const tag = dayTagFor(day);
     const act = layout === '3' ? dayAct(index) : null;
     return `
       <div class="bp-day bd-day ${index === selectedDay ? 'selected' : ''} ${dayOpen(index) ? 'expanded' : ''} ${day.status}" data-day="${index}">
@@ -896,6 +923,8 @@ Strings.ready.then(() => {
   function hopVisit(d, v) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (d !== fieldMap._activeBeatDay) return;          /* only pins on the map's day stand up */
+    /* A visit clicked took the map to its pin already — no hop on top */
+    if (focused && focused.day === d && focused.visit === v) return;
     const visit = DAYS[d].visits[v];
     if (!visit || offRoute(visit) && visit.status !== 'rejected') return;
     const st = stackFor(d, v);
@@ -984,6 +1013,9 @@ Strings.ready.then(() => {
       ['status', beatStatus().label],
       /* Bottom-up only, while the beat is rejected: under Beat Status */
       ...(rejected ? [['rejectionReason', BU.rejectReason || null]] : []),
+      /* A cancelled beat's reason, under Beat Status (as the Blueprint
+         keeps it), not in a note on the tab row */
+      ...(beatCancelled ? [['cancellationReason', beatCancelReason || null]] : []),
       ['createdBy', 'Jenny Wilson<small>Mon, 27 Apr 2026 10:12 AM</small>', true],
       ['modifiedBy', 'Cameron Williamson<small>Mon, 4 May 2026 09:40 AM</small>', true],
       ...(isBU() && BU.approvedAt
@@ -1102,27 +1134,13 @@ Strings.ready.then(() => {
   });
   document.addEventListener('click', e => { if (!e.target.closest('.bd-pick')) closeDetailMenu(false); });
 
-  /* ── Cancelled: the note on the tab row and its reason popover ── */
+  /* ── The tab-row note and its popover: no longer shown. A cancelled
+     or rejected beat's reason is in Show Details only (it follows the
+     Blueprint). ── */
   const cancelNote = $('bd-cancel-note'), cancelLink = $('bd-cancel-link'), cancelPop = $('bd-cancel-pop');
   function renderCancelNote() {
-    /* Bottom-up: a rejected beat states its reason in the same place */
-    if (isBU() && BU.phase === 'rejected' && !beatCancelled) {
-      cancelNote.hidden = false;
-      cancelNote.querySelector('.bd-cancel-label').textContent = t('bottomUp.rejectNote.label');
-      cancelPop.querySelector('.bd-cancel-pop-title').textContent = t('bottomUp.rejectNote.pop.title');
-      $('bd-cancel-updated').textContent = t('beatDetail.cancelNote.lastUpdated', { time: BU.rejectedAt });
-      $('bd-cancel-pop-text').textContent = BU.rejectReason;
-      $('bd-cancel-pop-meta').textContent = t('bottomUp.rejectNote.pop.meta', { name: MANAGER, time: BU.rejectedAt });
-      return;
-    }
-    cancelNote.querySelector('.bd-cancel-label').textContent = t('beatDetail.cancelNote.label');
-    cancelPop.querySelector('.bd-cancel-pop-title').textContent = t('beatDetail.cancelNote.pop.title');
-    cancelNote.hidden = !beatCancelled;
-    if (!beatCancelled) { setCancelPop(false); return; }
-    $('bd-cancel-updated').textContent = t('beatDetail.cancelNote.lastUpdated', { time: beatCancelledAt });
-    $('bd-cancel-pop-text').textContent = beatCancelReason;
-    $('bd-cancel-pop-meta').textContent =
-      t('beatDetail.cancelNote.pop.meta', { name: 'Cameron Williamson', time: beatCancelledAt });
+    cancelNote.hidden = true;
+    setCancelPop(false);
   }
   function setCancelPop(open) {
     cancelPop.hidden = !open;
@@ -1447,6 +1465,9 @@ Strings.ready.then(() => {
       /* One of several at a spot: fan them out so its own pin shows */
       const st = focused.place ? null : stackFor(d, focused.visit);
       setFan(fieldMap, st ? { day: d, key: st.key, members: st.members } : null);
+      /* The map goes to it, so a pending or running hop stops */
+      clearTimeout(hopTimer);
+      fieldMap._hops.clear();
       popPinned = true;
       placeVisitPop();    /* shows at once; the glide's redraws keep it on the pin */
       panToStop(focused);

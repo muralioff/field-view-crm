@@ -403,7 +403,7 @@ const CbVisits = (() => {
             </li>`;
     const group = (key, places) => `
           <li class="cbv-addr-group" role="presentation">
-            <p class="cbv-addr-head" id="cbv-ah-${which}-${key}">${esc(t(`createBeat.address.group.${key}`))}</p>
+            <p class="cbv-addr-head"><span id="cbv-ah-${which}-${key}">${esc(t(`createBeat.address.group.${key}`))}</span></p>
             <ul class="cb-menu-list" role="group" aria-labelledby="cbv-ah-${which}-${key}">${places.map(opt).join('')}</ul>
           </li>`;
     return `
@@ -548,11 +548,20 @@ const CbVisits = (() => {
           <div class="cbv-visit-meta">
             <span class="cbv-visit-type">${esc(v.type)}</span>
             <span class="cbv-visit-sep" aria-hidden="true">•</span>
-            <!-- Minutes, typed: the visit type's duration to start with -->
-            <input class="cbv-mins" type="text" inputmode="numeric" maxlength="3" autocomplete="off"
-                   value="${v.mins}" aria-label="${esc(t('createBeat.visit.duration.ariaLabel', { name: v.name, value: timeLabel(v) }))}" />
-            ${status ? `<span class="cbv-vtag is-${status}">${esc(t(STATUS_KEY[status]))}</span>` : ''}
+            <!-- Visit time (the Crux number field): the visit type's minutes to
+                 start with; a value that won't do stays, red, until fixed -->
+            <span class="cbv-mins-box">
+              <input class="cbv-mins${v.badMins != null ? ' invalid' : ''}" type="text" inputmode="numeric" maxlength="3" autocomplete="off"
+                     value="${esc(v.badMins != null ? v.badMins : String(v.mins))}"
+                     placeholder="${esc(t('createBeat.modal.time.placeholder'))}"
+                     ${state.readOnly ? 'disabled' : ''}
+                     aria-invalid="${v.badMins != null}"
+                     aria-label="${esc(t('createBeat.visit.duration.ariaLabel', { name: v.name, value: timeLabel(v) }))}" />
+              <span class="cbv-mins-unit" aria-hidden="true">${esc(t('createBeat.modal.time.unit'))}</span>
+            </span>
           </div>
+          ${status ? `<p class="cbv-visit-status"><span class="cbv-vtag is-${status}">${esc(t(STATUS_KEY[status]))}</span></p>` : ''}
+          ${v.badMins != null ? `<p class="cbv-mins-msg" role="alert">${esc(minsProblem(v.badMins))}</p>` : ''}
         </div>
         <div class="cbv-visit-acts">
           <button class="cbv-icon-btn" type="button" data-act="edit" aria-label="${esc(t('createBeat.visit.edit.ariaLabel', { name: v.name }))}">
@@ -636,7 +645,10 @@ const CbVisits = (() => {
         if (q && open) { q.value = ''; filterAddressMenu(wrap.querySelector('.cbv-addr-menu'), ''); q.focus(); }
         return;
       }
-      if (e.target.closest('.cbv-mins, .cbv-tp')) return;
+      /* A click on the unit lands in the minutes box */
+      const minsBox = e.target.closest('.cbv-mins-box');
+      if (minsBox) { if (!e.target.matches('.cbv-mins')) minsBox.querySelector('.cbv-mins').focus(); return; }
+      if (e.target.closest('.cbv-tp')) return;
 
       /* Opening and folding:
            a folded day — a click anywhere on it opens and selects it
@@ -693,9 +705,9 @@ const CbVisits = (() => {
       render();
     }
 
-    /* A visit's minutes: digits only as typed, kept when left or on
-       Enter; empty or 0 goes back to what it was, past the most a visit
-       can run it stops there */
+    /* A visit's minutes: whole numbers only as typed (no decimals, no
+       minus), at most 3 digits. Nothing is committed while typing: it's
+       checked when the field is left (or on Enter). */
     host.addEventListener('input', e => {
       if (e.target.matches('.cbv-addr-q')) { filterAddressMenu(e.target.closest('.cbv-addr-menu'), e.target.value); return; }
       if (e.target.matches('.cbv-mins')) e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
@@ -721,21 +733,15 @@ const CbVisits = (() => {
     });
 
     /* A value that won't do stays in the box, red, with the dialogs'
-       message under the row; the visit keeps its last good minutes */
+       message under the row, and is kept (v.badMins) through re-renders
+       until it's fixed; the visit keeps its last good minutes meanwhile */
     host.addEventListener('change', e => {
       if (!e.target.matches('.cbv-mins')) return;
       const input = e.target;
       const day = state.days[Number(input.closest('.cbv-day').dataset.day)];
       const v = day.visits[Number(input.closest('.cbv-visit').dataset.visit)];
-      const meta = input.closest('.cbv-visit-main');
-      const problem = timeProblem(input);
-      meta.querySelector('.cbv-mins-msg')?.remove();
-      input.classList.toggle('invalid', Boolean(problem));
-      if (problem) {
-        meta.insertAdjacentHTML('beforeend', `<p class="cbv-mins-msg" role="alert">${esc(problem)}</p>`);
-        return;
-      }
-      v.mins = Number(input.value);
+      if (minsProblem(input.value)) v.badMins = input.value.trim();
+      else { v.badMins = null; v.mins = Number(input.value); }
       render();
     });
 
@@ -751,7 +757,7 @@ const CbVisits = (() => {
       if (to < 0 || to >= day.visits.length) return;
       const [moved] = day.visits.splice(from, 1);
       day.visits.splice(to, 0, moved);
-      day.manual = true;
+      /* Maintain order stays the user's to tick: moving a visit doesn't tick it */
       render();
       $('cbv-live').textContent = t('createBeat.visit.moved', { name: moved.name, n: to + 1, total: day.visits.length });
       flashVisit(di, moved);
@@ -887,11 +893,8 @@ const CbVisits = (() => {
           to = rows.indexOf(d.li.nextElementSibling);
           if (to < 0) to = rows.length;
         }
-        const before = at.day === d.from ? d.index : -1;
         dest.visits.splice(to, 0, d.visit);
-        /* A chosen place in a day's order is the user's order, not the
-           optimized one */
-        if (at.day === d.from ? to !== before : (at.list && to < dest.visits.length - 1)) dest.manual = true;
+        /* Maintain order stays the user's to tick: dropping a visit doesn't tick it */
         /* A folded day the visit lands on opens to show it */
         state.open.add(at.day);
         render();
@@ -1255,12 +1258,16 @@ const CbVisits = (() => {
   /* Visit Time: minutes, locked until a visit type gives it its start */
   function setTimeField(type, mins) {
     const input = $('cbm-time');
-    input.disabled = !type;
+    input.placeholder = t('createBeat.modal.time.placeholder');
+    input.disabled = !type || Boolean(state.readOnly);
     input.value = type ? String(mins != null ? mins : typeMins(type)) : '';
   }
 
-  function timeProblem(input) {
-    const raw = input.value.trim();
+  const timeProblem = input => minsProblem(input.value);
+  /* The visit time's rules, for the visit row and the Edit Visit popup:
+     a whole number of minutes from 1 to 480 */
+  function minsProblem(value) {
+    const raw = String(value).trim();
     if (!raw) return t('createBeat.modal.error.time');
     const n = Number(raw);
     if (n < 1) return t('createBeat.modal.error.timeMin');
@@ -1343,6 +1350,7 @@ const CbVisits = (() => {
       }
       v.type = typeSel.value;
       v.mins = Number($('cbm-time').value);
+      v.badMins = null;
       v.desc = $('cbm-desc').value.trim();
       closeModal();
       render();
@@ -1372,9 +1380,9 @@ const CbVisits = (() => {
     /* A planned pin carries its day's number — every Day 1 pin reads 1,
        every Day 2 pin 2. The selected day's pins are full purple; other
        days' are lighter. A record on several days shows the selected day,
-       else its first day. */
+       else its latest day (on Days 1 and 2, seen from Day 3: 2). */
     if (curDay() && onDay(curDay(), rec)) return { kind: 'current', n: state.selected + 1 };
-    const other = state.days.findIndex(d => onDay(d, rec));
+    const other = state.days.findLastIndex(d => onDay(d, rec));
     if (other > -1) return { kind: 'other', n: other + 1 };
     return { kind: 'off' };
   }
@@ -1850,6 +1858,15 @@ const CbVisits = (() => {
        side when the beat is created — nothing to show here. */
     $('cb-save').addEventListener('click', () => {
       if ($('cb-save').disabled) return;
+      /* No saving while a visit time is wrong: open its day and go to it */
+      const badDay = state.days.findIndex(d => d.visits.some(v => v.badMins != null));
+      if (badDay > -1) {
+        state.open.add(badDay);
+        render();
+        const bad = document.querySelector(`.cbv-day[data-day="${badDay}"] .cbv-mins.invalid`);
+        if (bad) { bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); bad.focus({ preventScroll: true }); }
+        return;
+      }
       /* Every day of the beat needs a visit */
       if (state.days.some(d => !d.visits.length)) {
         toast(t('createBeat.toast.emptyDays'), null, 'error');

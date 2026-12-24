@@ -75,6 +75,7 @@ createBeat.modal.edit.submit,Done,Create Beat · Edit Visit dialog · footer but
 createBeat.info.startDate.ariaLabel,Start date,Create Beat · Beats Information · start date picker (screen reader name),
 createBeat.info.endDate.ariaLabel,End date,Create Beat · Beats Information · end date picker (screen reader name),
 createBeat.modal.time.unit,min,Create Beat · Visit dialogs and day card · after the visit minutes,
+createBeat.modal.time.placeholder,Minutes,"Create Beat · visit row minutes field and Edit Visit popup Visit Time, placeholder when empty",
 createBeat.modal.error.timeMin,Visit time must be at least 1 min,Create Beat · Visit dialogs · under Visit Time,
 createBeat.modal.error.timeMax,Visit time can't be more than {max} mins,Create Beat · Visit dialogs · under Visit Time,Keep {max} (filled in by the page: 480).
 createBeat.toast.saved,Beat saved successfully,Create Beat · message after Save,
@@ -104,8 +105,8 @@ createBeat.toast.updated,Beat updated successfully,Edit Beat (top-down) · messa
 createBeat.map.empty,Choose a rep and dates to see records,"Create Beat · map · pill in the middle of the dimmed map, before a rep and dates are chosen",
 createBeat.day.maintainOrder,Maintain Visit order,"Create Beat · day card · checkbox at the foot, on days with two visits or more",Ticked when the visits are dragged into a new order.
 createBeat.day.maintainOrderTip,Route won't be optimized if enabled for this day,Create Beat · day card · hint on the i icon beside Maintain Visit order,
-createBeat.toast.visitsOnDays,"Some of these days have visits. Move the visits to other days, then change the dates.",Create Beat · warning message when a date change would drop days that have visits (the old dates come back),
-createBeat.toast.emptyDays,"Some days have no visits. Add visits to every day, or change the dates to leave the empty days out.",Create Beat · red error message when Save is clicked with empty days,
+createBeat.toast.visitsOnDays,"Some Visits fall outside the new Beat dates. Move them to a different date, then try again.",Create Beat · warning message when a date change would drop days that have visits (the old dates come back),
+createBeat.toast.emptyDays,"Every day in this Beat needs a Visit. Add Visits to empty days, or change the Beat dates to exclude them.",Create Beat · red error message when Save is clicked with empty days,
 createBeat.toast.pickLocked,Choose a rep and the beat dates before adding visits.,Create Beat · warning message when picking on the locked map,
 createBeat.toast.alreadyPlanned.one,{name} is already planned on {day}.,Create Beat · warning message when a picked record is already a visit on the target day,Keep {name} and {day}.
 createBeat.toast.alreadyPlanned.other,{names} are already planned on {day}.,Create Beat · warning message when several picked records are already visits on the target day,Keep {names} (comma-separated) and {day}.

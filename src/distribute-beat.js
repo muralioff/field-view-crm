@@ -310,7 +310,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── Distribution dialog ── */
   /* What Continue opens (Figma Flow 12 Distribute Beat, screens 9–12): how
-     the records are handed out, the fallback start and end, and the reps.
+     the records are handed out and the reps. A rep with no preferred
+     start or end location uses the organization address (said in the note).
      Distribute goes back to the Beats list, which says the beats are being made. */
   const tv = (key, vars, fallback) => (window.Strings ? Strings.t(key, vars, fallback) : fallback);
   const TICK = 'src/cb-filter/dropdown-tick.svg';
@@ -321,12 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'km', name: 'Kathryn Murphy', email: 'kathryn.murphy@zylker.com' },
     { id: 'cw', name: 'Cameron Williamson', email: 'cameron.williamson@zylker.com' },
     { id: 'dl', name: 'Devon Lane', email: 'devon.lane@zylker.com' },
-  ];
-  const ADDRESSES = [
-    { value: 'home', text: 'Home', sub: '789 Pine Road, Hillcrest, CA 92040' },
-    { value: 'office', text: 'Office', sub: '123 Maple Street, Springfield, IL 62704' },
-    { value: 'event', text: 'Event Location', sub: '321 Elm Drive, Lakeview, FL 33460' },
-    { value: 'warehouse', text: 'Warehouse', sub: '456 Oak Avenue, Rivertown, TX 75001' },
   ];
   const methods = () => [
     { value: 'equal', text: tv('distribute.modal.method.equal', null, 'Equal Split'),
@@ -409,9 +404,6 @@ document.addEventListener('DOMContentLoaded', () => {
     distanceIn.classList.remove('invalid');
   });
   const unitDd = makeDropdown($('dbm-unit'), units);
-  const showAddress = id => o => { $(id).textContent = o ? o.sub : ''; };
-  const startDd = makeDropdown($('dbm-start'), () => ADDRESSES, showAddress('dbm-start-address'));
-  const endDd = makeDropdown($('dbm-end'), () => ADDRESSES, showAddress('dbm-end-address'));
 
   /* ── Reps (Figma "Multiselect" + "Multi-Dropdown Value") ── */
   dropdowns.push(repsDd);
@@ -474,8 +466,6 @@ document.addEventListener('DOMContentLoaded', () => {
     distanceIn.value = '50';
     unitDd.set('km');
     overflowSw.setAttribute('aria-checked', 'false');
-    startDd.set('home');
-    endDd.set('office');
     chosenReps.length = 0;
     repsDd.classList.remove('invalid');
     setMsg($('dbm-reps-msg'), '');

@@ -364,8 +364,6 @@
 .dbm-switch:focus-visible { outline: 2px solid #5464f2; outline-offset: 2px; }
 
 /* The fallback's address, under its dropdown */
-.dbm-address { font-size: 11px; line-height: normal; color: #434d5e; }
-.dbm-address:empty { display: none; }
 
 /* Reps (Figma "Multiselect"): mandatory bar, the chosen reps as tags */
 .dbm-reps-box {

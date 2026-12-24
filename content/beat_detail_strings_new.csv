@@ -60,7 +60,7 @@ distribute.modal.fallbackEnd.label,Fallback End Location,Distribute Beat · Dist
 distribute.modal.reps.label,Reps,Distribute Beat · Distribution dialog · field label,
 distribute.modal.reps.placeholder,Select Reps,Distribute Beat · Distribution dialog · Select Reps placeholder,
 distribute.modal.reps.error.required,Select at least one rep to distribute.,Distribute Beat · Distribution dialog · under Select Reps,
-distribute.modal.note,Reps without a preferred start or end location use the fallback location.,Distribute Beat · Distribution dialog · note at the bottom,
+distribute.modal.note,Reps without a preferred start or end location start and end at the organization address.,Distribute Beat · Distribution dialog · note at the bottom,
 distribute.modal.cancel,Cancel,Distribute Beat · Distribution dialog · footer button,
 distribute.modal.distribute,Distribute,Distribute Beat · Distribution dialog · footer primary button,
 distribute.modal.distributing,Distributing...,Distribute Beat · Distribution dialog · footer primary button while saving,
@@ -75,4 +75,7 @@ beatDetail.sim.startCallout,Show Start day callout,Simulate today panel · switc
 coachmark.start.title,Start your day here,Coachmark on the day's Start · title,Placeholder copy — PM to confirm
 coachmark.start.text,Tap Start as you head out to log your day's start time.,Coachmark on the day's Start · text,Placeholder copy — PM to confirm
 coachmark.start.gotIt,Got it,Coachmark on the day's Start · button,Placeholder copy — PM to confirm
-distribute.empty,Select records on map for distribution,Distribute Beat · left panel · empty state before any record is picked,
+distribute.empty,Select records on the map to distribute.,Distribute Beat · left panel · empty state before any record is picked,
+beatDetail.info.cancellationReason,Cancellation Reason,Beat Detail · Show Details · field under Beat Status, on a cancelled beat,
+beatDetail.day.tag.partiallyCompleted,Partially Completed,Beat Detail · day row · green tag on a finished day with missed or cancelled visits,
+bottomUp.day.tag.rejected,Rejected,Beat Detail · bottom-up · day row · red tag on every day when the whole beat is rejected,

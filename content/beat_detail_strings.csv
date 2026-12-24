@@ -371,7 +371,7 @@ bottomUp.complete.selectedOnly,Proceed with approved visits only,Complete Beat A
 bottomUp.complete.selectedOnlyHint,The route will be optimized for the {count} approved visits.,Complete Beat Approval dialog · grey line under the second option,
 bottomUp.complete.beatDetailsLabel,Beat Details:,"Complete Beat Approval dialog · info box, bold label",
 bottomUp.complete.beatDetails,{from} to {to} · {days} · {visits} · {km} km,"Complete Beat Approval dialog · info box, after ""Beat Details:"" — {days} and {visits} come from the four keys below",
-bottomUp.complete.beatDetailsNone,No visits left on the beat,Complete Beat Approval dialog · info box when every visit would be rejected,
+bottomUp.complete.beatDetailsNone,All visits are rejected,Complete Beat Approval dialog · info box when every visit would be rejected,
 bottomUp.complete.beatDetailsOneDay,{date} · {days} · {visits} · {km} km,"Complete Beat Approval dialog · info box, when the beat comes to a single day",
 bottomUp.complete.days.one,{n} day,"Complete Beat Approval dialog · info box · day count, one",
 bottomUp.complete.days.other,{n} days,"Complete Beat Approval dialog · info box · day count, more than one",
@@ -435,7 +435,7 @@ bottomUp.complete.selectedOnlyHint.one,The route will be optimized for the 1 app
 bottomUp.complete.selectedOnlyRejectNote,The remaining visits will be rejected.,"Complete Beat Approval dialog · second option hint, second line",
 bottomUp.complete.reason.label,Rejection Reason,Complete Beat Approval dialog · reason field label (second option),
 bottomUp.complete.reason.placeholder,Enter a reason for rejecting the remaining visits.,Complete Beat Approval dialog · reason field placeholder,
-bottomUp.complete.reason.help,Shared reason for all rejected visits. Shown to the rep.,Complete Beat Approval dialog · under the reason field,
+bottomUp.complete.reason.help,This reason applies to all rejected Visits.,Complete Beat Approval dialog · under the reason field,
 bottomUp.tag.approved,Approved,Beat Detail · bottom-up · tag on a visit approved during the review (goes once the approval is completed),
 beatDetail.visit.action.forceCheckout,Force Checkout,Beat Detail · visit ⋯ menu on the visit in progress,
 beatDetail.visit.sameLocation,Same location as #{no},Visits list · under the address of a visit sharing a location with an earlier one,Keep {no}

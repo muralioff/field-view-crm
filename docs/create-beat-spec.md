@@ -305,7 +305,7 @@ One card per date, 15px apart, under the heading "Visits Information" (14px / 60
 | Number | 28px circle, white, border `1px #c3c9d6`, 13px / 500 base text; fits two digits |
 | Details | `padding 4px 11px`; two lines 4px apart |
 | Line 1 | Name **15px / 600** base (ellipsis when long) · " • " 14px `#8b9bb8` · module 14px / 400 label colour (never truncated) |
-| Line 2 | Visit type 14px label colour (ellipsis if needed) · " • " `#8b9bb8` (6px each side) · minutes box |
+| Line 2 | Visit type 14px label colour (ellipsis if needed) · " • " `#8b9bb8` (6px each side) · visit time field (§7.3) |
 | Edit / remove | 24px round buttons, 12px pencil / 9.5px close; hover fill `#f1f0f7`. Hidden until the row is hovered or has focus |
 | Visit name | "{record} Visit" (content key) |
 
@@ -315,24 +315,49 @@ One card per date, 15px apart, under the heading "Visits Information" (14px / 60
 - The drag handle (§10.1) and edit / remove appear.
 - **No hover tint while a landing highlight is showing** (§10.5).
 
-### 7.3 Minutes box
+### 7.3 Visit time field
 
-- 72 × 25px, border `1px #c0c8e2`, radius 5, `padding 0 8px`, 13px, no unit label.
+The Crux number field (`crux-number-component`), boxed — the same field as **Visit Time** in the
+Edit Visit popup (§12).
+
+**Look**
+- 100 × 25px, white, border `1px #c0c8e2`, radius 5. The number is **left-aligned**, 13px, 8px in.
+- **"min"** sits inside the box on the right, in label grey, 8px of padding on each side, after a
+  **1px divider, 60% of the box's height**, colour `--br_D2D9E0` (`#D2D9E0`).
+- Empty: placeholder **"Minutes"**.
 - Hover: border `#a6b0d6`, glow `0 0 6px rgba(84,100,242,0.12)`. Focus: border `#5464f2`, glow
   `0 0 6px rgba(84,100,242,0.25)`. Transitions 0.2s.
-- Starts at the **visit type's default minutes**.
-- Digits only, 3 characters max (letters are stripped as typed). Enter commits (blurs).
-- Validated when it loses focus:
+- On an Edit Beat with an approval tag, a tag that doesn't fit after the field drops to its own
+  line under it, so the visit type isn't cut short.
+
+**What it accepts**
+- Whole numbers only — no decimals, no minus sign (anything else is stripped as typed); at most
+  3 digits. Valid: **1 to 480** minutes.
+
+**Starting value**
+- A new visit takes its visit type's default minutes; **10** if the type has none.
+
+**When it checks**
+- Typing commits nothing. The value is checked and saved when the field loses focus (Enter also
+  leaves it).
 
 | Value | Result |
 |---|---|
 | 1–480 | Saved |
-| Empty | Red border + "Enter the visit time in minutes" |
-| 0 | Red border + "Visit time must be at least 1 min" |
-| Over 480 | Red border + "Visit time can't be more than 480 mins" |
+| Empty | Error state + "Enter the visit time in minutes" |
+| 0 | Error state + "Visit time must be at least 1 min" |
+| Over 480 | Error state + "Visit time can't be more than 480 mins" |
 
-  The message sits under line 2 (11px / 13px `#ff5d5a`). The visit **keeps its last valid value**
-  until the box is fixed. Clicking into the box never starts a drag.
+- Error state: red border `#ff5d5a`; the message is a red line under the visit row (11px / 13px
+  `#ff5d5a`).
+- The wrong value **stays in the box, with its message, through any re-render** (opening or
+  folding days, other edits) until it's fixed; the visit keeps its last valid minutes meanwhile.
+- **Save is blocked** while any visit time is invalid: Save (and Save and Submit) opens the day,
+  scrolls to the first wrong field and focuses it.
+
+**Other states**
+- Disabled on a read-only beat (grey box, grey text).
+- Pressing on the field never starts a drag of the visit row.
 
 ### 7.4 Edit and remove
 
@@ -629,7 +654,7 @@ A record **can** be on several days, but **never twice on the same day**.
 | Title | "Add Visit for “Day 2 • 5 May”" | "Edit “{name}”" | |
 | Module & Record | ✓ mandatory | hidden | The shared record lookup: module switcher + search, searches **across modules**. Records **already on this day are left out**. Red mandatory strip |
 | Visit Type | ✓ mandatory | ✓ | Select, 34px, the visit type list; placeholder "Select Visit Type". Red strip in Add |
-| Visit Time | ✓ | ✓ | Minutes box with unit: 200 × 34px, input + divider + "min" (14px / 500 label). **Disabled until a type is chosen**, then fills with the type's default minutes; changing the type resets it to the new default. Digits only, 3 max |
+| Visit Time | ✓ | ✓ | The visit time field (§7.3) at **150** × 34px, 14px: number left, divider 60% high, "min" in label grey, placeholder "Minutes". Checked when the popup is confirmed. **Disabled until a type is chosen**, then fills with the type's default minutes; changing the type resets it to the new default. Digits only, 3 max |
 | Description | ✓ | ✓ | Textarea 76px high, resizable vertically |
 | Visit Location Pic | ✓ | ✓ | Read-only box "Upload your file" + 32px icon cell `#f4f4f6`. **Dummy** — does nothing yet |
 | Location Status | ✓ | ✓ | Select "Select Status". **Dummy** — no options yet |
@@ -864,7 +889,7 @@ confirmation. Beat Detail tells the editor which visits were rejected (all of
 them for a rejected beat) and which were resubmitted and not yet decided
 (those open as Pending Approval).
 
-Each visit shows a tag at the end of its type • minutes line:
+Each visit shows a tag on its own line under the type • minutes line, flush with the text above:
 
 | Tag | Colour (bg / text) | When |
 |---|---|---|
