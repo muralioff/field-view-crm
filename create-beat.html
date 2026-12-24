@@ -47,7 +47,7 @@
       <div class="cb-title" data-t="createBeat.header.title">Create Beat</div>
       <div class="cb-actions">
         <button class="cb-btn cancel" id="cb-cancel" data-t="createBeat.header.cancel">Cancel</button>
-        <button class="cb-btn save" id="cb-save" disabled data-t="createBeat.header.save">Save</button>
+        <button class="cb-btn cbf-btn-primary" id="cb-save" disabled data-t="createBeat.header.save">Save</button>
       </div>
     </header>
 
@@ -479,10 +479,10 @@
 
       /* Zoom controls */
       document.getElementById('zoom-in').addEventListener('click', () => {
-        fieldMap.zoom(1.25, fieldMap.viewW / 2, fieldMap.viewH / 2);
+        fieldMap.zoomSmooth(1.25, fieldMap.viewW / 2, fieldMap.viewH / 2);
       });
       document.getElementById('zoom-out').addEventListener('click', () => {
-        fieldMap.zoom(0.8, fieldMap.viewW / 2, fieldMap.viewH / 2);
+        fieldMap.zoomSmooth(0.8, fieldMap.viewW / 2, fieldMap.viewH / 2);
       });
 
       /* Module menu, pagination and Records per Page — see cb-toolbar.js */

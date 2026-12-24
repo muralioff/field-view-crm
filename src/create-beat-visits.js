@@ -55,13 +55,38 @@ const CbVisits = (() => {
     { key: 'event',     name: 'Event Location', line: '321 Elm Drive, Lakeview, FL 33460' },
     { key: 'warehouse', name: 'Warehouse',      line: '456 Oak Avenue, Rivertown, TX 75001' },
   ];
-  const address = key => ADDRESSES.find(a => a.key === key);
+  /* The organisation's one company address, from Setup → Company Details
+     (CRM keeps a single one; branch offices go in the Address Book). Shown
+     by the company's name over the address. */
+  const COMPANY_ADDRESSES = [
+    { key: 'co:company', name: 'Zylker Corp', line: '500 Market Street, San Francisco, CA 94105' },
+  ];
+  /* A day starts and ends at one of three kinds of place:
+       Visits — the start can be the day's first visit, the end its last,
+                shown by that visit's address (it follows the day's order,
+                so it moves as visits move)
+       Company address — the organisation's one address
+       Address book — one of the rep's own addresses
+     A pick is kept as a key: 'visit:first' / 'visit:last', 'co:…' or an
+     Address Book key. */
+  const VISIT_PLACES = { from: 'visit:first', to: 'visit:last' };
+  function place(key, day) {
+    if (key === 'visit:first' || key === 'visit:last') {
+      const v = key === 'visit:first' ? day.visits[0] : day.visits[day.visits.length - 1];
+      return { key, name: t(key === 'visit:first' ? 'createBeat.address.visit.first' : 'createBeat.address.visit.last'),
+               line: v ? (v.rec && v.rec.address) || v.name : '' };
+    }
+    return COMPANY_ADDRESSES.find(a => a.key === key) || ADDRESSES.find(a => a.key === key) || ADDRESSES[0];
+  }
 
   /* The rep's visits not on any beat yet */
   const UNASSIGNED = [
-    { name: 'Reliance - T Nagar’s Visit',          module: 'Accounts', due: '24 May 2026', type: 'Product Sales', repeat: 'Weekly' },
-    { name: 'Metro Wholesale - Ambattur’s Visit',  module: 'Accounts', due: '12 May 2026', type: 'Product Demo',  repeat: 'Monthly' },
-    { name: 'Apollo Pharmacy - Velachery’s Visit', module: 'Accounts', due: '12 May 2026', type: 'Product Demo',  repeat: 'Monthly' },
+    { name: 'Reliance - T Nagar’s Visit',          module: 'Accounts', due: '24 May 2026', type: 'Product Sales', repeat: 'Weekly',
+      address: '24 Usman Road, T Nagar, Chennai 600017' },
+    { name: 'Metro Wholesale - Ambattur’s Visit',  module: 'Accounts', due: '12 May 2026', type: 'Product Demo',  repeat: 'Monthly',
+      address: '7 MTH Road, Ambattur, Chennai 600053' },
+    { name: 'Apollo Pharmacy - Velachery’s Visit', module: 'Accounts', due: '12 May 2026', type: 'Product Demo',  repeat: 'Monthly',
+      address: '112 Velachery Main Road, Chennai 600042' },
   ];
 
   const MAX_DAYS = 30;
@@ -362,22 +387,59 @@ const CbVisits = (() => {
       </button>`;
   }
 
-  /* The address menu: name over its line, New Address below a rule */
-  function addressMenu(selected) {
+  /* The start / end menu: a search on top, then the places in three
+     groups — Visits, Company address, Address book — each a name over its
+     line. First / Last visit shows its name alone: the visit's address
+     is fetched once it's picked, and shows under the dropdown. `which` is 'from' or 'to'. */
+  function addressMenu(which, day) {
+    const selected = day[which];
     const tick = '<span class="cb-menu-tick" aria-hidden="true"><img src="src/cb-filter/dropdown-tick.svg" alt="" /></span>';
-    return `
-      <div class="cb-menu cbv-addr-menu">
-        <ul class="cb-menu-list" role="listbox">
-          ${ADDRESSES.map(a => `
+    const opt = a => `
             <li class="cb-menu-opt cbv-addr-opt${a.key === selected ? ' is-selected' : ''}" role="option"
-                aria-selected="${a.key === selected}" data-value="${a.key}">
+                aria-selected="${a.key === selected}" data-value="${esc(a.key)}">
               ${tick}
               <span class="cbv-addr-text"><span class="cbv-addr-name">${esc(a.name)}</span>
-                <span class="cbv-addr-line">${esc(a.line)}</span></span>
-            </li>`).join('')}
+                ${a.line ? `<span class="cbv-addr-line">${esc(a.line)}</span>` : ''}</span>
+            </li>`;
+    const group = (key, places) => `
+          <li class="cbv-addr-group" role="presentation">
+            <p class="cbv-addr-head" id="cbv-ah-${which}-${key}">${esc(t(`createBeat.address.group.${key}`))}</p>
+            <ul class="cb-menu-list" role="group" aria-labelledby="cbv-ah-${which}-${key}">${places.map(opt).join('')}</ul>
+          </li>`;
+    return `
+      <div class="cb-menu cbv-addr-menu">
+        <div class="cbv-addr-bar">
+          <label class="cbv-addr-search">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g opacity="0.7"><path d="M10.6953 6.13937C10.6953 8.65546 8.65557 10.6952 6.13948 10.6952C3.62339 10.6952 1.58369 8.65546 1.58369 6.13937C1.58369 3.62328 3.62339 1.58359 6.13948 1.58359C8.65557 1.58359 10.6953 3.62328 10.6953 6.13937Z" stroke-width="1.5" stroke="#313949"/><path d="M12.6188 12.4163L9.68289 9.48038" stroke-width="1.5" stroke-linecap="round" stroke="#313949"/></g></svg>
+            <input class="cbv-addr-q" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="${esc(t('createBeat.address.search.placeholder'))}"
+                   aria-label="${esc(t('createBeat.address.search.ariaLabel'))}" />
+          </label>
+        </div>
+        <ul class="cbv-addr-groups" role="listbox">
+          ${group('visits', [{ ...place(VISIT_PLACES[which], day), line: '' }])}
+          ${group('company', COMPANY_ADDRESSES)}
+          ${group('book', ADDRESSES)}
         </ul>
-        <button class="cbv-addr-new" type="button">${esc(t('createBeat.address.new'))}</button>
+        <p class="cbv-addr-none" hidden>${esc(t('createBeat.address.search.none'))}</p>
       </div>`;
+  }
+  /* Typing in the search narrows every group by name or line; a group
+     left empty hides, and nothing left says so */
+  function filterAddressMenu(menu, q) {
+    q = q.trim().toLowerCase();
+    let any = false;
+    menu.querySelectorAll('.cbv-addr-group').forEach(g => {
+      let shown = 0;
+      g.querySelectorAll('.cbv-addr-opt').forEach(o => {
+        const hit = !q || o.textContent.toLowerCase().includes(q);
+        o.hidden = !hit;
+        if (hit) shown += 1;
+      });
+      g.hidden = !shown;
+      if (shown) any = true;
+    });
+    menu.querySelector('.cbv-addr-none').hidden = any;
   }
 
   function dayHtml(day, i) {
@@ -401,7 +463,7 @@ const CbVisits = (() => {
           <button class="cbv-link" type="button" data-act="pick">${esc(t('createBeat.day.addVisit'))}</button>
         </div>`;
     } else if (open) {
-      const from = address(day.from), to = address(day.to);
+      const from = place(day.from, day), to = place(day.to, day);
       body = `
         <div class="cbv-route">
           <div class="cbv-stop cbv-stop-start">
@@ -409,8 +471,8 @@ const CbVisits = (() => {
             <div class="cbv-stop-main">
               <div class="cbv-stop-row">
                 <div class="cb-module-wrap cbv-dd-wrap" data-dd="from">
-                  ${smallDd({ value: from.name, width: '93px', label: t('createBeat.day.start.ariaLabel', { value: from.name }) })}
-                  ${addressMenu(day.from)}
+                  ${smallDd({ value: from.name, width: '110px', label: t('createBeat.day.start.ariaLabel', { value: from.name }) })}
+                  ${addressMenu('from', day)}
                 </div>
                 <span class="cbv-at">${esc(t('createBeat.day.at'))}</span>
                 <!-- Beat Detail's time component, without its box -->
@@ -430,8 +492,8 @@ const CbVisits = (() => {
             <span class="cbv-stop-icon"><img src="src/create-beat/loc-end.svg" alt="" aria-hidden="true" /></span>
             <div class="cbv-stop-main">
               <div class="cb-module-wrap cbv-dd-wrap" data-dd="to">
-                ${smallDd({ value: to.name, width: '93px', label: t('createBeat.day.end.ariaLabel', { value: to.name }) })}
-                ${addressMenu(day.to)}
+                ${smallDd({ value: to.name, width: '110px', label: t('createBeat.day.end.ariaLabel', { value: to.name }) })}
+                ${addressMenu('to', day)}
               </div>
               <p class="cbv-stop-line is-clipped">${esc(to.line)}</p>
             </div>
@@ -562,7 +624,6 @@ const CbVisits = (() => {
       /* A menu inside the day: open it, or take what was picked */
       const opt = e.target.closest('.cbv-dd-wrap .cb-menu-opt');
       if (opt) { pickFromMenu(opt.closest('.cbv-dd-wrap').dataset.dd, opt.dataset.value, day, v); return; }
-      if (e.target.closest('.cbv-addr-new')) { closeMenus(); return; }   // New Address: nothing yet
       const dd = e.target.closest('.cbv-sdd');
       if (dd) {
         const wrap = dd.closest('.cbv-dd-wrap');
@@ -570,6 +631,9 @@ const CbVisits = (() => {
         closeMenus(wrap);
         wrap.classList.toggle('open', open);
         dd.setAttribute('aria-expanded', String(open));
+        /* The start / end menu opens with its search empty and focused */
+        const q = wrap.querySelector('.cbv-addr-q');
+        if (q && open) { q.value = ''; filterAddressMenu(wrap.querySelector('.cbv-addr-menu'), ''); q.focus(); }
         return;
       }
       if (e.target.closest('.cbv-mins, .cbv-tp')) return;
@@ -633,9 +697,17 @@ const CbVisits = (() => {
        Enter; empty or 0 goes back to what it was, past the most a visit
        can run it stops there */
     host.addEventListener('input', e => {
+      if (e.target.matches('.cbv-addr-q')) { filterAddressMenu(e.target.closest('.cbv-addr-menu'), e.target.value); return; }
       if (e.target.matches('.cbv-mins')) e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3);
     });
     host.addEventListener('keydown', e => {
+      /* Enter in the search takes the first place still shown */
+      if (e.target.matches('.cbv-addr-q') && e.key === 'Enter') {
+        e.preventDefault();
+        const first = [...e.target.closest('.cbv-addr-menu').querySelectorAll('.cbv-addr-opt')].find(o => !o.hidden && !o.closest('[hidden]'));
+        if (first) first.click();
+        return;
+      }
       if (e.target.matches('.cbv-mins') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
     });
     /* The i icon explains; it doesn't toggle the box it sits beside */
@@ -1120,7 +1192,7 @@ const CbVisits = (() => {
       const dayIndex = u._day != null ? u._day : state.selected;
       const day = state.days[dayIndex];
       /* A visit sent back here by shorter dates comes back as it was */
-      const visit = u.visit || makeVisit({ label: u.name, module: u.module, isUnassigned: true }, u.type);
+      const visit = u.visit || makeVisit({ label: u.name, module: u.module, address: u.address, isUnassigned: true }, u.type);
       day.visits.push(visit);
       state.unassigned.splice(i, 1);
       delete u._day;
@@ -1309,8 +1381,9 @@ const CbVisits = (() => {
 
   /* Pin motion. Hovering a pin grows it to 105% around its point;
      hovering its row on the left (a visit in a day card, a record in the
-     records list) makes the pin hop once so the eye finds it. */
-  const PIN_HOVER = 1.05, GROW_MS = 120, HOP_MS = 560, HOP_PX = 7;
+     records list) makes the pin hop so the eye finds it (FieldMap.pinHopLift,
+     shared with Beat Detail). */
+  const PIN_HOVER = 1.05, GROW_MS = 120, HOP_MS = FieldMap.PIN_HOP_FX_MS;   /* hop + ripples */
   const motion = new Map();      // rec → { s: scale now, to: target scale, hop: start time }
   let motionFrame = 0;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1349,12 +1422,10 @@ const CbVisits = (() => {
     pinMotion(rec).hop = performance.now();
     animatePins();
   }
-  /* A hop: up and down, then a smaller bounce — its lift in screen px */
+  /* A hop's lift in screen px (see FieldMap.pinHopLift) */
   function hopLift(m) {
     if (!m || m.hop == null) return 0;
-    const t = (performance.now() - m.hop) / HOP_MS;
-    if (t >= 1) return 0;
-    return t < 0.62 ? HOP_PX * Math.sin(Math.PI * t / 0.62) : HOP_PX * 0.3 * Math.sin(Math.PI * (t - 0.62) / 0.38);
+    return FieldMap.pinHopLift(performance.now() - m.hop);
   }
 
   function drawPin(ctx, pin, { x, tipY, scale }) {
@@ -1363,6 +1434,7 @@ const CbVisits = (() => {
     const s = pinState(pin);
     const m = motion.get(pin);
     const k = (s.kind === 'off' ? PIN_K_OFF : PIN_K) / scale * (m ? m.s : 1);
+    if (m && m.hop != null) FieldMap.drawPinRipple(ctx, x, tipY, scale, performance.now() - m.hop);
     tipY -= hopLift(m) / scale;
     const hollow = s.kind === 'off' || s.kind === 'other';
     const edge = PIN_INK;
@@ -1578,7 +1650,7 @@ const CbVisits = (() => {
       const b = btns.lasso;
       b.classList.toggle('is-active', lassoOn);
       b.setAttribute('aria-pressed', String(lassoOn));
-      b.querySelector('i').className = `ti ${lassoOn ? 'ti-pointer' : 'ti-lasso'}`;
+      /* The icon stays the lasso; the blue fill says it is on */
       const label = t(lassoOn ? 'createBeat.lasso.offAriaLabel' : 'createBeat.lasso.ariaLabel');
       b.setAttribute('aria-label', label);
       b.title = label;
@@ -1858,8 +1930,27 @@ const CbVisits = (() => {
     baseline = snapshot();
   }
 
+  /* Beat Detail's bottom-up BP-003, approved and now sent again: hand Beat
+     Detail what went for approval, so it opens on Pending Approval with
+     those visits waiting. Read once there; a refresh shows the beat as it
+     was. */
+  function handBackSubmission() {
+    if (!APPROVAL || EDIT.back !== 'beat-detail.html') return;
+    const sent = [];
+    state.days.forEach((day, d) => day.visits.forEach(v => {
+      const s = visitStatus(v, day);
+      if (s === 'pending') {
+        sent.push(v.orig ? { name: v.name }
+          : { name: v.name, day: d, module: v.module, type: v.type, address: (v.rec && v.rec.address) || '' });
+      }
+    }));
+    const rejected = state.days.flatMap((day, d) => day.visits.filter(v => visitStatus(v, day) === 'rejected').map(v => v.name));
+    try { sessionStorage.setItem('bd-resubmitted', JSON.stringify({ sent, rejected })); } catch (_) { /* private mode */ }
+  }
+
   function saveEdit() {
     const done = () => {
+      handBackSubmission();
       baseline = snapshot();
       refreshSave();
       toast(t(APPROVAL ? 'createBeat.toast.submitted' : 'createBeat.toast.updated'));

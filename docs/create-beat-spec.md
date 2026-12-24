@@ -251,12 +251,27 @@ One card per date, 15px apart, under the heading "Visits Information" (14px / 60
 
 ### 6.5 Address dropdowns (start / end)
 
-- Small dropdown: 25px high, border `1px #c0c8e2`, radius 5, 3px marker slot, 13px value,
-  10×5 caret 8px from the right. Open: blue border, caret rotated.
-- Menu (min-width 275px): each option shows the name (13px, base; **semibold when selected**, with
-  a tick) over its address (11px label colour, ellipsis). Options: Home, Office, Event Location,
-  Warehouse — from the rep's Address Book. A rule above **New Address** (13px blue), which does
-  nothing yet (**▸ Open**).
+- Small dropdown: 110px wide, 25px high, border `1px #c0c8e2`, radius 5, 3px marker slot, 13px
+  value (ellipsis), 10×5 caret 8px from the right. Open: blue border, caret rotated. Under it, the
+  chosen place's line.
+- Menu (min-width 290px), top to bottom:
+  - **Search** (the record picker's search box: 32px, border `#c0c8e2`, blue when focused),
+    focused and empty each time the menu opens. It narrows every group by name or address; a group
+    with nothing left hides, and nothing at all shows "No matching locations". Enter takes the
+    first place still shown.
+  - Three groups, each under an 11px semibold label-colour heading, in this order:
+    1. **Visits** — the start menu offers **First visit**, the end menu **Last visit**; in the menu it
+       shows the name alone (no line). Once picked, the visit's address is fetched and shows under
+       the dropdown. It follows the day's order, so it changes as visits are moved.
+    2. **Company address** — one entry: the organisation's single company address from Setup →
+       Company Details, shown as the company name (Zylker Corp) over the address. CRM keeps only one;
+       branch or regional offices belong in the Address Book.
+    3. **Address book** — the rep's own: Home, Office, Event Location, Warehouse.
+  - The groups scroll (max 300px) under the search. Each option shows the name (13px, base;
+    **semibold when selected**, with a tick) over its address (11px label colour, ellipsis).
+- **▸ Open:** with First visit as the start, does that visit stay visit 1 (the day simply starts
+  there) — assumed yes — or does it become the start only? And when the company address lacks a
+  country or city, is the group hidden or shown disabled with a note to add it in Setup?
 - Defaults: start **Home**, end **Office**.
 
 ### 6.6 Start time
@@ -388,8 +403,12 @@ optimization happens **only on save**, and skips days whose flag is on: those ke
 - **Pin motion:** hovering a pin grows it to **105%** around its point (120ms) and back on leaving.
   Hovering a row on the left — a visit in a day card or a record in the Records selected panel —
   after the pointer **rests on the row for 600ms** (so scrolling the list doesn't set pins off),
-  makes that row's pin **hop** once (about 7px up and down, then a 2px bounce; 560ms in all) so
-  the eye finds it; nothing if the pin isn't on the map. No motion with reduced motion turned on.
+  makes that row's pin **hop** like a dropped ball — a **22px** jump, then bounces of **9px** and
+  **3.5px**, each a gravity arc (fast off the ground, slow at the top); **600ms** in all. With it, two
+  **ripples** spread over the ground round the pin's point — one at take-off, one as it lands from
+  the big jump — each an indigo ring (`#5464f2`, 2px, light fill) growing to 34 × 15px and fading
+  out over 650ms (about 950ms for the whole effect). So the eye, busy on the list, is pulled across
+  to the map. The same hop is used in Beat Detail; nothing if the pin isn't on the map. No motion with reduced motion turned on.
 
 | State | When | Look |
 |---|---|---|
@@ -747,7 +766,7 @@ page and must be kept. Plural pairs use `.one` / `.other`. Keys are prefixed `cr
 | Header | `header.title`, `header.cancel`, `header.save` |
 | Rep and dates | `info.title`, `info.rep.label`, `info.rep.placeholder`, `info.duration.label`, `info.startDate.ariaLabel`, `info.endDate.ariaLabel`, `info.error.pastStart`, `info.error.endBeforeStart`, `info.error.tooLong` |
 | Unassigned note | `unassigned.banner.one/.other`, `unassigned.banner.link` |
-| Day card | `visits.title`, `day.title`, `day.count.one/.other`, `day.expandAriaLabel`, `day.collapseAriaLabel`, `day.empty`, `day.addVisit`, `day.at`, `day.start.ariaLabel`, `day.startTime.ariaLabel`, `day.end.ariaLabel`, `day.preview`, `day.previewSoon`, `day.maintainOrder`, `day.maintainOrderTip`, `address.new` |
+| Day card | `visits.title`, `day.title`, `day.count.one/.other`, `day.expandAriaLabel`, `day.collapseAriaLabel`, `day.empty`, `day.addVisit`, `day.at`, `day.start.ariaLabel`, `day.startTime.ariaLabel`, `day.end.ariaLabel`, `day.preview`, `day.previewSoon`, `day.maintainOrder`, `day.maintainOrderTip`, `address.search.*`, `address.group.*`, `address.visit.first/.last` |
 | Visit row | `visit.name`, `visit.duration.mins`, `visit.duration.ariaLabel`, `visit.edit.ariaLabel`, `visit.remove.ariaLabel`, `visit.move.ariaLabel`, `visit.moved` |
 | Records selected | `picked.countTo.one/.other`, `picked.day.ariaLabel`, `picked.applyAll`, `picked.check.ariaLabel`, `picked.type.ariaLabel`, `picked.cancel`, `picked.add` |
 | Unassigned visits | `unassigned.title`, `unassigned.back.ariaLabel`, `unassigned.repeat`, `unassigned.assign.label`, `unassigned.day.ariaLabel`, `unassigned.assign.button`, `unassigned.empty` |
@@ -768,6 +787,7 @@ page and must be kept. Plural pairs use `.one` / `.other`. Keys are prefixed `cr
 | Modules | Leads, Contacts, Deals, Vendors | Modules chosen in Planner Configuration |
 | Visit types + default minutes | Order Delivery 10, Gate Approval 10, Shop Delivery 10, Order Approval 15, Quality Check 30, Client Meeting 30, Product Sales 30, Product Demo 45 | Planner Configuration (one list for every module) |
 | Addresses | Home, Office, Event Location, Warehouse | The rep's Address Book |
+| Company address | Zylker Corp — 500 Market Street, San Francisco, CA 94105 (one only) | Setup → Company Details |
 | Unassigned visits | Three examples per rep | The rep's visits not on any beat |
 | Records / pins | Generated per module | Module records with a location |
 
@@ -789,7 +809,6 @@ page and must be kept. Plural pairs use `.one` / `.other`. Keys are prefixed `cr
 ### 20.3 Not built yet
 
 - **Preview** (the day's route on the map).
-- **New Address** in the address menus.
 - **Visit Location Pic** and **Location Status** in the dialog (dummy fields).
 - **Rep availability check on Save** (server, §16).
 - **Route optimization on Save** (server, §17.1).

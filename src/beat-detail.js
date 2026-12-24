@@ -234,7 +234,7 @@ Strings.ready.then(() => {
      'waiting' → 'reviewing' (the manager's second round, on the awaiting
      visits only) → '' once completed. */
   const SUBMITTED_AT = '7:00 AM';
-  const BU = { phase: 'pending', review: '',
+  const BU = { phase: 'pending', review: '', resubmitRejected: false,
                rejectReason: '', rejectedAt: '', approvedAt: '', notes: [], updatedAt: SUBMITTED_AT };
   /* A review is running: the first approval, or a resubmission's */
   const inReview = () => isBU() && (BU.phase === 'approving' || BU.review === 'reviewing');
@@ -244,10 +244,12 @@ Strings.ready.then(() => {
     : BU.review === 'reviewing' ? v.status === 'awaiting' : false);
   const beatStarted = () => DAYS.some(d => d.status !== 'pending');
 
-  /* Off the route: rejected, or waiting on the manager. Such visits stay
-     listed but leave the map, the counts and the distance. A rejection
-     made during a review takes effect when the approval is completed. */
-  const offRoute = v => v.status === 'rejected' || v.status === 'awaiting';
+  /* Off the route: rejected. Such visits stay listed but leave the map,
+     the counts and the distance. A rejection made during a review takes
+     effect when the approval is completed. Visits waiting on the manager
+     (sent again from Edit Beat) stay on the route, in order, so the
+     manager approves them where they fall in the day. */
+  const offRoute = v => v.status === 'rejected';
   const onRoute = day => day.visits.filter(v => !offRoute(v));
 
   /* ── Visits at one location ────────────────────────── */
@@ -508,6 +510,10 @@ Strings.ready.then(() => {
     if (isBU()) {
       if (BU.phase === 'rejected') return { label: t('bottomUp.status.rejected'), cls: 'bd-missed' };
       if (BU.phase !== 'approved') return { label: t('bottomUp.status.pendingApproval'), cls: 'bd-progress' };
+      /* Sent again from Edit Beat: the beat reads Pending Approval until the
+         manager decides, and Rejected if they turn all of it down */
+      if (BU.review) return { label: t('bottomUp.status.pendingApproval'), cls: 'bd-progress' };
+      if (BU.resubmitRejected) return { label: t('bottomUp.status.rejected'), cls: 'bd-missed' };
       /* Once approved, the beat reads like any other: Upcoming until the
          rep starts it */
     }
@@ -761,7 +767,7 @@ Strings.ready.then(() => {
     const { no: numbers, stackOf } = routeInfo(index);
     const off = [];
     day.visits.forEach((v, i) => {
-      if (offRoute(v)) { off.push(visitHtml(v, i, day, false, false, 0)); return; }
+      if (offRoute(v)) { off.push({ v, html: visitHtml(v, i, day, false, false, 0) }); return; }
       /* the leg into this stop, then the stop itself — one sharing a spot
          with an earlier visit says which */
       const st = stackOf[i];
@@ -783,10 +789,11 @@ Strings.ready.then(() => {
         </div>`);
     }
     rows.push(placeHtml({ ...OFFICE, time: officeTime(prev, allDone) }, 'office', allDone, 'last', index));
+    const title = escape(t('beatDetail.timeline.offRoute', { n: off.length }));
     const offHtml = off.length ? `
-      <section class="bd-offroute" aria-label="${escape(t('beatDetail.timeline.offRoute', { n: off.length }))}">
-        <p class="bd-offroute-title">${escape(t('beatDetail.timeline.offRoute', { n: off.length }))}</p>
-        ${off.join('')}
+      <section class="bd-offroute" aria-label="${title}">
+        <p class="bd-offroute-title">${title}</p>
+        ${off.map(o => o.html).join('')}
       </section>` : '';
     return `<div class="bd-timeline">${rows.join('')}</div>${offHtml}`;
   }
@@ -876,16 +883,15 @@ Strings.ready.then(() => {
 
   /* ── Hop a visit's pin from its row (Create Beat's hop) ─ */
   /* Resting the pointer on a visit row in the list makes its pin on the
-     map hop once — up and down, then a smaller bounce — so the eye finds
-     it. Only after the pointer rests, so scrolling rows under a still
+     map hop — one big jump, then two smaller bounces (FieldMap.pinHopLift,
+     shared with Create Beat) — so the eye finds it. Only after the pointer rests, so scrolling rows under a still
      pointer hops nothing. A visit inside a folded stack hops the stack. */
-  const HOP_MS = 560, HOP_PX = 7, ROW_HOP_DELAY = 600;
+  const ROW_HOP_DELAY = 600;
   function hopLift(map, key, now) {
     const start = map._hops.get(key);
     if (start === undefined) return 0;
-    const t = (now - start) / HOP_MS;
-    if (t >= 1) { map._hops.delete(key); return 0; }
-    return t < 0.62 ? HOP_PX * Math.sin(Math.PI * t / 0.62) : HOP_PX * 0.3 * Math.sin(Math.PI * (t - 0.62) / 0.38);
+    if (now - start >= FieldMap.PIN_HOP_FX_MS) { map._hops.delete(key); return 0; }
+    return FieldMap.pinHopLift(now - start);
   }
   function hopVisit(d, v) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2164,9 +2170,13 @@ Strings.ready.then(() => {
             ? drawVisitPin(this, at, ACTIVE, { no: n }, pk, anim)
             : drawVisitPin(this, at, DONE, { tick: anim ? anim.tick : 1 }, pk, anim))
           : pk => drawVisitPin(this, at, ACTIVE, { no: n }, pk);
-        const draw = folded
+        const pinDraw = folded
           ? pk => { drawStackBack(this, at); face(pk); drawStackBadge(this, at, st.members.length - 1, pk); }
           : face;
+        /* …with ripples spreading round its point on the ground */
+        const hopStart = this._hops.get(key);
+        const draw = hopStart === undefined ? pinDraw
+          : pk => { FieldMap.drawPinRipple(this.ctx, base.x, base.y, this.scale, now - hopStart); pinDraw(pk); };
         pins.push({ p: at, pick: pickValue(this, key, now), draw, lifted: Boolean(anim) });
       });
       /* A stop hovered, turning over, or on its way up or down draws last,
@@ -3994,20 +4004,6 @@ Strings.ready.then(() => {
     if (selectedDay !== d) render();
   }
 
-  /* A resubmitted visit approved: it joins the route as the last visit of
-     its day, after the travel allowance */
-  function joinRoute(day, visit) {
-    const i = day.visits.indexOf(visit);
-    const [moved] = day.visits.splice(i, 1);
-    const [pin] = i < day.pins.length ? day.pins.splice(i, 1) : [];
-    const ends = onRoute(day).map(x => x.time.split(' to ')[1]).filter(x => x && /^\d/.test(x)).map(clockToMinutes);
-    const start = ends.length ? minutesToClock(Math.max(...ends) + TRAVEL_MINUTES) : '9:00 AM';
-    Object.assign(moved, { status: 'pending', time: timeRange(start, spanMinutes(moved.time)) });
-    const routeLen = onRoute(day).length;
-    day.visits.splice(routeLen, 0, moved);
-    day.pins.splice(routeLen, 0, pin || { x: BEAT_HOME.x + 40, y: BEAT_HOME.y + 30 });
-  }
-
   function rejectVisit(d, v) {
     openReason({ kind: 'visit', d, v });
   }
@@ -4122,6 +4118,8 @@ Strings.ready.then(() => {
     const reason = $('bu-complete-reason-box').value.trim();
     if (reject && !reason) return;
     const first = BU.phase === 'approving';
+    /* A resubmission turned down in full reads Rejected */
+    if (!first) BU.resubmitRejected = reject ? c.approved === 0 : false;
     /* Nothing approved after all: the first review rejects the beat */
     if (first && reject && c.approved === 0) {
       closeOverlays();
@@ -4135,7 +4133,9 @@ Strings.ready.then(() => {
     DAYS.forEach(day => {
       day.visits.filter(inScope).forEach(v => {
         if (v.approval === 'rejected') v.status = 'rejected';
-        else if (!first) joinRoute(day, v);
+        /* A resubmitted visit already sits on the route: approving it
+           just clears its Pending Approval */
+        else if (!first) v.status = 'pending';
       });
       /* Rejected visits leave the route; the route is re-optimized */
       reorderDay(day);
@@ -4349,7 +4349,7 @@ Strings.ready.then(() => {
   /* Zoom from the middle of the canvas, which is what the buttons imply */
   const ZOOM_STEP = 1.3;
   function zoomMap(factor) {
-    fieldMap.zoom(factor, fieldMap.viewW / 2, fieldMap.viewH / 2);
+    fieldMap.zoomSmooth(factor, fieldMap.viewW / 2, fieldMap.viewH / 2);
   }
   $('bd-map-zoom-in').addEventListener('click', () => zoomMap(ZOOM_STEP));
   $('bd-map-zoom-out').addEventListener('click', () => zoomMap(1 / ZOOM_STEP));
@@ -4359,7 +4359,7 @@ Strings.ready.then(() => {
   $('bd-map-locate').addEventListener('click', () => {
     const day = dayInView();
     fieldMap._activeBeatDay = day;
-    fieldMap.fitBounds(dayPoints(day));
+    fieldMap.fitBounds(dayPoints(day), undefined, true);
   });
 
   /* The way back: once the selected day's route (its stops, Home and
@@ -4389,7 +4389,7 @@ Strings.ready.then(() => {
     returnBtn.title = label;
   }
   returnBtn.addEventListener('click', () => {
-    fieldMap.fitBounds(dayPoints(fieldMap._activeBeatDay));
+    fieldMap.fitBounds(dayPoints(fieldMap._activeBeatDay), undefined, true);
   });
   const drawBeforeReturn = fieldMap.draw;
   fieldMap.draw = function () { drawBeforeReturn.call(this); placeReturn(); };
@@ -4557,6 +4557,42 @@ Strings.ready.then(() => {
   let keysSaved = '0';
   try { keysSaved = localStorage.getItem(KEYS_KEY) || '0'; } catch { /* private mode */ }
   setShowKeys(keysSaved === '1');
+
+  /* ── Back from Edit Beat (bottom-up, approved beat) ── */
+  /* Edit Beat's Save and Submit leaves what it sent in sessionStorage.
+     Read once and dropped, so a refresh shows the beat as it was: the
+     prototype's normal bottom-up start. Here the beat is Approved with
+     those visits back at Pending Approval (edited ones keep their place,
+     new ones join the day), the earlier rejections standing, and the
+     manager looking at it, ready to review. */
+  (function applyResubmission() {
+    let sub = null;
+    try { sub = JSON.parse(sessionStorage.getItem('bd-resubmitted') || 'null'); sessionStorage.removeItem('bd-resubmitted'); } catch { /* private mode */ }
+    if (!sub || !isBU()) return;
+    const byName = new Map(DAYS.flatMap(d => d.visits.map(v => [v.name, v])));
+    (sub.rejected || []).forEach(n => { const v = byName.get(n); if (v) v.status = 'rejected'; });
+    (sub.sent || []).forEach(s => {
+      const v = byName.get(s.name);
+      if (v) { v.status = 'awaiting'; return; }
+      const day = DAYS[s.day];
+      if (!day) return;
+      /* A new visit joins the end of the day's route, after the last stop */
+      const route = onRoute(day), n = route.length;
+      const ends = route.map(x => (x.time || '').split(' to ')[1]).filter(x => x && /^\d/.test(x)).map(clockToMinutes);
+      const start = ends.length ? minutesToClock(Math.max(...ends) + TRAVEL_MINUTES) : '9:00 AM';
+      const last = day.pins[n - 1] || { x: BEAT_HOME.x, y: BEAT_HOME.y };
+      day.visits.splice(n, 0, { name: s.name, module: s.module, type: s.type, address: s.address,
+                                time: timeRange(start), drive: `${TRAVEL_MINUTES} min (1.8 km)`, status: 'awaiting' });
+      day.pins.splice(n, 0, { x: last.x + 46, y: last.y - 34 });
+    });
+    if (!(sub.sent || []).length) return;
+    BU.phase = 'approved';
+    BU.review = 'waiting';
+    BU.approvedAt = t('bottomUp.info.approvedAt', { date: dayName(SIM.day), time: SUBMITTED_AT });
+    BU.updatedAt = SUBMITTED_AT;
+    /* Straight to the manager, who has the next move */
+    SIM.viewer = 'manager';
+  })();
 
   applyClock();
   syncSim();

@@ -2369,9 +2369,44 @@
     "where": "Create Beat · day card · footer button",
     "notes": ""
   },
-  "createBeat.address.new": {
-    "text": "New Address",
-    "where": "Create Beat · day card · start/end location menu, last row",
+  "createBeat.address.search.placeholder": {
+    "text": "Search",
+    "where": "Create Beat · day card · start/end location menu, search box placeholder",
+    "notes": ""
+  },
+  "createBeat.address.search.ariaLabel": {
+    "text": "Search locations",
+    "where": "Create Beat · day card · start/end location menu, search box (screen readers)",
+    "notes": ""
+  },
+  "createBeat.address.search.none": {
+    "text": "No matching locations",
+    "where": "Create Beat · day card · start/end location menu, shown when the search matches nothing",
+    "notes": ""
+  },
+  "createBeat.address.group.visits": {
+    "text": "Visits",
+    "where": "Create Beat · day card · start/end location menu, group heading (first)",
+    "notes": ""
+  },
+  "createBeat.address.group.company": {
+    "text": "Company address",
+    "where": "Create Beat · day card · start/end location menu, group heading (second)",
+    "notes": ""
+  },
+  "createBeat.address.group.book": {
+    "text": "Address book",
+    "where": "Create Beat · day card · start/end location menu, group heading (third)",
+    "notes": ""
+  },
+  "createBeat.address.visit.first": {
+    "text": "First visit",
+    "where": "Create Beat · day card · start/end location menu, start menu: the day's first visit",
+    "notes": ""
+  },
+  "createBeat.address.visit.last": {
+    "text": "Last visit",
+    "where": "Create Beat · day card · start/end location menu, end menu: the day's last visit",
     "notes": ""
   },
   "createBeat.visit.name": {
@@ -4536,7 +4571,7 @@
   },
   "beatDetail.timeline.offRoute": {
     "text": "Rejected visits ({n})",
-    "where": "Beat Detail · day card · heading over its rejected (or awaiting) visits, under the Office",
+    "where": "Beat Detail · day card · heading over its rejected visits, under the Office",
     "notes": "Keep {n}"
   },
   "beatDetail.sim.startCallout": {

@@ -1092,30 +1092,37 @@ body {
 .cbv-row-dd > .cb-menu { min-width: 100%; max-height: 260px; overflow-y: auto; z-index: 30; }
 .cbv-row-dd > .cb-menu { left: auto; right: 0; }
 
-/* The address menu: name over its line, New Address under a rule */
-.cbv-addr-menu { min-width: 275px; padding: 6px 0 0; max-height: none; }
+/* The address menu: name over its line */
+.cbv-dd-wrap > .cbv-addr-menu { min-width: 290px; padding: 0; max-height: none; overflow: visible; }
+.cbv-addr-opt[hidden], .cbv-addr-group[hidden] { display: none; }
+/* Search on top (the record picker's search box) */
+.cbv-addr-bar { padding: 8px 8px 4px; }
+.cbv-addr-search {
+  display: flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 10px;
+  background: #fff; border: 1px solid #c0c8e2; border-radius: 6px; cursor: text;
+}
+.cbv-addr-search:focus-within { border-color: #5464f2; }
+.cbv-addr-search svg { flex-shrink: 0; }
+.cbv-addr-q {
+  flex: 1; min-width: 0; height: 28px; padding: 0;
+  background: transparent; border: none; outline: none;
+  font: inherit; font-size: 13px; color: #313949;
+}
+.cbv-addr-q::placeholder { color: #8c91ab; }
+/* The groups scroll under the search */
+.cbv-addr-groups { list-style: none; max-height: 300px; overflow-y: auto; padding-bottom: 6px; }
+.cbv-addr-head {
+  margin: 0; padding: 8px 16px 4px;
+  font-size: 11px; font-weight: 600; line-height: normal; color: var(--text-label);
+}
+.cbv-addr-none { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--text-label); }
 .cbv-addr-opt { align-items: baseline; margin: 0 6px; padding: 5px 15px 5px 10px; }
 .cbv-addr-text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .cbv-addr-name { font-size: 13px; line-height: normal; color: var(--text-base); }
 .cbv-addr-line { font-size: 11px; line-height: normal; color: var(--text-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cbv-addr-opt .cb-menu-tick { align-self: center; }
 .cbv-addr-opt.is-selected .cbv-addr-name { font-weight: 600; }
-.cbv-addr-new {
-  display: block;
-  width: calc(100% - 12px);
-  margin: 6px 6px 6px;
-  padding: 6px 15px 6px 25px;
-  background: none;
-  border: none;
-  border-radius: 4px;
-  box-shadow: 0 -6.5px 0 -6px #d6d6e3;    /* the 0.5px rule 6px above */
-  font: inherit;
-  font-size: 13px;
-  color: #5464f2;
-  text-align: left;
-  cursor: pointer;
-}
-.cbv-addr-new:hover { background: var(--menu-hover); }
 
 /* Visit rows */
 .cbv-visits { list-style: none; }
@@ -1454,7 +1461,7 @@ body.cbv-dragging .cbv-visit:hover .cbv-visit-acts { opacity: 0; }
 /* ── Map: pins, hover card, lasso ─────────────────── */
 #map-canvas.cbv-over-pin { cursor: pointer; }
 #map-canvas.cbv-lasso-mode { cursor: crosshair; }
-.cb-ctrl-btn.is-active { background: #eef0fe; color: #5464f2; }
+.cb-ctrl-btn.is-active { background: #5464f2; color: #fff; }
 
 .cbv-pin-tip {
   position: absolute;

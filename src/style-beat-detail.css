@@ -227,6 +227,9 @@
 /* …taken off the list's own end, so the card is no taller: the Office
    row's 16 becomes 6, and the rejected group's 12 becomes 2 */
 .bd-day.expanded .bd-timeline > .bd-place-office:last-child { padding-bottom: 6px; }
+/* …and its hover tint ends with it (it was inset by the old 16) */
+.bd-day.expanded .bd-timeline > .bd-place-office:last-child:hover::after,
+.bd-day.expanded .bd-timeline > .bd-place-office.bd-focus:last-child::after { bottom: 6px; }
 .bd-day.expanded .bd-offroute:last-child { margin-bottom: 2px; }
 /* State colours, on the header's border too. Selected is 2px: the card's
    border plus its inset ring, so the header's line is 2px wide inward. */

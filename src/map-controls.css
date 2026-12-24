@@ -16,14 +16,16 @@
   z-index: 20;
 }
 
+/* Solid slate with white icons: they hold their own on the street map's
+   white roads and on satellite alike, so they can stay small (32px) */
 .cb-ctrl-btn {
   width: 32px;
   height: 32px;
   border-radius: 30px;
-  background: #fff;
+  background: #313949;
   border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  color: #313949;
+  box-shadow: 0 2px 8px rgba(20, 30, 60, 0.28);
+  color: #fff;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -31,27 +33,27 @@
   font-size: 16px;
 }
 
-.cb-ctrl-btn:hover { background: #f7f8fc; }
+.cb-ctrl-btn:hover { background: #454e63; }
 
 /* Zoom in / out */
 .cb-zoom {
   display: flex;
   flex-direction: column;
   width: 32px;
-  background: #fff;
+  background: #313949;
   border-radius: 30px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(20, 30, 60, 0.28);
   overflow: hidden;
 }
 
 .cb-zoom button {
   width: 32px;
-  height: 35px;
+  height: 34px;
   border: none;
   background: transparent;
-  color: #313949;
+  color: #fff;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,8 +61,8 @@
   line-height: 1;
 }
 
-.cb-zoom button:hover { background: #f1f0f7; }
-.cb-zoom button:first-child { border-bottom: 1px solid #eef0f6; }
+.cb-zoom button:hover { background: #454e63; }
+.cb-zoom button:first-child { border-bottom: 1px solid #4a5268; }
 
 /* Layers thumbnail (bottom-left of map) */
 .cb-layers {

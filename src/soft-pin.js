@@ -68,6 +68,9 @@ const SoftPin = (() => {
     home: new Path2D('M16.209 30.2999L24.1041 22.9688L31.9991 30.2999M18.6903 28.3825V37.0671H29.5178V28.3825'),
     flag: new Path2D('M19.209 37.4719V24.5645L30.0009 24.5645L27.3303 28.1251L30.0009 31.6858H19.209'),
   };
+  /* The house to fill: roof and walls wound the same way, so the strip
+     where they overlap stays filled under the nonzero rule */
+  const ICON_FILL = { home: new Path2D('M16.209 30.2999L24.1041 22.9688L31.9991 30.2999ZM18.6903 28.3825H29.5178V37.0671H18.6903Z') };
   /* Tick, cross and bar about the head centre, at 1.1 × their 3-unit stroke */
   const TICK = [[-6, 0.5], [-2, 4.5], [6.5, -4]];
   const TICK_LEN = Math.hypot(4, 4) + Math.hypot(8.5, 8.5);
@@ -192,7 +195,7 @@ const SoftPin = (() => {
   /* Home and Office: a round marker centred on its point, so it never
      reads as a visit (map-pins: soft-pin-start / soft-pin-end). Solid, as
      the pins are: a filled body with a white edge and the soft shadow, a
-     white disc, the house or flag in the body colour. In its own 48 × 48
+     white disc, the house or flag filled in the body colour. In its own 48 × 48
      units, centre 24,24. */
   const PLACE_PX = 36;                       // on screen, across
   const PLACE = {
@@ -213,8 +216,12 @@ const SoftPin = (() => {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
     dot(ctx, 24, 24, 13, '#fff');
     ctx.translate(24, 24.4); ctx.scale(0.92, 0.92); ctx.translate(-pl.at[0], -pl.at[1]);
-    ctx.strokeStyle = pl.color; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.stroke(ICON[pl.icon]);
+    // Filled: the outline closes into the roof, walls and flag; the stroke
+    // over it rounds the corners. Home keeps a white door.
+    ctx.fillStyle = ctx.strokeStyle = pl.color;
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.fill(ICON_FILL[pl.icon] || ICON[pl.icon]); ctx.stroke(ICON[pl.icon]);
+    if (pl.icon === 'home') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(22.3, 32.1, 3.6, 6.6, [1.8, 1.8, 0, 0]); ctx.fill(); }
     ctx.restore();
   }
 

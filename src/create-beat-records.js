@@ -63,5 +63,16 @@ const CB_RECORDS = (() => {
       });
     }
   });
+  /* A street address for each record, on the streets the map shows. Made
+     from the record's place in the list, not the random picks above, so
+     every other value stays as it was. */
+  const STREETS = [['Bleecker St', '10012'], ['W 3rd St', '10012'], ['Thompson St', '10012'],
+    ['Sullivan St', '10012'], ['MacDougal St', '10012'], ['Mercer St', '10012'], ['W Houston St', '10012'],
+    ['LaGuardia Pl', '10012'], ['Greene St', '10012'], ['Broadway', '10012'], ['W 4th St', '10014'],
+    ['Washington Sq S', '10012'], ['Waverly Pl', '10003'], ['Wooster St', '10012']];
+  records.forEach((r, i) => {
+    const [street, zip] = STREETS[(i * 5 + 3) % STREETS.length];
+    r.address = `${10 + (i * 37) % 280} ${street}, New York, NY ${zip}`;
+  });
   return records;
 })();

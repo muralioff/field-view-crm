@@ -12,9 +12,10 @@
   --menu-hover:   #f2f5fe;
 }
 
-.mv-btn { color: #313949; }
+/* The icon takes the control's own colour (white on the slate button,
+   src/map-controls.css); open, it wears the controls' active indigo */
 .mv-btn svg { display: block; }
-.mv-btn[aria-expanded="true"] { background: #f2f5fe; color: #5767f6; }
+.mv-btn[aria-expanded="true"] { background: #5464f2; color: #fff; }
 
 .mv-wrap > .cb-menu {
   top: auto;

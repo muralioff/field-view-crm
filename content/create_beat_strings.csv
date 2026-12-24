@@ -25,7 +25,14 @@ createBeat.day.start.ariaLabel,Start location: {value},Create Beat · day card �
 createBeat.day.startTime.ariaLabel,Start time: {value},Create Beat · day card · start time dropdown (screen reader name),Keep {value}.
 createBeat.day.end.ariaLabel,End location: {value},Create Beat · day card · end location dropdown (screen reader name),Keep {value}.
 createBeat.day.preview,Preview,Create Beat · day card · footer button,
-createBeat.address.new,New Address,"Create Beat · day card · start/end location menu, last row",
+createBeat.address.search.placeholder,Search,"Create Beat · day card · start/end location menu, search box placeholder",
+createBeat.address.search.ariaLabel,Search locations,"Create Beat · day card · start/end location menu, search box (screen readers)",
+createBeat.address.search.none,No matching locations,"Create Beat · day card · start/end location menu, shown when the search matches nothing",
+createBeat.address.group.visits,Visits,"Create Beat · day card · start/end location menu, group heading (first)",
+createBeat.address.group.company,Company address,"Create Beat · day card · start/end location menu, group heading (second)",
+createBeat.address.group.book,Address book,"Create Beat · day card · start/end location menu, group heading (third)",
+createBeat.address.visit.first,First visit,"Create Beat · day card · start/end location menu, start menu: the day's first visit",
+createBeat.address.visit.last,Last visit,"Create Beat · day card · start/end location menu, end menu: the day's last visit",
 createBeat.visit.name,{name} Visit,Create Beat · day card and Records selected · a visit made from a record,"Keep {name}, the record name."
 createBeat.visit.duration.mins,{count} mins,Create Beat · map pin hover card · visit duration,Keep {count}.
 createBeat.visit.duration.ariaLabel,Visit time for {name}: {value},Create Beat · day card · visit minutes box (screen reader name),Keep {name} and {value}.

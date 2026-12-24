@@ -260,7 +260,8 @@ const FieldViewMap = (() => {
       ctx.restore();
     }
 
-    fieldMap.centreOnCurrent = function () { centreOnCurrent(this); this.draw(); };
+    /* The Locate button glides there */
+    fieldMap.centreOnCurrent = function () { this.glideWith(() => centreOnCurrent(this)); };
 
     /* ── Layers: Default ⇄ Satellite ── */
     const layersBtn = document.getElementById(opts.layersButton || 'fv-layers');

@@ -25,9 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
   window.cbMap = fieldMap;
 
   $('zoom-in').addEventListener('click', () =>
-    fieldMap.zoom(1.25, fieldMap.viewW / 2, fieldMap.viewH / 2));
+    fieldMap.zoomSmooth(1.25, fieldMap.viewW / 2, fieldMap.viewH / 2));
   $('zoom-out').addEventListener('click', () =>
-    fieldMap.zoom(0.8, fieldMap.viewW / 2, fieldMap.viewH / 2));
+    fieldMap.zoomSmooth(0.8, fieldMap.viewW / 2, fieldMap.viewH / 2));
   $('cb-locate').addEventListener('click', () => fieldMap.centreOnCurrent());
 
   CbToolbar.init(fieldMap, {
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lassoOn = on;
     lassoBtn.classList.toggle('is-active', on);
     lassoBtn.setAttribute('aria-pressed', String(on));
-    lassoBtn.querySelector('i').className = `ti ${on ? 'ti-pointer' : 'ti-lasso'}`;
+    /* The icon stays the lasso; the blue fill says it is on */
     const label = on ? lassoLabel('createBeat.lasso.offAriaLabel', 'Turn off lasso')
       : lassoLabel('createBeat.lasso.ariaLabel', 'Lasso select');
     lassoBtn.setAttribute('aria-label', label);

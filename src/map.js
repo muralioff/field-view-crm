@@ -229,8 +229,74 @@ class FieldMap {
 
   /* Centre and scale so every one of these world points is in view —
      what the map's "back to the day" control asks for. */
-  fitBounds(points, pad = 70) {
+  /* ── Smooth moves for the map's buttons ─────────────────
+     Zoom in / out, Locate and "fit" glide to where they land instead of
+     jumping. Wheel and drag stay immediate, and stop a glide in progress.
+     The glide eases the map's centre linearly and its scale geometrically,
+     so a zoom reads as one steady push rather than a lurch. */
+  static GLIDE_MS = 320;
+
+  /* Where a change would leave the map, without moving it: run the change,
+     read the result (clamped), then put the map back */
+  _targetOf(change) {
+    const was = { scale: this.scale, panX: this.panX, panY: this.panY };
+    /* The change may draw (fitBounds does): not mid-measure, or the
+       landing frame would flash before the glide starts */
+    const own = Object.prototype.hasOwnProperty.call(this, 'draw'), draw = this.draw;
+    this.draw = () => {};
+    try { change(); this._clamp(); }
+    finally { if (own) this.draw = draw; else delete this.draw; }
+    const to = { scale: this.scale, panX: this.panX, panY: this.panY };
+    Object.assign(this, was);
+    return to;
+  }
+
+  glideTo(to, ms = FieldMap.GLIDE_MS) {
+    this._stopGlide();
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const W = this.viewW || this.canvas.width, H = this.viewH || this.canvas.height;
+    const from = { scale: this.scale, panX: this.panX, panY: this.panY };
+    if (reduce || ms <= 0 || !W) { Object.assign(this, to); this.draw(); return; }
+    /* World point under the centre of the view, before and after */
+    const c0 = [(W / 2 - from.panX) / from.scale, (H / 2 - from.panY) / from.scale];
+    const c1 = [(W / 2 - to.panX) / to.scale, (H / 2 - to.panY) / to.scale];
+    const t0 = performance.now();
+    this._glide = { to };
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = 1 - Math.pow(1 - k, 3);                 // ease-out cubic
+      const s = from.scale * Math.pow(to.scale / from.scale, e);
+      const cx = c0[0] + (c1[0] - c0[0]) * e, cy = c0[1] + (c1[1] - c0[1]) * e;
+      this.scale = s;
+      this.panX = W / 2 - cx * s;
+      this.panY = H / 2 - cy * s;
+      if (k >= 1) { Object.assign(this, to); this._glide = null; }
+      this.draw();
+      if (this._glide) this._glide.raf = requestAnimationFrame(step);
+    };
+    this._glide.raf = requestAnimationFrame(step);
+  }
+
+  _stopGlide() {
+    if (!this._glide) return;
+    cancelAnimationFrame(this._glide.raf);
+    this._glide = null;
+  }
+
+  /* A button's zoom about (cx, cy). Clicks in quick succession build on
+     where the last one was heading, so three taps zoom three steps. */
+  zoomSmooth(factor, cx, cy) {
+    if (this._glide) { Object.assign(this, this._glide.to); this._stopGlide(); }
+    const to = this._targetOf(() => this._zoomAbout(factor, cx, cy));
+    this.glideTo(to);
+  }
+
+  /* Any jump written as a change to scale / pan, played as a glide */
+  glideWith(change) { this.glideTo(this._targetOf(change)); }
+
+  fitBounds(points, pad = 70, animate = false) {
     if (!points || !points.length) return;
+    if (animate) { this.glideWith(() => this.fitBounds(points, pad)); return; }
     /* In CSS pixels where the page tracks them (a high-density canvas is
        larger than what shows), else the canvas's own size */
     const W = this.viewW || this.canvas.width, H = this.viewH || this.canvas.height;
@@ -386,15 +452,29 @@ class FieldMap {
   }
 
   zoom(factor, cx, cy) {
-    const [wx, wy] = this.screenToWorld(cx, cy);
-    this.scale = Math.max(0.4, Math.min(5, this.scale * factor));
-    this.panX  = cx - wx * this.scale;
-    this.panY  = cy - wy * this.scale;
+    this._stopGlide();
+    this._zoomAbout(factor, cx, cy);
     this._clamp();
     this.draw();
   }
 
+  /* Scale about a screen point. A page's own _clamp may cap the scale
+     tighter than 0.4–5 (Beat Detail and Field View stop at 1.6), so the
+     scale is settled first and the pan worked out from the scale that
+     stands. Otherwise, at the cap, each press kept the pan for a zoom that
+     never happened and the map slid sideways. */
+  _zoomAbout(factor, cx, cy) {
+    const [wx, wy] = this.screenToWorld(cx, cy);
+    const was = { panX: this.panX, panY: this.panY };
+    this.scale = Math.max(0.4, Math.min(5, this.scale * factor));
+    this._clamp();                       // only to settle the scale
+    this.panX = cx - wx * this.scale;
+    this.panY = cy - wy * this.scale;
+    if (!isFinite(this.panX)) Object.assign(this, was);
+  }
+
   pan(dx, dy) {
+    this._stopGlide();
     this.panX += dx;
     this.panY += dy;
     this._clamp();
@@ -404,6 +484,63 @@ class FieldMap {
 
   /* A few pixels of travel during a click is a click, not a pan */
   static DRAG_SLOP = 3;
+
+  /* The pin hop, shared by Create Beat and Beat Detail: resting on a row in
+     the list on the left makes its pin on the map hop, so the eye — busy on
+     the list — is pulled across to it. A ball's bounce: one big jump, then
+     two smaller ones, each a gravity arc (fast off the ground, slow at the
+     top). Lift in screen px for `ms` since the hop began; 0 once it's over. */
+  static PIN_HOP = [22, 9, 3.5];       /* px: the jump, then two bounces */
+  static PIN_HOP_MS = 600;
+  static _hopSpans() {
+    const w = FieldMap.PIN_HOP.map(h => Math.sqrt(h));   /* a higher jump stays up longer */
+    const total = w.reduce((a, b) => a + b, 0);
+    return w.map(x => x / total);
+  }
+  static pinHopLift(ms) {
+    const hops = FieldMap.PIN_HOP, spans = FieldMap._hopSpans();
+    let t = ms / FieldMap.PIN_HOP_MS;
+    if (!(t >= 0) || t >= 1) return 0;
+    for (let i = 0; i < hops.length; i++) {
+      if (t < spans[i]) { const u = t / spans[i]; return hops[i] * 4 * u * (1 - u); }
+      t -= spans[i];
+    }
+    return 0;
+  }
+
+  /* With the hop, ripples spread over the ground round the pin's point —
+     one as it takes off, one as it lands from the big jump — so it can be
+     spotted even among many pins. Each ring grows and fades out. */
+  static PIN_RIPPLE_MS = 650;          /* one ring, start to gone */
+  static PIN_RIPPLE_RX = 34;           /* px: widest ring, across */
+  static PIN_RIPPLE_RY = 15;           /* px: … and front to back (it lies on the ground) */
+  static PIN_RIPPLE_INK = '84, 100, 242';
+  static _rippleStarts() { return [0, FieldMap._hopSpans()[0] * FieldMap.PIN_HOP_MS]; }
+  /* How long a hop's motion lasts in all, ripples included */
+  static get PIN_HOP_FX_MS() {
+    return Math.max(FieldMap.PIN_HOP_MS, ...FieldMap._rippleStarts().map(t => t + FieldMap.PIN_RIPPLE_MS));
+  }
+  /* Draw the ripples at a pin's point (x, y in map units; the context is
+     already scaled by `scale`), `ms` since the hop began. Draw under the pin. */
+  static drawPinRipple(ctx, x, y, scale, ms) {
+    FieldMap._rippleStarts().forEach(start => {
+      const t = (ms - start) / FieldMap.PIN_RIPPLE_MS;
+      if (!(t > 0) || t >= 1) return;
+      const grow = 1 - Math.pow(1 - t, 3);              /* fast out, easing to its widest */
+      const fade = 1 - t;
+      const rx = (6 + (FieldMap.PIN_RIPPLE_RX - 6) * grow) / scale;
+      const ry = (3 + (FieldMap.PIN_RIPPLE_RY - 3) * grow) / scale;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${FieldMap.PIN_RIPPLE_INK}, ${0.18 * fade})`;
+      ctx.fill();
+      ctx.lineWidth = 2 / scale;
+      ctx.strokeStyle = `rgba(${FieldMap.PIN_RIPPLE_INK}, ${0.85 * fade})`;
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
 
   _bindEvents() {
     const canvas = this.canvas;

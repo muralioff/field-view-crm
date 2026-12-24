@@ -35,10 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ── Zoom Buttons ── */
   document.getElementById('zoom-in').addEventListener('click', () => {
-    fieldMap.zoom(1.25, mapMidX(), mapMidY());
+    fieldMap.zoomSmooth(1.25, mapMidX(), mapMidY());
   });
   document.getElementById('zoom-out').addEventListener('click', () => {
-    fieldMap.zoom(0.8, mapMidX(), mapMidY());
+    fieldMap.zoomSmooth(0.8, mapMidX(), mapMidY());
   });
   const locateBtn = document.getElementById('map-locate');
   if (locateBtn && fieldMap.centreOnCurrent) locateBtn.addEventListener('click', () => fieldMap.centreOnCurrent());

@@ -205,7 +205,7 @@
   color: #fff;
 }
 
-.cb-zoom button:disabled { color: #bbbdc6; cursor: default; background: #fff; }
+.cb-zoom button:disabled { color: #7d869c; cursor: default; background: transparent; }
 .cb-ctrl-btn:focus-visible,
 .cb-zoom button:focus-visible { outline: 2px solid var(--bd-link); outline-offset: -2px; }
 

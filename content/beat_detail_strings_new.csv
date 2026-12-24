@@ -70,7 +70,7 @@ distribute.modal.overflow.info,Records that don't fit within the selected reps' 
 distribute.modal.reps.remove.ariaLabel,Remove {name},Distribute Beat · Distribution dialog · Reps · tag close button (screen reader),"Keep {name}, the rep's name."
 distribute.modal.reps.none,All reps are selected.,Distribute Beat · Distribution dialog · Reps list when empty,
 beatDetail.map.returnToRoute,Show {day}'s route,Beat Detail · map · round button when the selected day's route is out of view (screen reader and tooltip),Keep {day}
-beatDetail.timeline.offRoute,Rejected visits ({n}),"Beat Detail · day card · heading over its rejected (or awaiting) visits, under the Office",Keep {n}
+beatDetail.timeline.offRoute,Rejected visits ({n}),"Beat Detail · day card · heading over its rejected visits, under the Office",Keep {n}
 beatDetail.sim.startCallout,Show Start day callout,Simulate today panel · switch for the Start day coachmark (prototype only),
 coachmark.start.title,Start your day here,Coachmark on the day's Start · title,Placeholder copy — PM to confirm
 coachmark.start.text,Tap Start as you head out to log your day's start time.,Coachmark on the day's Start · text,Placeholder copy — PM to confirm
