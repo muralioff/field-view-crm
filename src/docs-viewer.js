@@ -21,6 +21,7 @@
     'beat-planner-architecture.md',
     'create-beat-spec.md',
     'field-rules-spec.md',
+    'milestone-1-changes.md',
     'planner-configuration-spec.md',
     'porting-to-ui-lib.md',
     'record-filter-pagination-spec.md',
